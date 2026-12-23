@@ -1,0 +1,12 @@
+[package]
+name = "vap-bench-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "CoAP, OSCORE and selective resend for the benchmark. No std, no heap."
+
+[dependencies]
+aes = { version = "0.8", default-features = false }
+ccm = { version = "0.5", default-features = false }
+hkdf = { version = "0.12", default-features = false }
+sha2 = { version = "0.10", default-features = false }

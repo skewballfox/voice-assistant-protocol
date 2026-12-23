@@ -1,0 +1,47 @@
+// The messages that `vap-bench encode` compares. Only for the benchmark: this is not the VAP specification.
+// The same fields are written by hand for the other formats, in ../harness/src/encode.rs.
+syntax = "proto3";
+package vap.bench;
+
+message Wake {
+  string word = 1;
+  uint32 age_ms = 2;
+  sint32 speech_db = 3;
+  sint32 noise_db = 4;
+}
+
+message ListenStart {
+  uint32 stream_id = 1;
+  uint32 codec = 2;
+  uint32 sample_rate = 3;
+  Wake wake = 4;
+  bool can_support = 5;
+  repeated uint32 processing = 6;
+}
+
+message AudioChunk {
+  uint32 stream_id = 1;
+  uint32 seq = 2;
+  uint64 sample_index = 3;
+  bytes audio = 4;
+}
+
+message StreamState {
+  uint32 stream_id = 1;
+  uint32 role = 2;
+  string session_id = 3;
+  uint32 reason = 4;
+}
+
+message Slot {
+  string name = 1;
+  string value = 2;
+}
+
+message SkillRequest {
+  string session_id = 1;
+  string intent = 2;
+  repeated Slot slots = 3;
+  string language = 4;
+  string text = 5;
+}
