@@ -1,0 +1,5 @@
+[project]
+name = "vap-formats"
+version = "0"
+requires-python = "==3.13.*"
+dependencies = ["cbor2==6.3.0", "grpcio-tools==1.86.1", "jsonschema==4.*", "protobuf==7.37.1", "protovalidate==2.2.0", "pydantic==2.*", "pyyaml==6.*"]

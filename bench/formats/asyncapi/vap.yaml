@@ -1,0 +1,363 @@
+# The exchanges that the example conversations need. Only for the comparison: this is not the VAP specification.
+# ../protobuf/vap/v1alpha1/vap.proto describes the same messages. `compare.py` checks that the fields match.
+#
+# AsyncAPI describes one program, and `send` and `receive` are from its side. This is the coordinator.
+# A satellite, a speech service or a handler would need its own document, with the directions swapped.
+asyncapi: 3.0.0
+info:
+  title: VAP coordinator
+  version: 1.0.0-alpha.1
+defaultContentType: application/cbor
+
+channels:
+  Listen:
+    address: Listen
+    messages: {in: {$ref: '#/components/messages/ListenUp'}, out: {$ref: '#/components/messages/ListenDown'}}
+  Speak:
+    address: Speak
+    messages: {in: {$ref: '#/components/messages/SpeakDown'}, out: {$ref: '#/components/messages/SpeakUp'}}
+  ShowState:
+    address: ShowState
+    messages: {in: {$ref: '#/components/messages/ShowStateRequest'}, out: {$ref: '#/components/messages/ShowStateResponse'}}
+  Recognize:
+    address: Recognize
+    messages: {in: {$ref: '#/components/messages/RecognizeIn'}, out: {$ref: '#/components/messages/RecognizeOut'}}
+  Synthesize:
+    address: Synthesize
+    messages: {in: {$ref: '#/components/messages/SynthesizeIn'}, out: {$ref: '#/components/messages/SynthesizeOut'}}
+  Handle:
+    address: Handle
+    messages: {in: {$ref: '#/components/messages/HandleIn'}, out: {$ref: '#/components/messages/HandleOut'}}
+  EndConversation:
+    address: EndConversation
+    messages: {in: {$ref: '#/components/messages/EndConversationRequest'}, out: {$ref: '#/components/messages/EndConversationResponse'}}
+  Announce:
+    address: Announce
+    messages: {in: {$ref: '#/components/messages/AnnounceRequest'}, out: {$ref: '#/components/messages/AnnounceResponse'}}
+  Verify:
+    address: Verify
+    messages: {in: {$ref: '#/components/messages/VerifyIn'}, out: {$ref: '#/components/messages/VerifyOut'}}
+
+# `reply` means one answer to each message. For a stream, AsyncAPI has two unrelated operations,
+# and only the shared channel shows that they belong to one call.
+operations:
+  listenReceive: {action: receive, channel: {$ref: '#/channels/Listen'}, messages: [{$ref: '#/channels/Listen/messages/in'}]}
+  listenSend: {action: send, channel: {$ref: '#/channels/Listen'}, messages: [{$ref: '#/channels/Listen/messages/out'}]}
+  speakSend: {action: send, channel: {$ref: '#/channels/Speak'}, messages: [{$ref: '#/channels/Speak/messages/in'}]}
+  speakReceive: {action: receive, channel: {$ref: '#/channels/Speak'}, messages: [{$ref: '#/channels/Speak/messages/out'}]}
+  showState:
+    action: send
+    channel: {$ref: '#/channels/ShowState'}
+    messages: [{$ref: '#/channels/ShowState/messages/in'}]
+    reply: {channel: {$ref: '#/channels/ShowState'}, messages: [{$ref: '#/channels/ShowState/messages/out'}]}
+  recognizeSend: {action: send, channel: {$ref: '#/channels/Recognize'}, messages: [{$ref: '#/channels/Recognize/messages/in'}]}
+  recognizeReceive: {action: receive, channel: {$ref: '#/channels/Recognize'}, messages: [{$ref: '#/channels/Recognize/messages/out'}]}
+  synthesizeSend: {action: send, channel: {$ref: '#/channels/Synthesize'}, messages: [{$ref: '#/channels/Synthesize/messages/in'}]}
+  synthesizeReceive: {action: receive, channel: {$ref: '#/channels/Synthesize'}, messages: [{$ref: '#/channels/Synthesize/messages/out'}]}
+  handleSend: {action: send, channel: {$ref: '#/channels/Handle'}, messages: [{$ref: '#/channels/Handle/messages/in'}]}
+  handleReceive: {action: receive, channel: {$ref: '#/channels/Handle'}, messages: [{$ref: '#/channels/Handle/messages/out'}]}
+  endConversation:
+    action: send
+    channel: {$ref: '#/channels/EndConversation'}
+    messages: [{$ref: '#/channels/EndConversation/messages/in'}]
+    reply: {channel: {$ref: '#/channels/EndConversation'}, messages: [{$ref: '#/channels/EndConversation/messages/out'}]}
+  announce:
+    action: receive
+    channel: {$ref: '#/channels/Announce'}
+    messages: [{$ref: '#/channels/Announce/messages/in'}]
+    reply: {channel: {$ref: '#/channels/Announce'}, messages: [{$ref: '#/channels/Announce/messages/out'}]}
+  verifySend: {action: send, channel: {$ref: '#/channels/Verify'}, messages: [{$ref: '#/channels/Verify/messages/in'}]}
+  verifyReceive: {action: receive, channel: {$ref: '#/channels/Verify'}, messages: [{$ref: '#/channels/Verify/messages/out'}]}
+
+components:
+  messages:
+    ListenUp: {payload: {$ref: '#/components/schemas/ListenUp'}}
+    ListenDown: {payload: {$ref: '#/components/schemas/ListenDown'}}
+    SpeakDown: {payload: {$ref: '#/components/schemas/SpeakDown'}}
+    SpeakUp: {payload: {$ref: '#/components/schemas/SpeakUp'}}
+    ShowStateRequest: {payload: {$ref: '#/components/schemas/ShowStateRequest'}}
+    ShowStateResponse: {payload: {$ref: '#/components/schemas/ShowStateResponse'}}
+    RecognizeIn: {payload: {$ref: '#/components/schemas/RecognizeIn'}}
+    RecognizeOut: {payload: {$ref: '#/components/schemas/RecognizeOut'}}
+    SynthesizeIn: {payload: {$ref: '#/components/schemas/SynthesizeIn'}}
+    SynthesizeOut: {payload: {$ref: '#/components/schemas/SynthesizeOut'}}
+    HandleIn: {payload: {$ref: '#/components/schemas/HandleIn'}}
+    HandleOut: {payload: {$ref: '#/components/schemas/HandleOut'}}
+    EndConversationRequest: {payload: {$ref: '#/components/schemas/EndConversationRequest'}}
+    EndConversationResponse: {payload: {$ref: '#/components/schemas/EndConversationResponse'}}
+    AnnounceRequest: {payload: {$ref: '#/components/schemas/AnnounceRequest'}}
+    AnnounceResponse: {payload: {$ref: '#/components/schemas/AnnounceResponse'}}
+    VerifyIn: {payload: {$ref: '#/components/schemas/VerifyIn'}}
+    VerifyOut: {payload: {$ref: '#/components/schemas/VerifyOut'}}
+
+  schemas:
+    Turn:
+      type: object
+      required: [conversation, number]
+      properties:
+        conversation: {type: string, minLength: 1, maxLength: 36}
+        number: {$ref: '#/components/schemas/Positive'}
+    Uint32: {type: integer, minimum: 0, maximum: 4294967295}
+    Positive: {type: integer, minimum: 1, maximum: 4294967295}
+    Codec: {type: string, enum: [pcm_s16le, opus]}
+    AudioFormat:
+      type: object
+      required: [codec, sampleRate]
+      properties:
+        codec: {$ref: '#/components/schemas/Codec'}
+        sampleRate: {type: integer, minimum: 8000, maximum: 48000}
+    Audio:
+      type: object
+      required: [data]
+      properties:
+        # JSON Schema has no type for bytes. 1,368 characters of base64 are 1,024 bytes.
+        data: {type: string, contentEncoding: base64, minLength: 1, maxLength: 1368}
+
+    StartedBy: {type: string, enum: [wake_word, button, coordinator]}
+    ListenStart:
+      type: object
+      required: [startedBy, format]
+      properties:
+        startedBy: {$ref: '#/components/schemas/StartedBy'}
+        wakeWord: {type: string, maxLength: 32}
+        wakeWordEndMs: {$ref: '#/components/schemas/Uint32'}
+        format: {$ref: '#/components/schemas/AudioFormat'}
+    # "Exactly one of these" is one property. `oneOf` would mean the same, but gives worse generated code.
+    ListenUp:
+      type: object
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        start: {$ref: '#/components/schemas/ListenStart'}
+        audio: {$ref: '#/components/schemas/Audio'}
+    Part: {type: string, enum: [primary, supporting, released]}
+    Assigned:
+      type: object
+      required: [part]
+      properties:
+        part: {$ref: '#/components/schemas/Part'}
+        turn: {$ref: '#/components/schemas/Turn'}
+      # A released satellite has no turn. Every other satellite must have one.
+      if: {properties: {part: {const: released}}}
+      then: {not: {required: [turn]}}
+      else: {required: [turn]}
+    Transcript:
+      type: object
+      properties:
+        text: {type: string, maxLength: 512}
+        final: {type: boolean}
+        speechEnded: {type: boolean}
+    StopListening: {type: object}
+    ListenDown:
+      type: object
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        assigned: {$ref: '#/components/schemas/Assigned'}
+        transcript: {$ref: '#/components/schemas/Transcript'}
+        stop: {$ref: '#/components/schemas/StopListening'}
+
+    SpeakStart:
+      type: object
+      required: [turn, format]
+      properties:
+        turn: {$ref: '#/components/schemas/Turn'}
+        format: {$ref: '#/components/schemas/AudioFormat'}
+    Stop: {type: object}
+    SpeakDown:
+      type: object
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        start: {$ref: '#/components/schemas/SpeakStart'}
+        audio: {$ref: '#/components/schemas/Audio'}
+        stop: {$ref: '#/components/schemas/Stop'}
+    PlaybackEnd: {type: string, enum: [complete, wake_word, button, stopped]}
+    SpeakUp:
+      type: object
+      properties:
+        playedMs: {$ref: '#/components/schemas/Uint32'}
+        # Absent while the audio is still playing.
+        end: {$ref: '#/components/schemas/PlaybackEnd'}
+    State: {type: string, enum: [listening, thinking, speaking, done, failed]}
+    ShowStateRequest:
+      type: object
+      required: [state]
+      properties:
+        state: {$ref: '#/components/schemas/State'}
+    ShowStateResponse: {type: object}
+
+    RecognizeStart:
+      type: object
+      required: [format, language]
+      properties:
+        format: {$ref: '#/components/schemas/AudioFormat'}
+        language: {type: string, minLength: 2, maxLength: 35}
+        # The recognizer must not keep the audio or the text.
+        private: {type: boolean}
+    RecognizeIn:
+      type: object
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        start: {$ref: '#/components/schemas/RecognizeStart'}
+        audio: {$ref: '#/components/schemas/Audio'}
+    RecognizeOut:
+      type: object
+      required: [transcript]
+      properties:
+        transcript: {$ref: '#/components/schemas/Transcript'}
+    SynthesizeStart:
+      type: object
+      required: [format, language]
+      properties:
+        format: {$ref: '#/components/schemas/AudioFormat'}
+        language: {type: string, minLength: 2, maxLength: 35}
+        voice: {type: string, maxLength: 64}
+    TextPart:
+      type: object
+      required: [number, text]
+      properties:
+        number: {$ref: '#/components/schemas/Positive'}
+        text: {type: string, minLength: 1, maxLength: 1024}
+    SynthesizeIn:
+      type: object
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        start: {$ref: '#/components/schemas/SynthesizeStart'}
+        part: {$ref: '#/components/schemas/TextPart'}
+        stop: {$ref: '#/components/schemas/Stop'}
+    SynthesizeOut:
+      type: object
+      required: [part, audio]
+      properties:
+        # The text part that this audio belongs to.
+        part: {$ref: '#/components/schemas/Positive'}
+        audio: {$ref: '#/components/schemas/Audio'}
+
+    ContextItem:
+      type: object
+      required: [name, attachedBy]
+      properties:
+        name: {type: string, pattern: '^[a-z0-9.-]+/[a-z0-9.-]+$', maxLength: 64}
+        value: {type: string, contentEncoding: base64, maxLength: 1368}
+        attachedBy: {type: string, minLength: 1, maxLength: 64}
+    HandleStart:
+      type: object
+      required: [turn, language, satellite]
+      properties:
+        turn: {$ref: '#/components/schemas/Turn'}
+        text: {type: string, minLength: 1, maxLength: 1024}
+        audio: {$ref: '#/components/schemas/AudioFormat'}
+        language: {type: string, minLength: 2, maxLength: 35}
+        satellite: {type: string, minLength: 1, maxLength: 64}
+        context: {type: array, maxItems: 16, items: {$ref: '#/components/schemas/ContextItem'}}
+      oneOf: [{required: [text]}, {required: [audio]}]
+    Answer:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, minLength: 1, maxLength: 1024}
+        private: {type: boolean}
+    Identity: {type: string, enum: [unknown, likely, strong]}
+    Proof:
+      type: object
+      required: [identity]
+      properties:
+        confirmed: {type: boolean}
+        identity: {$ref: '#/components/schemas/Identity'}
+        person: {type: string, maxLength: 64}
+        methods: {type: array, maxItems: 8, items: {type: string}}
+    NoInput: {type: string, enum: [refused, not_available, turned_off_by_user]}
+    Played:
+      type: object
+      properties:
+        completeParts: {$ref: '#/components/schemas/Uint32'}
+        nextPartStarted: {type: boolean}
+        complete: {type: boolean}
+    Cancel: {type: object}
+    HandleIn:
+      type: object
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        start: {$ref: '#/components/schemas/HandleStart'}
+        audio: {$ref: '#/components/schemas/Audio'}
+        answer: {$ref: '#/components/schemas/Answer'}
+        approved: {$ref: '#/components/schemas/Proof'}
+        noInput: {$ref: '#/components/schemas/NoInput'}
+        played: {$ref: '#/components/schemas/Played'}
+        cancel: {$ref: '#/components/schemas/Cancel'}
+    Question:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, minLength: 1, maxLength: 512}
+        private: {type: boolean}
+    Approval:
+      type: object
+      required: [description, identity, validS]
+      properties:
+        description: {type: string, minLength: 1, maxLength: 256}
+        confirmed: {type: boolean}
+        identity: {$ref: '#/components/schemas/Identity'}
+        validS: {type: integer, minimum: 1, maximum: 3600}
+    Outcome: {type: string, enum: [done, not_mine, failed, cancelled, not_an_answer]}
+    StillWorking: {type: object}
+    HandleOut:
+      type: object
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        part: {$ref: '#/components/schemas/TextPart'}
+        question: {$ref: '#/components/schemas/Question'}
+        approval: {$ref: '#/components/schemas/Approval'}
+        stillWorking: {$ref: '#/components/schemas/StillWorking'}
+        end: {$ref: '#/components/schemas/Outcome'}
+    EndConversationRequest:
+      type: object
+      required: [conversation]
+      properties:
+        conversation: {type: string, minLength: 1, maxLength: 36}
+    EndConversationResponse: {type: object}
+
+    AnnounceRequest:
+      type: object
+      required: [text, usefulForS]
+      properties:
+        text: {type: string, minLength: 1, maxLength: 1024}
+        satellite: {type: string, maxLength: 64}
+        urgent: {type: boolean}
+        repeatUntilStopped: {type: boolean}
+        usefulForS: {type: integer, minimum: 1, maximum: 86400}
+        otherSatelliteAllowed: {type: boolean}
+    AnnounceEnd: {type: string, enum: [played, stopped, not_available, not_allowed]}
+    AnnounceResponse:
+      type: object
+      required: [end]
+      properties:
+        end: {$ref: '#/components/schemas/AnnounceEnd'}
+
+    VerifyStart:
+      type: object
+      required: [turn, satellite]
+      properties:
+        turn: {$ref: '#/components/schemas/Turn'}
+        satellite: {type: string, minLength: 1, maxLength: 64}
+        format: {$ref: '#/components/schemas/AudioFormat'}
+    VerifyIn:
+      type: object
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        start: {$ref: '#/components/schemas/VerifyStart'}
+        audio: {$ref: '#/components/schemas/Audio'}
+    VerifyOut:
+      type: object
+      required: [method]
+      properties:
+        method: {type: string, pattern: '^[a-z0-9.-]+/[a-z0-9.-]+$', maxLength: 64}
+        person: {type: string, maxLength: 64}
+        # Per thousand, as the verifier measures it.
+        sureness: {type: integer, minimum: 0, maximum: 1000}

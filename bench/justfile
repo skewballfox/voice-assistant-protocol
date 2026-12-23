@@ -1,0 +1,48 @@
+# The commands for the benchmarks. `just` alone lists them.
+# For the pinned tools, run `just shell` first. Without Nix, see the README for what to install.
+
+python := ".venv/bin/python"
+
+_default:
+    @just --list --unsorted
+
+# A shell with the pinned versions of every tool
+shell:
+    nix develop path:./nix
+
+# Install the pinned packages of the format comparison
+[working-directory: 'formats']
+setup:
+    npm ci --no-fund --no-audit --silent
+    uv sync -q --locked
+
+# Generate code from both contracts
+[working-directory: 'formats']
+generate: setup
+    ./tools/generate.sh
+
+# Compare protobuf and AsyncAPI, and write formats/results
+[working-directory: 'formats']
+formats: generate
+    {{ python }} tools/compare.py fields sizes messages overhead
+    {{ python }} tools/compare.py mistakes & a=$!; {{ python }} tools/compare.py generated device & b=$!; wait $a && wait $b
+    {{ python }} tools/report.py
+
+# Run the comparison again, and fail if any result differs from the stored one
+[working-directory: 'formats']
+verify:
+    rm -rf work/stored && mkdir -p work && cp -r results work/stored
+    cd .. && just formats
+    diff -r work/stored results && echo "Every result is the same."
+
+# Ask GitHub again how the upstream projects treat changes from outside. The answer changes every day.
+[working-directory: 'formats']
+upstream:
+    python3 -I tools/upstream.py
+    {{ python }} tools/report.py
+
+# Run all tests
+test:
+    cargo test -q -j4
+    cd formats/device && cargo test -q -j4 --features protobuf,json,cbor
+    cd formats/go && go vet ./call ./check

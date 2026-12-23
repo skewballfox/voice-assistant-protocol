@@ -1,0 +1,74 @@
+{
+ "go modelina": {
+  "asyncapi": 157,
+  "asyncapi changed": {
+   "HandleIn": "{\"start\": {\"turn\": {\"conversation\": \"0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51\", \"number\": 1}, \"text\": \"turn off the lights\", \"language\": \"en-US\", \"satellite\": \"kitchen-shelf\"}} became {\"start\":{}} (<nil>)",
+   "ListenDown": "{\"stop\": {}} became {} (<nil>)",
+   "SpeakDown": "{\"stop\": {}} became {} (<nil>)",
+   "SynthesizeIn": "{\"stop\": {}} became {} (<nil>)"
+  },
+  "calls work": true,
+  "messages": 175,
+  "protobuf": 175
+ },
+ "python modelina": {
+  "messages": 175,
+  "asyncapi": 175,
+  "asyncapi changed": {}
+ },
+ "rust modelina, with std": {
+  "compiles": false,
+  "errors": 13,
+  "first": [
+   "error[E0433]: failed to resolve: could not find `ContentVisitor` in `de`",
+   "error[E0433]: failed to resolve: could not find `ContentRefDeserializer` in `de`"
+  ]
+ },
+ "rust modelina, without std": {
+  "compiles": false,
+  "errors": 217,
+  "first": [
+   "error[E0433]: failed to resolve: use of unresolved module or unlinked crate `std`",
+   "error[E0433]: failed to resolve: use of unresolved module or unlinked crate `std`"
+  ]
+ },
+ "go loose": {
+  "asyncapi": 164,
+  "asyncapi changed": {
+   "ListenDown": "{\"stop\": {}} became {} (<nil>)",
+   "SpeakDown": "{\"stop\": {}} became {} (<nil>)",
+   "SynthesizeIn": "{\"stop\": {}} became {} (<nil>)"
+  },
+  "calls work": true,
+  "messages": 175,
+  "protobuf": 175
+ },
+ "python loose": {
+  "messages": 175,
+  "asyncapi": 175,
+  "asyncapi changed": {}
+ },
+ "rust loose, with std": {
+  "compiles": true,
+  "errors": 0,
+  "first": []
+ },
+ "rust loose, without std": {
+  "compiles": false,
+  "errors": 196,
+  "first": [
+   "error[E0433]: failed to resolve: use of unresolved module or unlinked crate `std`",
+   "error[E0433]: failed to resolve: use of unresolved module or unlinked crate `std`"
+  ]
+ },
+ "lines": {
+  "go/protoc-gen-go-call": 59,
+  "device/methods.rs": 28,
+  "go/call/call.go": 77,
+  "generated call code": 100,
+  "generated protobuf types, Go": 3031,
+  "generated asyncapi types, Go": 562,
+  "satellite types written by hand, Rust": 88
+ },
+ "unrelated contract compiles, Go": true
+}

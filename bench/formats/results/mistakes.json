@@ -1,0 +1,302 @@
+{
+ "contract mistakes": [
+  {
+   "case": "A field with a type that does not exist",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:96:3:cannot find `Trun` in this scope",
+   "asyncapi": true,
+   "asyncapi says": "components.schemas.Assigned.properties.turn.$ref: '#/components/schemas/Trun' does not exist",
+   "asyncapi+protobuf": true
+  },
+  {
+   "case": "A call with a message that does not exist",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:36:16:cannot find `AnnounceRequst` in this scope",
+   "asyncapi": true,
+   "asyncapi says": "operations.announce.messages.0.$ref: '#/components/messages/AnnounceRequst' does not exist"
+  },
+  {
+   "case": "A misspelled limit",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:74:52:cannot find message field `max_length` in `buf.validate.StringRules`",
+   "asyncapi": false
+  },
+  {
+   "case": "A misspelled basic type",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:328:3:cannot find `boolen` in this scope",
+   "asyncapi": true,
+   "asyncapi says": "components.schemas.AnnounceRequest: \"payload\" property must match \"else\" schema",
+   "asyncapi+protobuf": true
+  },
+  {
+   "case": "A text limit on a number",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:366:24:Field \"sureness\" is of type uint32 but has (buf.validate.field).string rules.",
+   "asyncapi": false
+  },
+  {
+   "case": "A smallest length above the largest",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:289:58:Field \"description\" has value 999 for (buf.validate.field).string.min_len, which must be lower than value 256 for (buf.validate.field).string.max_len.",
+   "asyncapi": false
+  },
+  {
+   "case": "Two fields with the same name",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:106:10:`text` declared multiple times",
+   "asyncapi": true,
+   "asyncapi says": "components.schemas.Transcript.properties.text: Duplicate key: text",
+   "asyncapi+protobuf": true
+  },
+  {
+   "case": "Two fields with the same number",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:107:16:field number `1` used more than once",
+   "asyncapi": "cannot happen",
+   "asyncapi+protobuf": true
+  },
+  {
+   "case": "Two calls with the same name",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:17:7:`Speak` declared multiple times",
+   "asyncapi": true,
+   "asyncapi says": "channels.Speak: Duplicate key: Speak"
+  },
+  {
+   "case": "A misspelled direction",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:36:15:missing method return type in service method",
+   "asyncapi": true,
+   "asyncapi says": "operations.announce.action: \"action\" property must be equal to one of the allowed values: \"send\", \"receive\". Did you mean \"receive\"?"
+  },
+  {
+   "case": "A required field that does not exist",
+   "protobuf": "cannot happen",
+   "asyncapi": false
+  },
+  {
+   "case": "A condition on a field that does not exist",
+   "protobuf": true,
+   "protobuf says": "vap/v1alpha1/vap.proto:98:3:(buf.validate.message).cel.expression on message \"Assigned\" fails to compile: undefined field 'trun'",
+   "asyncapi": false
+  }
+ ],
+ "changes": [
+  {
+   "case": "Remove a field",
+   "breaks": true,
+   "protobuf": true,
+   "asyncapi": false,
+   "protobuf says": [
+    "vap/v1alpha1/vap.proto:105:1:Previously present field \"3\" with name \"speech_ended\" on message \"Transcript\" was deleted."
+   ],
+   "asyncapi says": {
+    "breaking": 0,
+    "nonBreaking": {
+     "count": 0,
+     "first": []
+    },
+    "unclassified": {
+     "count": 278,
+     "first": [
+      "edit /components/schemas/VerifyOut/properties/sureness/x-parser-schema-id",
+      "edit /components/schemas/VerifyOut/properties/person/x-parser-schema-id"
+     ]
+    },
+    "first": []
+   }
+  },
+  {
+   "case": "Rename a field",
+   "breaks": true,
+   "protobuf": true,
+   "asyncapi": false,
+   "protobuf says": [
+    "vap/v1alpha1/vap.proto:108:3:Field \"3\" with name \"ended\" on message \"Transcript\" changed option \"json_name\" from \"speechEnded\" to \"ended\"."
+   ],
+   "asyncapi says": {
+    "breaking": 0,
+    "nonBreaking": {
+     "count": 0,
+     "first": []
+    },
+    "unclassified": {
+     "count": 26,
+     "first": [
+      "remove /components/schemas/RecognizeOut/properties/transcript/properties/speechEnded",
+      "add /components/schemas/RecognizeOut/properties/transcript/properties/ended"
+     ]
+    },
+    "first": []
+   }
+  },
+  {
+   "case": "Change a field's type",
+   "breaks": true,
+   "protobuf": true,
+   "asyncapi": false,
+   "protobuf says": [
+    "vap/v1alpha1/vap.proto:108:3:Field \"3\" with name \"speech_ended\" on message \"Transcript\" changed type from \"bool\" to \"string\"."
+   ],
+   "asyncapi says": {
+    "breaking": 0,
+    "nonBreaking": {
+     "count": 0,
+     "first": []
+    },
+    "unclassified": {
+     "count": 13,
+     "first": [
+      "edit /components/schemas/RecognizeOut/properties/transcript/properties/speechEnded/type",
+      "edit /components/schemas/ListenDown/properties/transcript/properties/speechEnded/type"
+     ]
+    },
+    "first": []
+   }
+  },
+  {
+   "case": "Remove an enum value",
+   "breaks": true,
+   "protobuf": true,
+   "asyncapi": false,
+   "protobuf says": [
+    "vap/v1alpha1/vap.proto:154:1:Previously present enum value \"5\" on enum \"State\" was deleted."
+   ],
+   "asyncapi says": {
+    "breaking": 0,
+    "nonBreaking": {
+     "count": 0,
+     "first": []
+    },
+    "unclassified": {
+     "count": 7,
+     "first": [
+      "remove /components/schemas/ShowStateRequest/properties/state/enum/4",
+      "remove /components/schemas/State/enum/4"
+     ]
+    },
+    "first": []
+   }
+  },
+  {
+   "case": "Remove a call",
+   "breaks": true,
+   "protobuf": true,
+   "asyncapi": true,
+   "protobuf says": [
+    "vap/v1alpha1/vap.proto:16:1:Previously present RPC \"ShowState\" on service \"SatelliteService\" was deleted."
+   ],
+   "asyncapi says": {
+    "breaking": 2,
+    "nonBreaking": {
+     "count": 0,
+     "first": []
+    },
+    "unclassified": {
+     "count": 2,
+     "first": [
+      "edit /components/messages/ShowStateResponse/x-parser-unique-object-id",
+      "edit /components/messages/ShowStateRequest/x-parser-unique-object-id"
+     ]
+    },
+    "first": [
+     "remove /operations/showState",
+     "remove /channels/ShowState"
+    ]
+   }
+  },
+  {
+   "case": "Reverse or change a call's direction",
+   "breaks": true,
+   "protobuf": true,
+   "asyncapi": true,
+   "protobuf says": [
+    "vap/v1alpha1/vap.proto:36:3:RPC \"Announce\" on service \"AnnounceService\" changed from server unary to server streaming."
+   ],
+   "asyncapi says": {
+    "breaking": 1,
+    "nonBreaking": {
+     "count": 0,
+     "first": []
+    },
+    "unclassified": {
+     "count": 0,
+     "first": []
+    },
+    "first": [
+     "edit /operations/announce/action"
+    ]
+   }
+  },
+  {
+   "case": "Make a limit stricter",
+   "breaks": true,
+   "protobuf": false,
+   "asyncapi": false,
+   "protobuf says": [],
+   "asyncapi says": {
+    "breaking": 0,
+    "nonBreaking": {
+     "count": 0,
+     "first": []
+    },
+    "unclassified": {
+     "count": 13,
+     "first": [
+      "edit /components/schemas/RecognizeOut/properties/transcript/properties/text/maxLength",
+      "edit /components/schemas/ListenDown/properties/transcript/properties/text/maxLength"
+     ]
+    },
+    "first": []
+   }
+  },
+  {
+   "case": "Add an optional field",
+   "breaks": false,
+   "protobuf": true,
+   "asyncapi": true,
+   "protobuf says": [],
+   "asyncapi says": {
+    "breaking": 0,
+    "nonBreaking": {
+     "count": 0,
+     "first": []
+    },
+    "unclassified": {
+     "count": 278,
+     "first": [
+      "edit /components/schemas/VerifyOut/properties/sureness/x-parser-schema-id",
+      "edit /components/schemas/VerifyOut/properties/person/x-parser-schema-id"
+     ]
+    },
+    "first": []
+   }
+  },
+  {
+   "case": "Add an enum value",
+   "breaks": false,
+   "protobuf": true,
+   "asyncapi": true,
+   "protobuf says": [],
+   "asyncapi says": {
+    "breaking": 0,
+    "nonBreaking": {
+     "count": 0,
+     "first": []
+    },
+    "unclassified": {
+     "count": 7,
+     "first": [
+      "add /components/schemas/ShowStateRequest/properties/state/enum/5",
+      "add /components/schemas/State/enum/5"
+     ]
+    },
+    "first": []
+   }
+  }
+ ],
+ "correct asyncapi+protobuf accepted": true,
+ "asyncapi+protobuf says": [],
+ "asyncapi+protobuf bytes": 14063
+}

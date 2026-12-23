@@ -1,0 +1,48 @@
+# What a satellite needs: read 3 kinds of message, and write 3 kinds. Built once for each format, to compare sizes.
+[package]
+name = "vap-formats-device"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "satellite"
+path = "src/main.rs"
+test = false
+
+[features]
+protobuf = ["dep:micropb"]
+json = ["dep:serde", "dep:serde-json-core", "dep:base64"]
+cbor = ["dep:serde", "dep:minicbor", "dep:minicbor-serde", "dep:base64"]
+oscore = ["dep:vap-bench-core"]
+
+[dependencies]
+heapless = { version = "0.9", features = ["serde"] }
+micropb = { version = "0.8", default-features = false, features = ["encode", "decode", "container-heapless-0-9"], optional = true }
+serde = { version = "1", default-features = false, features = ["derive"], optional = true }
+serde-json-core = { version = "0.6", default-features = false, optional = true }
+minicbor-serde = { version = "0.6", default-features = false, optional = true }
+minicbor = { version = "2", default-features = false, optional = true }
+base64 = { version = "0.22", default-features = false, optional = true }
+vap-bench-core = { path = "../../core", optional = true }
+
+[build-dependencies]
+micropb-gen = "0.8"
+proc-macro2 = "1"
+quote = "1"
+
+[dev-dependencies]
+serde_json = "1"
+base64 = "0.22"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+overflow-checks = false
+
+[workspace]

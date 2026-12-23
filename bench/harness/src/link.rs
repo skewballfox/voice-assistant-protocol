@@ -14,7 +14,7 @@ use tokio::net::{TcpListener, TcpStream, UdpSocket};
 use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 use vap_bench_core::coap::{self, Body, Message, ACK, CON, NON, POST};
 use vap_bench_core::oscore::{Context, RequestId};
-use vap_bench_core::resend::{Receiver, Report, Sender};
+use vap_bench_core::resend::{Receiver, Report, Sender, REPORT_MAX};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, ValueEnum, Serialize, Deserialize, Hash)]
 #[serde(rename_all = "kebab-case")]
@@ -353,7 +353,7 @@ impl Resend {
     }
     fn reports(&mut self, now: u32) {
         if let Some(r) = self.rx.report(now) {
-            self.out.push((REPORT, r.encode().to_vec()));
+            self.out.push((REPORT, r.encode(&mut [0; REPORT_MAX]).to_vec()));
         }
     }
     fn tick(&mut self) {

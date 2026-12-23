@@ -93,8 +93,12 @@ Neither says how long a small device would take. It has a different processor, s
 - **A lost recording packet** drops one packet in the replay. Several in a row drop everything in that time.
 - **The OSCORE code is for tests only.** It matches the official test vectors, but it does not save its counters, so it must not protect real devices.
 
+## Protobuf or AsyncAPI?
+
+[`formats/`](formats/README.md) compares them as the source of the contract: mistakes noticed, sizes, generated code, and flash and RAM on small devices. `just formats` runs it. `just shell` starts a shell with pinned tools for all benchmarks.
+
 ## Code
 
-- `core`: CoAP, OSCORE and selective resend, without the standard library or a heap, so a board can use it too.
+- `core`: CoAP, OSCORE and selective resend, without the standard library or a heap, so a board can use it too. A receiver can limit how far ahead the sender may send. No workload uses this yet.
 - `messages`: the test messages in protobuf. `micropb` generates types from them that need no heap. A largest size for every field is set in `build.rs`.
 - `harness`: everything else.

@@ -1,0 +1,46 @@
+{"call": "Listen", "way": "in", "body": {"start": {"startedBy": "wake_word", "format": {"codec": "opus", "sampleRate": 16000}, "wakeWord": "hey_assistant", "wakeWordEndMs": 640}}}
+{"call": "Listen", "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c52", "number": 1}}}}
+{"call": "Recognize", "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Recognize", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Recognize", "way": "out", "body": {"transcript": {"text": "how do heat pumps work", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"transcript": {"text": "how do heat pumps work", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "way": "in", "body": {"state": "thinking"}}
+{"call": "Handle", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c52", "number": 1}, "text": "how do heat pumps work", "language": "en-US", "satellite": "kitchen-shelf"}}}
+{"call": "Handle", "way": "out", "body": {"part": {"number": 1, "text": "A heat pump moves heat instead of making it."}}}
+{"call": "Handle", "way": "out", "body": {"part": {"number": 2, "text": "A cold liquid takes in heat from the air outside, and turns into a gas."}}}
+{"call": "Handle", "way": "out", "body": {"part": {"number": 3, "text": "A compressor squeezes the gas, which makes it hot, and that heat warms your home."}}}
+{"call": "Handle", "way": "out", "body": {"part": {"number": 4, "text": "Then the cycle starts again."}}}
+{"call": "Handle", "way": "out", "body": {"end": "done"}, "note": "complete before part 2 has been played"}
+{"call": "ShowState", "way": "in", "body": {"state": "speaking"}}
+{"call": "Synthesize", "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "way": "in", "body": {"part": {"number": 1, "text": "A heat pump moves heat instead of making it."}}}
+{"call": "Synthesize", "way": "in", "body": {"part": {"number": 2, "text": "A cold liquid takes in heat from the air outside, and turns into a gas."}}}
+{"call": "Speak", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c52", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Synthesize", "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 500}
+{"call": "Speak", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 500}
+{"call": "Speak", "way": "out", "body": {"playedMs": 9200, "end": "wake_word"}}
+{"call": "Synthesize", "way": "in", "body": {"stop": {}}}
+{"call": "Speak", "way": "in", "body": {"stop": {}}}
+{"call": "Handle", "way": "in", "body": {"played": {"completeParts": 1, "nextPartStarted": true}}}
+{"call": "Listen", "way": "in", "body": {"start": {"startedBy": "wake_word", "format": {"codec": "opus", "sampleRate": 16000}, "wakeWord": "hey_assistant", "wakeWordEndMs": 640}}}
+{"call": "Listen", "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c52", "number": 2}}}}
+{"call": "Recognize", "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Recognize", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Recognize", "way": "out", "body": {"transcript": {"text": "stop just the short version", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"transcript": {"text": "stop just the short version", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "way": "in", "body": {"state": "thinking"}}
+{"call": "Handle", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c52", "number": 2}, "text": "stop just the short version", "language": "en-US", "satellite": "kitchen-shelf"}}}
+{"call": "Handle", "way": "out", "body": {"part": {"number": 1, "text": "It moves heat from outside to inside."}}}
+{"call": "Handle", "way": "out", "body": {"end": "done"}}
+{"call": "Synthesize", "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "way": "in", "body": {"part": {"number": 1, "text": "It moves heat from outside to inside."}}}
+{"call": "Speak", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c52", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Synthesize", "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 120}
+{"call": "Speak", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 120}
+{"call": "Speak", "way": "out", "body": {"playedMs": 2400, "end": "complete"}}
+{"call": "Handle", "way": "in", "body": {"played": {"completeParts": 1, "complete": true}}}
+{"call": "ShowState", "way": "in", "body": {"state": "done"}}

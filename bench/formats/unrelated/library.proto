@@ -1,0 +1,19 @@
+// A contract that has nothing to do with voice. It checks that the generators in this directory are general:
+// all four kinds of call, a type inside another type, a type from another package, and no package of its own.
+syntax = "proto3";
+
+import "google/protobuf/empty.proto";
+
+option go_package = "vap-formats/gen/library;library";
+
+message Shelf {
+  message Book { string title = 1; }
+  string name = 1;
+}
+
+service Library {
+  rpc Open(google.protobuf.Empty) returns (Shelf);
+  rpc Read(Shelf) returns (stream Shelf.Book);
+  rpc Return(stream Shelf.Book) returns (google.protobuf.Empty);
+  rpc Discuss(stream Shelf.Book) returns (stream Shelf.Book);
+}

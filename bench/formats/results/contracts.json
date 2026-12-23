@@ -1,0 +1,23 @@
+{
+ "messages": 40,
+ "fields": 95,
+ "calls": 9,
+ "calls whose two directions are tied together by the contract": {
+  "protobuf": 9,
+  "asyncapi": 3
+ },
+ "contract size": {
+  "protobuf": {
+   "lines": 287,
+   "bytes": 9604
+  },
+  "asyncapi": {
+   "lines": 339,
+   "bytes": 15567
+  }
+ },
+ "programs that one document describes": {
+  "protobuf": "all",
+  "asyncapi": "one"
+ }
+}

@@ -1,0 +1,367 @@
+// The exchanges that the example conversations need. Only for the comparison: this is not the VAP specification.
+// ../../../asyncapi/vap.yaml describes the same messages. `compare.py` checks that the fields match.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+
+option go_package = "vap-formats/gen/vap;vap";
+
+// Offered by the coordinator to satellites.
+service ListenService {
+  rpc Listen(stream ListenUp) returns (stream ListenDown);
+}
+
+// Offered by the satellite to the coordinator.
+service SatelliteService {
+  rpc Speak(stream SpeakDown) returns (stream SpeakUp);
+  rpc ShowState(ShowStateRequest) returns (ShowStateResponse);
+}
+
+service RecognizerService {
+  rpc Recognize(stream RecognizeIn) returns (stream RecognizeOut);
+}
+
+service SynthesizerService {
+  rpc Synthesize(stream SynthesizeIn) returns (stream SynthesizeOut);
+}
+
+service HandlerService {
+  rpc Handle(stream HandleIn) returns (stream HandleOut);
+  rpc EndConversation(EndConversationRequest) returns (EndConversationResponse);
+}
+
+// Offered by the coordinator to handlers.
+service AnnounceService {
+  rpc Announce(AnnounceRequest) returns (AnnounceResponse);
+}
+
+service VerifierService {
+  rpc Verify(stream VerifyIn) returns (stream VerifyOut);
+}
+
+message Turn {
+  string conversation = 1 [(buf.validate.field).string = {min_len: 1, max_len: 36}];
+  uint32 number = 2 [(buf.validate.field).uint32.gte = 1];
+}
+
+enum Codec {
+  CODEC_UNSPECIFIED = 0;
+  CODEC_PCM_S16LE = 1;
+  CODEC_OPUS = 2;
+}
+
+message AudioFormat {
+  Codec codec = 1 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+  uint32 sample_rate = 2 [(buf.validate.field).uint32 = {gte: 8000, lte: 48000}];
+}
+
+message Audio {
+  bytes data = 1 [(buf.validate.field).bytes = {min_len: 1, max_len: 1024}];
+}
+
+// Listen
+
+enum StartedBy {
+  STARTED_BY_UNSPECIFIED = 0;
+  STARTED_BY_WAKE_WORD = 1;
+  STARTED_BY_BUTTON = 2;
+  STARTED_BY_COORDINATOR = 3;
+}
+
+message ListenStart {
+  StartedBy started_by = 1 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+  string wake_word = 2 [(buf.validate.field).string.max_len = 32];
+  uint32 wake_word_end_ms = 3;
+  AudioFormat format = 4 [(buf.validate.field).required = true];
+}
+
+message ListenUp {
+  oneof kind {
+    option (buf.validate.oneof).required = true;
+    ListenStart start = 1;
+    Audio audio = 2;
+  }
+}
+
+enum Part {
+  PART_UNSPECIFIED = 0;
+  PART_PRIMARY = 1;
+  PART_SUPPORTING = 2;
+  PART_RELEASED = 3;
+}
+
+message Assigned {
+  Part part = 1 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+  Turn turn = 2;
+  // A released satellite has no turn. Every other satellite must have one.
+  option (buf.validate.message).cel = {
+    id: "assigned.turn"
+    message: "only a released satellite has no turn"
+    expression: "(this.part == 3) != has(this.turn)"
+  };
+}
+
+message Transcript {
+  string text = 1 [(buf.validate.field).string.max_len = 512];
+  bool final = 2;
+  bool speech_ended = 3;
+}
+
+message StopListening {}
+
+message ListenDown {
+  oneof kind {
+    option (buf.validate.oneof).required = true;
+    Assigned assigned = 1;
+    Transcript transcript = 2;
+    StopListening stop = 3;
+  }
+}
+
+// Speak
+
+message SpeakStart {
+  Turn turn = 1 [(buf.validate.field).required = true];
+  AudioFormat format = 2 [(buf.validate.field).required = true];
+}
+
+message Stop {}
+
+message SpeakDown {
+  oneof kind {
+    option (buf.validate.oneof).required = true;
+    SpeakStart start = 1;
+    Audio audio = 2;
+    Stop stop = 3;
+  }
+}
+
+enum PlaybackEnd {
+  PLAYBACK_END_UNSPECIFIED = 0;
+  PLAYBACK_END_COMPLETE = 1;
+  PLAYBACK_END_WAKE_WORD = 2;
+  PLAYBACK_END_BUTTON = 3;
+  PLAYBACK_END_STOPPED = 4;
+}
+
+message SpeakUp {
+  uint32 played_ms = 1;
+  // Absent while the audio is still playing.
+  optional PlaybackEnd end = 2 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+}
+
+enum State {
+  STATE_UNSPECIFIED = 0;
+  STATE_LISTENING = 1;
+  STATE_THINKING = 2;
+  STATE_SPEAKING = 3;
+  STATE_DONE = 4;
+  STATE_FAILED = 5;
+}
+
+message ShowStateRequest {
+  State state = 1 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+}
+
+message ShowStateResponse {}
+
+// Speech services
+
+message RecognizeStart {
+  AudioFormat format = 1 [(buf.validate.field).required = true];
+  string language = 2 [(buf.validate.field).string = {min_len: 2, max_len: 35}];
+  // The recognizer must not keep the audio or the text.
+  bool private = 3;
+}
+
+message RecognizeIn {
+  oneof kind {
+    option (buf.validate.oneof).required = true;
+    RecognizeStart start = 1;
+    Audio audio = 2;
+  }
+}
+
+message RecognizeOut {
+  Transcript transcript = 1 [(buf.validate.field).required = true];
+}
+
+message SynthesizeStart {
+  AudioFormat format = 1 [(buf.validate.field).required = true];
+  string language = 2 [(buf.validate.field).string = {min_len: 2, max_len: 35}];
+  string voice = 3 [(buf.validate.field).string.max_len = 64];
+}
+
+message TextPart {
+  uint32 number = 1 [(buf.validate.field).uint32.gte = 1];
+  string text = 2 [(buf.validate.field).string = {min_len: 1, max_len: 1024}];
+}
+
+message SynthesizeIn {
+  oneof kind {
+    option (buf.validate.oneof).required = true;
+    SynthesizeStart start = 1;
+    TextPart part = 2;
+    Stop stop = 3;
+  }
+}
+
+message SynthesizeOut {
+  // The text part that this audio belongs to.
+  uint32 part = 1 [(buf.validate.field).uint32.gte = 1];
+  Audio audio = 2 [(buf.validate.field).required = true];
+}
+
+// Handle
+
+message ContextItem {
+  string name = 1 [(buf.validate.field).string = {pattern: "^[a-z0-9.-]+/[a-z0-9.-]+$", max_len: 64}];
+  bytes value = 2 [(buf.validate.field).bytes.max_len = 1024];
+  string attached_by = 3 [(buf.validate.field).string = {min_len: 1, max_len: 64}];
+}
+
+message HandleStart {
+  Turn turn = 1 [(buf.validate.field).required = true];
+  oneof input {
+    option (buf.validate.oneof).required = true;
+    string text = 2 [(buf.validate.field).string = {min_len: 1, max_len: 1024}];
+    AudioFormat audio = 3;
+  }
+  string language = 4 [(buf.validate.field).string = {min_len: 2, max_len: 35}];
+  string satellite = 5 [(buf.validate.field).string = {min_len: 1, max_len: 64}];
+  repeated ContextItem context = 6 [(buf.validate.field).repeated.max_items = 16];
+}
+
+message Answer {
+  string text = 1 [(buf.validate.field).string = {min_len: 1, max_len: 1024}];
+  bool private = 2;
+}
+
+enum Identity {
+  IDENTITY_UNSPECIFIED = 0;
+  IDENTITY_UNKNOWN = 1;
+  IDENTITY_LIKELY = 2;
+  IDENTITY_STRONG = 3;
+}
+
+message Proof {
+  bool confirmed = 1;
+  Identity identity = 2 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+  string person = 3 [(buf.validate.field).string.max_len = 64];
+  repeated string methods = 4 [(buf.validate.field).repeated.max_items = 8];
+}
+
+enum NoInput {
+  NO_INPUT_UNSPECIFIED = 0;
+  NO_INPUT_REFUSED = 1;
+  NO_INPUT_NOT_AVAILABLE = 2;
+  NO_INPUT_TURNED_OFF_BY_USER = 3;
+}
+
+message Played {
+  uint32 complete_parts = 1;
+  bool next_part_started = 2;
+  bool complete = 3;
+}
+
+message Cancel {}
+
+message HandleIn {
+  oneof kind {
+    option (buf.validate.oneof).required = true;
+    HandleStart start = 1;
+    Audio audio = 2;
+    Answer answer = 3;
+    Proof approved = 4;
+    NoInput no_input = 5 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+    Played played = 6;
+    Cancel cancel = 7;
+  }
+}
+
+message Question {
+  string text = 1 [(buf.validate.field).string = {min_len: 1, max_len: 512}];
+  bool private = 2;
+}
+
+message Approval {
+  string description = 1 [(buf.validate.field).string = {min_len: 1, max_len: 256}];
+  bool confirmed = 2;
+  Identity identity = 3 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+  uint32 valid_s = 4 [(buf.validate.field).uint32 = {gte: 1, lte: 3600}];
+}
+
+enum Outcome {
+  OUTCOME_UNSPECIFIED = 0;
+  OUTCOME_DONE = 1;
+  OUTCOME_NOT_MINE = 2;
+  OUTCOME_FAILED = 3;
+  OUTCOME_CANCELLED = 4;
+  OUTCOME_NOT_AN_ANSWER = 5;
+}
+
+message StillWorking {}
+
+message HandleOut {
+  oneof kind {
+    option (buf.validate.oneof).required = true;
+    TextPart part = 1;
+    Question question = 2;
+    Approval approval = 3;
+    StillWorking still_working = 4;
+    Outcome end = 5 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+  }
+}
+
+message EndConversationRequest {
+  string conversation = 1 [(buf.validate.field).string = {min_len: 1, max_len: 36}];
+}
+
+message EndConversationResponse {}
+
+// Announce
+
+message AnnounceRequest {
+  string text = 1 [(buf.validate.field).string = {min_len: 1, max_len: 1024}];
+  string satellite = 2 [(buf.validate.field).string.max_len = 64];
+  bool urgent = 3;
+  bool repeat_until_stopped = 4;
+  uint32 useful_for_s = 5 [(buf.validate.field).uint32 = {gte: 1, lte: 86400}];
+  bool other_satellite_allowed = 6;
+}
+
+enum AnnounceEnd {
+  ANNOUNCE_END_UNSPECIFIED = 0;
+  ANNOUNCE_END_PLAYED = 1;
+  ANNOUNCE_END_STOPPED = 2;
+  ANNOUNCE_END_NOT_AVAILABLE = 3;
+  ANNOUNCE_END_NOT_ALLOWED = 4;
+}
+
+message AnnounceResponse {
+  AnnounceEnd end = 1 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+}
+
+// Verify
+
+message VerifyStart {
+  Turn turn = 1 [(buf.validate.field).required = true];
+  string satellite = 2 [(buf.validate.field).string = {min_len: 1, max_len: 64}];
+  AudioFormat format = 3;
+}
+
+message VerifyIn {
+  oneof kind {
+    option (buf.validate.oneof).required = true;
+    VerifyStart start = 1;
+    Audio audio = 2;
+  }
+}
+
+message VerifyOut {
+  string method = 1 [(buf.validate.field).string = {pattern: "^[a-z0-9.-]+/[a-z0-9.-]+$", max_len: 64}];
+  string person = 2 [(buf.validate.field).string.max_len = 64];
+  // Per thousand, as the verifier measures it.
+  uint32 sureness = 3 [(buf.validate.field).uint32.lte = 1000];
+}

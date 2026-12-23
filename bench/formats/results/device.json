@@ -1,0 +1,87 @@
+{
+ "rustc": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+ "targets": {
+  "thumbv7em-none-eabihf": {
+   "none": {
+    "flash": 2344,
+    "types": {},
+    "added flash": 0
+   },
+   "protobuf": {
+    "flash": 7180,
+    "types": {
+     "SIZE_LISTEN_DOWN": 520,
+     "SIZE_LISTEN_UP": 1032,
+     "SIZE_SPEAK_DOWN": 1032
+    },
+    "added flash": 4836
+   },
+   "cbor": {
+    "flash": 17932,
+    "types": {
+     "SIZE_LISTEN_DOWN": 520,
+     "SIZE_LISTEN_UP": 1032,
+     "SIZE_SPEAK_DOWN": 1032
+    },
+    "added flash": 15588
+   },
+   "json": {
+    "flash": 27722,
+    "types": {
+     "SIZE_LISTEN_DOWN": 520,
+     "SIZE_LISTEN_UP": 1032,
+     "SIZE_SPEAK_DOWN": 1032
+    },
+    "added flash": 25378
+   },
+   "oscore": {
+    "flash": 14228,
+    "types": {
+     "SIZE_OSCORE": 752
+    },
+    "added flash": 11884
+   }
+  },
+  "riscv32imc-unknown-none-elf": {
+   "none": {
+    "flash": 2018,
+    "types": {},
+    "added flash": 0
+   },
+   "protobuf": {
+    "flash": 7427,
+    "types": {
+     "SIZE_LISTEN_DOWN": 520,
+     "SIZE_LISTEN_UP": 1032,
+     "SIZE_SPEAK_DOWN": 1032
+    },
+    "added flash": 5409
+   },
+   "cbor": {
+    "flash": 20494,
+    "types": {
+     "SIZE_LISTEN_DOWN": 520,
+     "SIZE_LISTEN_UP": 1032,
+     "SIZE_SPEAK_DOWN": 1032
+    },
+    "added flash": 18476
+   },
+   "json": {
+    "flash": 29818,
+    "types": {
+     "SIZE_LISTEN_DOWN": 520,
+     "SIZE_LISTEN_UP": 1032,
+     "SIZE_SPEAK_DOWN": 1032
+    },
+    "added flash": 27800
+   },
+   "oscore": {
+    "flash": 20170,
+    "types": {
+     "SIZE_OSCORE": 752
+    },
+    "added flash": 18152
+   }
+  }
+ }
+}

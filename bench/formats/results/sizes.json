@@ -1,0 +1,250 @@
+{
+ "conversations": {
+  "1-follow-up": {
+   "control": {
+    "protobuf": 548,
+    "cbor": 1263,
+    "json": 1577,
+    "messages": 23
+   },
+   "audio": {
+    "protobuf": 17920,
+    "cbor": 21000,
+    "json": 28280,
+    "messages": 280
+   }
+  },
+  "2-interruption": {
+   "control": {
+    "protobuf": 1144,
+    "cbor": 2203,
+    "json": 2692,
+    "messages": 38
+   },
+   "audio": {
+    "protobuf": 103640,
+    "cbor": 123720,
+    "json": 167180,
+    "messages": 1600
+   }
+  },
+  "3-announcement": {
+   "control": {
+    "protobuf": 104,
+    "cbor": 252,
+    "json": 315,
+    "messages": 5
+   },
+   "audio": {
+    "protobuf": 26000,
+    "cbor": 31200,
+    "json": 42200,
+    "messages": 400
+   }
+  },
+  "4a-coffee-pin": {
+   "control": {
+    "protobuf": 671,
+    "cbor": 1508,
+    "json": 1906,
+    "messages": 27
+   },
+   "audio": {
+    "protobuf": 47140,
+    "cbor": 56010,
+    "json": 75620,
+    "messages": 730
+   }
+  },
+  "4b-coffee-approval": {
+   "control": {
+    "protobuf": 801,
+    "cbor": 1775,
+    "json": 2223,
+    "messages": 29
+   },
+   "audio": {
+    "protobuf": 53340,
+    "cbor": 63495,
+    "json": 85755,
+    "messages": 825
+   }
+  },
+  "4c-coffee-checks-off": {
+   "control": {
+    "protobuf": 430,
+    "cbor": 990,
+    "json": 1240,
+    "messages": 18
+   },
+   "audio": {
+    "protobuf": 18700,
+    "cbor": 22170,
+    "json": 29920,
+    "messages": 290
+   }
+  }
+ },
+ "first of each message": {
+  "AnnounceRequest": {
+   "protobuf": 44,
+   "cbor": 93,
+   "json": 116
+  },
+  "AnnounceResponse": {
+   "protobuf": 2,
+   "cbor": 13,
+   "json": 17
+  },
+  "EndConversationRequest": {
+   "protobuf": 38,
+   "cbor": 52,
+   "json": 55
+  },
+  "HandleIn.answer": {
+   "protobuf": 25,
+   "cbor": 43,
+   "json": 56
+  },
+  "HandleIn.approved": {
+   "protobuf": 36,
+   "cbor": 82,
+   "json": 104
+  },
+  "HandleIn.noInput": {
+   "protobuf": 2,
+   "cbor": 28,
+   "json": 32
+  },
+  "HandleIn.played": {
+   "protobuf": 6,
+   "cbor": 41,
+   "json": 53
+  },
+  "HandleIn.start": {
+   "protobuf": 87,
+   "cbor": 137,
+   "json": 161
+  },
+  "HandleOut.approval": {
+   "protobuf": 59,
+   "cbor": 110,
+   "json": 130
+  },
+  "HandleOut.end": {
+   "protobuf": 2,
+   "cbor": 10,
+   "json": 14
+  },
+  "HandleOut.part": {
+   "protobuf": 50,
+   "cbor": 66,
+   "json": 75
+  },
+  "HandleOut.question": {
+   "protobuf": 48,
+   "cbor": 69,
+   "json": 81
+  },
+  "ListenDown.assigned": {
+   "protobuf": 46,
+   "cbor": 89,
+   "json": 105
+  },
+  "ListenDown.stop": {
+   "protobuf": 2,
+   "cbor": 7,
+   "json": 11
+  },
+  "ListenDown.transcript": {
+   "protobuf": 27,
+   "cbor": 58,
+   "json": 77
+  },
+  "ListenUp.audio": {
+   "protobuf": 64,
+   "cbor": 75,
+   "json": 101
+  },
+  "ListenUp.start": {
+   "protobuf": 29,
+   "cbor": 101,
+   "json": 127
+  },
+  "RecognizeIn.audio": {
+   "protobuf": 64,
+   "cbor": 75,
+   "json": 101
+  },
+  "RecognizeIn.start": {
+   "protobuf": 16,
+   "cbor": 56,
+   "json": 75
+  },
+  "RecognizeOut": {
+   "protobuf": 27,
+   "cbor": 58,
+   "json": 77
+  },
+  "ShowStateRequest": {
+   "protobuf": 2,
+   "cbor": 16,
+   "json": 20
+  },
+  "SpeakDown.audio": {
+   "protobuf": 64,
+   "cbor": 75,
+   "json": 101
+  },
+  "SpeakDown.start": {
+   "protobuf": 51,
+   "cbor": 106,
+   "json": 130
+  },
+  "SpeakDown.stop": {
+   "protobuf": 2,
+   "cbor": 7,
+   "json": 11
+  },
+  "SpeakUp": {
+   "protobuf": 5,
+   "cbor": 27,
+   "json": 35
+  },
+  "SynthesizeIn.part": {
+   "protobuf": 50,
+   "cbor": 66,
+   "json": 75
+  },
+  "SynthesizeIn.start": {
+   "protobuf": 21,
+   "cbor": 66,
+   "json": 89
+  },
+  "SynthesizeIn.stop": {
+   "protobuf": 2,
+   "cbor": 7,
+   "json": 11
+  },
+  "SynthesizeOut": {
+   "protobuf": 66,
+   "cbor": 81,
+   "json": 110
+  },
+  "VerifyIn.audio": {
+   "protobuf": 64,
+   "cbor": 75,
+   "json": 101
+  },
+  "VerifyIn.start": {
+   "protobuf": 66,
+   "cbor": 130,
+   "json": 158
+  },
+  "VerifyOut": {
+   "protobuf": 33,
+   "cbor": 55,
+   "json": 66
+  }
+ }
+}

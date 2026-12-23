@@ -1,0 +1,38 @@
+{"call": "Listen", "way": "in", "body": {"start": {"startedBy": "wake_word", "format": {"codec": "opus", "sampleRate": 16000}, "wakeWord": "hey_assistant", "wakeWordEndMs": 640}}}
+{"call": "Listen", "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c54", "number": 1}}}}
+{"call": "Recognize", "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 75}
+{"call": "Recognize", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 75}
+{"call": "Recognize", "way": "out", "body": {"transcript": {"text": "buy more coffee", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"transcript": {"text": "buy more coffee", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "way": "in", "body": {"state": "thinking"}}
+{"call": "Handle", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c54", "number": 1}, "text": "buy more coffee", "language": "en-US", "satellite": "kitchen-shelf"}}}
+{"call": "Verify", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c54", "number": 1}, "satellite": "kitchen-shelf", "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Verify", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 75}
+{"call": "Verify", "way": "out", "body": {"method": "example.com/voice-match", "person": "sam", "sureness": 930}}
+{"call": "Handle", "way": "out", "body": {"approval": {"description": "Buy 1 kg of coffee for 14 euros from Example Shop", "confirmed": true, "identity": "likely", "validS": 120}}}
+{"call": "Synthesize", "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "way": "in", "body": {"part": {"number": 1, "text": "Example Shop wants to buy 1 kg of coffee for 14 euros. Is that right?"}}}
+{"call": "Speak", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c54", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Synthesize", "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 200}
+{"call": "Speak", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 200}
+{"call": "Speak", "way": "out", "body": {"playedMs": 4000, "end": "complete"}}
+{"call": "Listen", "way": "in", "body": {"start": {"startedBy": "coordinator", "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Listen", "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c54", "number": 1}}}}
+{"call": "Recognize", "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 30}
+{"call": "Recognize", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 30}
+{"call": "Recognize", "way": "out", "body": {"transcript": {"text": "yes", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"stop": {}}}
+{"call": "Handle", "way": "in", "body": {"approved": {"confirmed": true, "identity": "likely", "person": "sam", "methods": ["example.com/voice-match"]}}}
+{"call": "Handle", "way": "out", "body": {"part": {"number": 1, "text": "Your coffee is ordered."}}}
+{"call": "Handle", "way": "out", "body": {"end": "done"}}
+{"call": "Synthesize", "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "way": "in", "body": {"part": {"number": 1, "text": "Your coffee is ordered."}}}
+{"call": "Speak", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c54", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Synthesize", "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 70}
+{"call": "Speak", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 70}
+{"call": "Speak", "way": "out", "body": {"playedMs": 1400, "end": "complete"}}
+{"call": "Handle", "way": "in", "body": {"played": {"completeParts": 1, "complete": true}}}
+{"call": "ShowState", "way": "in", "body": {"state": "done"}}

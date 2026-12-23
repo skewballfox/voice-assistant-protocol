@@ -1,0 +1,7 @@
+{"call": "Announce", "way": "in", "body": {"text": "Your pasta is ready.", "satellite": "kitchen-shelf", "urgent": true, "repeatUntilStopped": true, "usefulForS": 600}}
+{"call": "ShowState", "way": "in", "body": {"state": "speaking"}}
+{"call": "Speak", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c53", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Synthesize", "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 200}
+{"call": "Speak", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 200}
+{"call": "Speak", "way": "out", "body": {"playedMs": 3400, "end": "button"}}
+{"call": "Announce", "way": "out", "body": {"end": "stopped"}}

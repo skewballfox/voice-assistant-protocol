@@ -1,0 +1,18 @@
+{
+ "audio alone": {
+  "message": 60,
+  "packet": 90
+ },
+ "protobuf": {
+  "message": 64,
+  "packet": 94
+ },
+ "cbor": {
+  "message": 75,
+  "packet": 105
+ },
+ "json": {
+  "message": 101,
+  "packet": 131
+ }
+}

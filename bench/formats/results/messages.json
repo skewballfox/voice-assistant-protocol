@@ -1,0 +1,124 @@
+[
+ {
+  "case": "A correct message",
+  "should be": "accepted",
+  "protobuf": true,
+  "asyncapi": true
+ },
+ {
+  "case": "Two kinds in one message",
+  "should be": "refused",
+  "protobuf says": "Message type \"vap.v1alpha1.HandleOut\" should not have multiple \"kind\" oneof fields at \"HandleOut\".",
+  "protobuf": true,
+  "asyncapi says": "{'end': 'done', 'part': {'number': 1, 'text': 'x'}} has too many properties",
+  "asyncapi": true
+ },
+ {
+  "case": "No kind at all",
+  "should be": "refused",
+  "protobuf says": "kind: exactly one field is required in oneof",
+  "protobuf": true,
+  "asyncapi says": "{} should be non-empty",
+  "asyncapi": true
+ },
+ {
+  "case": "Text and audio input together",
+  "should be": "refused",
+  "protobuf says": "Message type \"vap.v1alpha1.HandleStart\" should not have multiple \"input\" oneof fields at \"HandleIn.start\".",
+  "protobuf": true,
+  "asyncapi says": "{'turn': {'conversation': 'c1', 'number': 1}, 'text': 'hi', 'language': 'en', 'satellite': 'a', 'audio': {'codec': 'opus', 'sampleRate': 16000}} is valid under ",
+  "asyncapi": true
+ },
+ {
+  "case": "No turn",
+  "should be": "refused",
+  "protobuf says": "start.turn: value is required",
+  "protobuf": true,
+  "asyncapi says": "'turn' is a required property",
+  "asyncapi": true
+ },
+ {
+  "case": "Turn number 0",
+  "should be": "refused",
+  "protobuf says": "start.turn.number: must be greater than or equal to 1",
+  "protobuf": true,
+  "asyncapi says": "0 is less than the minimum of 1",
+  "asyncapi": true
+ },
+ {
+  "case": "Unknown outcome",
+  "should be": "refused",
+  "protobuf says": "kind: exactly one field is required in oneof",
+  "protobuf": true,
+  "asyncapi says": "'exploded' is not one of ['done', 'not_mine', 'failed', 'cancelled', 'not_an_answer']",
+  "asyncapi": true
+ },
+ {
+  "case": "Text that is too long",
+  "should be": "refused",
+  "protobuf says": "question.text: must be at most 512 characters",
+  "protobuf": true,
+  "asyncapi says": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "asyncapi": true
+ },
+ {
+  "case": "1,025 bytes of audio",
+  "should be": "refused",
+  "protobuf says": "audio.data: must be at most 1024 bytes",
+  "protobuf": true,
+  "asyncapi": false
+ },
+ {
+  "case": "Audio that is not base64",
+  "should be": "refused",
+  "protobuf says": "audio.data: must be at least 1 bytes",
+  "protobuf": true,
+  "asyncapi": false
+ },
+ {
+  "case": "A number where text should be",
+  "should be": "refused",
+  "protobuf says": "Failed to parse text field: expected string or bytes-like object, got 'int'.",
+  "protobuf": true,
+  "asyncapi says": "5 is not of type 'string'",
+  "asyncapi": true
+ },
+ {
+  "case": "Sample rate of 1 Hz",
+  "should be": "refused",
+  "protobuf says": "start.format.sample_rate: must be greater than or equal to 8000 and less than or equal to 48000",
+  "protobuf": true,
+  "asyncapi says": "1 is less than the minimum of 8000",
+  "asyncapi": true
+ },
+ {
+  "case": "Data name without an owner",
+  "should be": "refused",
+  "protobuf says": "start.context[0].name: does not match regex pattern `^[a-z0-9.-]+/[a-z0-9.-]+$`",
+  "protobuf": true,
+  "asyncapi says": "'room' does not match '^[a-z0-9.-]+/[a-z0-9.-]+$'",
+  "asyncapi": true
+ },
+ {
+  "case": "A primary satellite with no turn",
+  "should be": "refused",
+  "protobuf says": "assigned: only a released satellite has no turn",
+  "protobuf": true,
+  "asyncapi says": "'turn' is a required property",
+  "asyncapi": true
+ },
+ {
+  "case": "A released satellite with a turn",
+  "should be": "refused",
+  "protobuf says": "assigned: only a released satellite has no turn",
+  "protobuf": true,
+  "asyncapi says": "{'part': 'released', 'turn': {'conversation': 'c1', 'number': 1}} should not be valid under {'required': ['turn']}",
+  "asyncapi": true
+ },
+ {
+  "case": "A field from a newer version",
+  "should be": "accepted",
+  "protobuf": true,
+  "asyncapi": true
+ }
+]

@@ -1,0 +1,27 @@
+{"call": "Listen", "way": "in", "body": {"start": {"startedBy": "wake_word", "format": {"codec": "opus", "sampleRate": 16000}, "wakeWord": "hey_assistant", "wakeWordEndMs": 640}}}
+{"call": "Listen", "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51", "number": 1}}}}
+{"call": "Recognize", "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 80}
+{"call": "Recognize", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 80}
+{"call": "Recognize", "way": "out", "body": {"transcript": {"text": "turn off the lights", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"transcript": {"text": "turn off the lights", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "way": "in", "body": {"state": "thinking"}}
+{"call": "Listen", "way": "in", "body": {"start": {"startedBy": "wake_word", "wakeWord": "hey_assistant", "wakeWordEndMs": 640, "format": {"codec": "opus", "sampleRate": 16000}}}, "note": "the second satellite"}
+{"call": "Listen", "way": "out", "body": {"assigned": {"part": "released"}}, "note": "the second satellite"}
+{"call": "Handle", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51", "number": 1}, "text": "turn off the lights", "language": "en-US", "satellite": "kitchen-shelf"}}}
+{"call": "Handle", "way": "out", "body": {"end": "done"}}
+{"call": "ShowState", "way": "in", "body": {"state": "done"}}
+{"call": "Listen", "way": "in", "body": {"start": {"startedBy": "wake_word", "format": {"codec": "opus", "sampleRate": 16000}, "wakeWord": "hey_assistant", "wakeWordEndMs": 640}}}
+{"call": "Listen", "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51", "number": 2}}}}
+{"call": "Recognize", "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 60}
+{"call": "Recognize", "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 60}
+{"call": "Recognize", "way": "out", "body": {"transcript": {"text": "and in the kitchen", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"transcript": {"text": "and in the kitchen", "final": true, "speechEnded": true}}}
+{"call": "Listen", "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "way": "in", "body": {"state": "thinking"}}
+{"call": "Handle", "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51", "number": 2}, "text": "and in the kitchen", "language": "en-US", "satellite": "kitchen-shelf"}}}
+{"call": "Handle", "way": "out", "body": {"end": "done"}}
+{"call": "ShowState", "way": "in", "body": {"state": "done"}}
+{"call": "EndConversation", "way": "in", "body": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51"}}
