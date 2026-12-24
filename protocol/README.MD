@@ -21,7 +21,7 @@ VAP, the Voice Assistant Protocol, connects the parts of a voice assistant: devi
 | [Live conversation](extensions/LIVE_CONVERSATION.MD) | Optional: models that listen while they talk | Experimental |
 | [CONFORMANCE.MD](CONFORMANCE.MD) | Examples and checks | Draft |
 
-**The messages are in [`proto/`](proto).** The protobuf files define what is sent, and the documents say what it means and when to send it. If they disagree, that is an error in the specification.
+**The messages are in [`proto/`](proto).** The protobuf files define what is sent, and the documents say what it means and when to send it. If they disagree, that is an error in the specification. Other repositories take the files from [`vap-proto`](https://github.com/skewballfox/vap-proto). They are changed only here, and `just push-proto` sends them there.
 
 ## What you can build from it
 

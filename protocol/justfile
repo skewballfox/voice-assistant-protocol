@@ -20,3 +20,8 @@ generate:
     {{ python }} -m grpc_tools.protoc -Igen/include --python_out=gen/python --include_source_info --include_imports \
       --descriptor_set_out=gen/vap.binpb $(cd gen/include && find . -name '*.proto' -not -path './google/*' | sed 's|^\./||')
     python3 -I examples/make.py
+
+# Push the contract to its own repository. Commit first. Other repositories take it from there.
+push-proto: check
+    git diff --quiet HEAD -- proto
+    cd .. && git subtree push --prefix=protocol/proto https://github.com/skewballfox/vap-proto.git main
