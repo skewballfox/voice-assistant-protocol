@@ -149,6 +149,20 @@ def order(lines):
             ended = {y["id"] for y in lines[:i] if y["call"] == "Handle" and "end" in y["body"]}
             if asks(lines[:i]) - ended - {y["id"] for y in lines[i:] if y["call"] == "Handle" and "cancel" in y["body"]}:
                 raise Wrong("the handler was not told that the person cancelled (H42)")
+    speech, found, allowed = set(), False, []
+    for x in lines:
+        if x["call"] == "Describe" and x["way"] == "out":
+            allowed = x["body"].get("allowed", [])
+        if x["call"] == "Listen" and x["body"].get("start", {}).get("startedBy") == "speech":
+            if "listen_on_speech" not in allowed:
+                raise Wrong("listening on speech without permission (S37)")
+            speech.add(x["id"])
+            found = False
+        found = found or x["call"] == "Detect" and x["way"] == "out"
+        if x["id"] in speech and x["body"].get("assigned", {}).get("part") == "primary" and not found:
+            raise Wrong("chosen before a keyword was found (S38)")
+        if x["call"] in ("Recognize", "Handle") and speech and not found:
+            raise Wrong("the audio was used before a keyword was found (S38)")
     lost = []
     for x in lines:
         if x["call"] == "Handle" and "start" in x["body"]:
@@ -293,6 +307,9 @@ def examples():
     wrong("cancelling a Listen that never started", "2d-never-mind", lambda t: find(t, "CancelTurn", "listen")["body"].update(listen=9))
     wrong("a request sent although the person cancelled first", "2e-cancelled-while-thinking", lambda t: t.insert(t.index(find(t, "Handle", "start")), t.pop(t.index(find(t, "CancelTurn", "listen")))))
     wrong("a handler that was not told", "2e-cancelled-while-thinking", lambda t: (t.remove(find(t, "Handle", "cancel")), find(t, "Handle", "end")["body"].update(end="failed")))
+    wrong("listening on speech without permission", "15-no-keyword-detection", lambda t: t[1]["body"].pop("allowed"))
+    wrong("a satellite chosen with no keyword", "15-no-keyword-detection", lambda t: t.remove(find(t, "Detect", "startMs")))
+    wrong("speech recognized before a keyword was found", "15-no-keyword-detection", lambda t: t.insert(t.index(find(t, "Detect", "startMs")), t.pop(t.index(find(t, "Recognize", "start")))))
     print(f"examples: {len(talks)} conversations, and {count} wrong versions refused")
 
 

@@ -13,7 +13,7 @@ A service that is inside the satellite or the coordinator does not use these mes
 
 ## Keyword detector
 
-`Detect` receives audio, and gives a `DetectOut` for each keyword: which one, and where it starts and ends in the audio. The stream can stay open for as long as the coordinator wants.
+`Detect` receives audio, and gives a `DetectOut` for each keyword: which one, and where it starts and ends in the audio. The stream can stay open for as long as the coordinator wants. It can check a keyword that a satellite has found, or find one for a [satellite that cannot](SATELLITES.MD#satellites-that-cannot-detect-keywords).
 
 ## Recognizer
 

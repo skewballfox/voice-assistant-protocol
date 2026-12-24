@@ -53,6 +53,7 @@ Each rule has a letter and a number. The letter shows the document.
 | `12-two-meanings` | One request with two meanings | H34, H35 |
 | `13-handoff` | A cinema handler gives a task to a taxi handler, and goes on afterwards | T1, T2, T3 |
 | `14-supporting-satellite` | Two satellites send audio. The person walks away from the first, and the second takes over | S7, S8, S9 |
+| `15-no-keyword-detection` | A satellite starts when it hears speech, and the coordinator finds the keyword. The first time, there is none | S6, S37, S38, S39 |
 
 ## Checks
 
@@ -79,7 +80,7 @@ Examples cannot show these. A tester needs to act as the other side, and cause t
 - lost, repeated and late packets, and a limit on the sender (X rules)
 - a lost connection at every step of a turn (G21, H22, H23)
 - a wrong key, a removed pairing, and an attempt without encryption (P1, P6, P8)
-- a component without permission (C18, H2, H24), also to listen after an announcement
+- a component without permission (C18, H2, H24), also to listen after an announcement, or when it hears speech (S37)
 - a device that is paired again with the same key, and with a new key (P23, P24), and two keys with one identity (P21)
 - a stop that arrives before its `Speak`, and one that arrives twice (S18, X33)
 - a `CancelTurn` that arrives before `Assigned`, or just after the handler's ending (S36, H42)

@@ -97,6 +97,7 @@ Details:
 | `PERMISSION_RECEIVE_AUDIO` | Receive audio of people, and not only text |
 | `PERMISSION_START_SPEAKING` | Speak without being asked |
 | `PERMISSION_START_LISTENING` | Turn on a microphone without being asked, for example after an announcement |
+| `PERMISSION_LISTEN_ON_SPEECH` | Send audio whenever a satellite hears speech, before a keyword is found (S37). What people say near it leaves the device |
 | `PERMISSION_RECEIVE_SPEAKER` | Receive a guess at who is speaking |
 
 A role also needs permission: a component can say that it is a recognizer, but the coordinator uses it only if the user allows it. The user can also allow or block each named item that a handler uses.

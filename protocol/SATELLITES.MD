@@ -23,7 +23,7 @@ Hearing keywords during playback is optional.
 
 ## Listen
 
-The satellite calls `Listen` when it detects a "listen" keyword, when a button is pressed, or when the coordinator asks.
+The satellite calls `Listen` when it detects a "listen" keyword, when a button is pressed, or when the coordinator asks. A satellite that cannot detect keywords can also call it [when it hears speech](#satellites-that-cannot-detect-keywords).
 
 | From the satellite | From the coordinator |
 |---|---|
@@ -132,3 +132,17 @@ A person can press a button, or say a "stop" keyword, before the reply starts. W
 - **S36.** After `CancelTurn`, the coordinator MUST NOT send the request to a handler, or to another one. If a handler already has it, H42 applies. The coordinator MUST ignore a number that it does not know, a turn that has ended, and a satellite that is not `PART_PRIMARY` for the turn. If nothing was done, showing `STATE_IDLE` or playing a short sound is enough for the person.
 
 A satellite can offer "press to talk" and "press to cancel" with one button, for example with a short press while it is listening. That is the choice of the device.
+
+## Satellites that cannot detect keywords
+
+Such a satellite does not have to send audio all the time. If it has a button, that is enough. If it can tell speech from silence, it can start when someone speaks, and the coordinator looks for the keyword:
+
+1. The satellite hears speech, and calls `Listen` with `STARTED_BY_SPEECH`. It SHOULD include a little audio from before, so that the start of the keyword is not lost.
+2. The coordinator gives the audio to a keyword detector.
+3. If there is a keyword, the satellite becomes `PART_PRIMARY`, and everything goes on as usual. If not, it is released, and nobody notices.
+
+- **S37.** A satellite MUST NOT use `STARTED_BY_SPEECH` without `PERMISSION_LISTEN_ON_SPEECH`, and the coordinator MUST release one that does. When the coordinator asks the user for this permission, it MUST say that what people say near the device is sent to the coordinator.
+- **S38.** Until a keyword is found, the coordinator MUST give this audio only to a keyword detector, and MUST NOT keep or log it. The only exception is a user who has chosen to have no wake word.
+- **S39.** The coordinator SHOULD wait until the speech has ended before it releases the satellite, because the keyword can come later in the same speech. After it is released, the satellite MUST wait for new speech.
+
+A device that can only send audio all the time belongs behind an adapter, which finds the keywords itself. A satellite with a small and less accurate detector does not need any of this: it uses `STARTED_BY_KEYWORD`, and the coordinator can check the audio and release it.

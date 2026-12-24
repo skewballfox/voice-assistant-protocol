@@ -474,13 +474,43 @@ def supporting_satellite():
     return t
 
 
+def no_keyword_detection():
+    t = Talk("7")
+    t.one("Describe", {"product": "example.com/simple-speaker/1.0", "roles": ["satellite"]}, {"allowed": ["listen_on_speech"]}, "the user allowed this")
+    abilities = {"sends": [OPUS, PCM], "plays": [OPUS, PCM], "playbackBufferBytes": 16384, "detectsSpeech": True, "stopControls": ["button"]}
+    t.one("DescribeSatellite", {"satellite": abilities}, {"listenFormat": OPUS})
+
+    def hears(seconds, note):
+        i, d = t.new(), t.new()
+        t.m("Listen", i, "in", {"start": {"listen": i, "startedBy": "speech", "format": OPUS}}, note)
+        t.m("Detect", d, "in", {"start": {"format": OPUS, "keywordIds": [HEY]}})
+        t.m("Listen", i, "in", {"audio": AUDIO}, times=int(seconds * 50))
+        t.m("Detect", d, "in", {"audio": AUDIO}, times=int(seconds * 50))
+        return i, d
+
+    i, _ = hears(3, "two people talk to each other")
+    t.m("Listen", i, "in", {"speech": "ended"})
+    t.m("Listen", i, "out", {"assigned": {"part": "released"}}, "no keyword was found. The satellite showed nothing, and the audio is deleted")
+    i, d = hears(1, "someone says the wake word")
+    t.m("Detect", d, "out", {"keywordId": HEY, "startMs": 200, "endMs": 840})
+    t.m("Listen", i, "out", {"assigned": {"part": "primary", "turn": t.turn(1)}}, "only now does the satellite show that it is listening")
+    r, said = t.new(), "turn off the lights"
+    t.m("Recognize", r, "in", {"start": {"format": OPUS, "language": "en-US"}})
+    t.m("Recognize", r, "in", {"audio": AUDIO}, "the audio after the keyword, from before and after this moment", times=60)
+    t.m("Listen", i, "in", {"audio": AUDIO}, times=52)
+    t.m("Recognize", r, "out", {"transcript": {"text": said, "final": True}})
+    t.m("Listen", i, "out", {"stop": {}})
+    t.done(t.ask(1, said))
+    return t
+
+
 CONVERSATIONS = {
     "0-connecting": connect, "1-follow-up": follow_up, "2-interruption": interruption, "2b-interrupted-order": interrupted_order, "2c-cancelled-too-late": cancelled_too_late, "2d-never-mind": never_mind, "2e-cancelled-while-thinking": cancelled_while_thinking, "3-announcement": announcement, "3b-announcement-answered": announcement_answered,
     "4a-coffee-pin": lambda: coffee("pin"), "4b-coffee-approval": lambda: coffee("approval"),
     "4c-coffee-checks-off": lambda: coffee("turned_off_by_user"), "4d-coffee-no-extension": lambda: coffee("not_available"),
     "4e-coffee-not-an-answer": lambda: coffee("not-an-answer"),
     "5-lost-handler": lost_handler, "5b-forgetful-handler": forgetful_handler, "6-report-keyword": report_keyword, "7-not-addressed": not_addressed, "8-own-recognizer": own_recognizer,
-    "9-not-mine": not_mine, "10-broadcast": broadcast, "11-expected-answer": expected_answer, "12-two-meanings": two_meanings, "13-handoff": handoff, "14-supporting-satellite": supporting_satellite,
+    "9-not-mine": not_mine, "10-broadcast": broadcast, "11-expected-answer": expected_answer, "12-two-meanings": two_meanings, "13-handoff": handoff, "14-supporting-satellite": supporting_satellite, "15-no-keyword-detection": no_keyword_detection,
 }
 
 if __name__ == "__main__":

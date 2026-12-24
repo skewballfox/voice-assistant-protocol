@@ -82,6 +82,8 @@ enum StartedBy {
   STARTED_BY_COORDINATOR = 3;
   // Something else, such as a look at the device. Named in `ListenStart.other`.
   STARTED_BY_OTHER = 4;
+  // The device heard speech, and cannot tell whether it has a keyword. Needs PERMISSION_LISTEN_ON_SPEECH.
+  STARTED_BY_SPEECH = 5;
 }
 
 message ListenStart {
