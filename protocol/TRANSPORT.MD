@@ -23,7 +23,7 @@ There is no gRPC, and no gRPC network stack.
 - **X3.** Either side can start a call, whichever side started the connection. The side that starts it is the **caller**, and the other is the **callee**. So every device MUST accept CoAP requests. It can use one socket for both roles.
 - **X4.** A method is a path: `/` then the full service name, `/`, and the method name. For example, `/vap.v1alpha1.HandlerService/Handle`.
 - **X5.** Each side says when it has finished sending. The callee ends the call with a status. Either side can cancel at any time.
-- **X6.** The status codes are the 17 of gRPC ([list][status]). They are only for failed calls. An expected result, such as "no speech heard", belongs in the response message.
+- **X6.** The status codes are the 17 of gRPC ([list][status]). They are only for failed calls. An expected result, such as "no speech heard", belongs in the response message. The text of a status is for logs. A sender MUST NOT make it longer than 128 bytes, and a receiver MAY cut it.
 - **X7.** A side MUST NOT answer a status or an error with another error.
 - **X8.** An unknown method gets the status `UNIMPLEMENTED`.
 - **X9.** When a new connection replaces an earlier one, all calls of the earlier one end.
@@ -46,13 +46,13 @@ In a live direction:
 
 ## Packets
 
-A call with one message in each direction needs no packet: the CoAP request and response carry the protobuf messages. In a streaming call, each CoAP payload is one packet:
+A call with one message in each direction needs no packet: the CoAP request and response carry the protobuf messages. If such a message is empty, the CoAP message has no payload and no payload marker, because CoAP forbids a marker with nothing after it ([RFC 7252, section 3][coap]). Many answers in VAP are empty. In a streaming call, each CoAP payload is one packet:
 
 ```text
 call number (varint) | message number x 4 + kind (varint) | content
 ```
 
-Varints are encoded as in protobuf.
+Varints are encoded as in protobuf. Call numbers and message numbers have at most 32 bits. With the kind, the second varint has at most 34.
 
 | Kind | Meaning | Message number | Content |
 |---|---|---|---|
@@ -83,7 +83,7 @@ The content of a report is 8 or 12 bytes, with the highest byte first:
 | Callee sends messages, reports or the status | `POST /d` with a packet, to the caller |
 
 - **X17.** The caller cancels by sending a packet of kind 3 with the status `CANCELLED`.
-- **X18.** A failed single call gets a 4.xx or 5.xx response. Its payload is the status code and text, as in kind 3. `UNIMPLEMENTED` is 5.01, `INVALID_ARGUMENT` 4.00, `UNAUTHENTICATED` 4.01, `PERMISSION_DENIED` 4.03, `NOT_FOUND` 4.04, and any other 5.00.
+- **X18.** A successful single call gets the response 2.04 (Changed). So does each packet on `/u` and `/d` that asks for a response. For a packet, it says only that the packet arrived, and it has no payload. A failed single call gets a 4.xx or 5.xx response. Its payload is the status code and text, as in kind 3. `UNIMPLEMENTED` is 5.01, `INVALID_ARGUMENT` 4.00, `UNAUTHENTICATED` 4.01, `PERMISSION_DENIED` 4.03, `NOT_FOUND` 4.04, and any other 5.00.
 - **X19.** A receiver ignores a live message for a call that it does not know yet. Resending recovers it.
 
 ### How each message is carried
