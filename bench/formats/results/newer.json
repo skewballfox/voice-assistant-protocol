@@ -1,0 +1,45 @@
+[
+ {
+  "case": "Nothing new",
+  "accepted": true
+ },
+ {
+  "case": "A new plain field",
+  "accepted": true
+ },
+ {
+  "case": "A new enum value: a way to start listening",
+  "accepted": false,
+  "says": [
+   "value must be one of the defined enum values"
+  ]
+ },
+ {
+  "case": "A new enum value: an audio format",
+  "accepted": false,
+  "says": [
+   "value must be one of the defined enum values"
+  ]
+ },
+ {
+  "case": "A new enum value: how a handler ends",
+  "accepted": false,
+  "says": [
+   "value must be one of the defined enum values"
+  ]
+ },
+ {
+  "case": "A new kind of message from a satellite",
+  "accepted": false,
+  "says": [
+   "exactly one field is required in oneof"
+  ]
+ },
+ {
+  "case": "A new kind of message from a handler",
+  "accepted": false,
+  "says": [
+   "exactly one field is required in oneof"
+  ]
+ }
+]

@@ -14,7 +14,7 @@ Run all commands from this directory.
 
 ## Record your own Wi-Fi
 
-The built-in networks are guesses. To choose a transport, use recordings.
+This is optional. [`sweep/`](sweep/README.md) compares the transports on 48 made-up networks instead. A recording shows which of them your home is like. Average loss matters most: QUIC helped only where it was high.
 
 You need two computers on the same network: one on a cable, one on Wi-Fi.
 
@@ -58,6 +58,18 @@ This tests `tcp`, `quic-stream` and `quic-datagram` with the `listen` and `inter
 Do not use the computer for heavy work meanwhile. The report shows how late the test itself was. If that is more than a few milliseconds, use fewer `--jobs`.
 
 Run `cargo run --release -- matrix --help` for the other candidates, workloads and options.
+
+## Compare the transports on many made-up networks
+
+`just sweep` takes about 12 minutes. [`sweep/README.md`](sweep/README.md) has the method and the results.
+
+You can also make one network yourself, and use it wherever a network name is allowed:
+
+```sh
+cargo run --release -- check-network sim:every=700/lasts=100/delay=50/badloss=0.1/loss=0.002/queue=100
+```
+
+Times are averages in milliseconds. A setting that you leave out is 0, except `every`, which is 1000.
 
 ## Other commands
 
