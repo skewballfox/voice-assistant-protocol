@@ -69,7 +69,7 @@ message Approval {
   }];
 }
 
-// Describes a verifier. It is an item in `Description.extensions`.
+// Describes a verifier. It is the item in `DescribeExtensionRequest`.
 message VerifierAbilities {
   // It uses what is already there, such as the audio of the request.
   bool observes = 1;

@@ -1,0 +1,30 @@
+// Optional layer for satellites with their own recognizer: sending text.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "vap/v1alpha1/common.proto";
+import "vap/v1alpha1/satellite.proto";
+
+// Offered by the coordinator.
+service ListenTextService {
+  // Alone, or next to Listen with the same `listen` number.
+  rpc ListenText(stream ListenTextUp) returns (stream ListenDown);
+}
+
+message ListenTextStart {
+  // As in Listen, but without a format.
+  ListenStart listen_start = 1 [(buf.validate.field).required = true];
+  // Empty if the satellite does not know it.
+  string language = 2 [(buf.validate.field).string.max_bytes = 35];
+}
+
+message ListenTextUp {
+  oneof kind {
+    ListenTextStart start = 1;
+    Transcript transcript = 2;
+    SpeechEvent speech = 3 [(buf.validate.field).enum = {
+      not_in: [0]
+    }];
+  }
+}

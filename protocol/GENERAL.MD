@@ -53,11 +53,11 @@ Rules:
 | **Turn** | One request and its reply. The message `Turn` identifies it |
 | **Context** | Named data that VAP passes on without reading. The message is `ContextItem` |
 
-- **G3.** The identity of a turn MUST NOT change, also when a request is sent again. `Turn.conversation` MUST be unique everywhere, and not only within one coordinator.
+- **G3.** The identity of a turn MUST NOT change, also when a request is sent again. `Turn.conversation` is a UUID, as 16 bytes. It MUST be unique everywhere, and not only within one coordinator.
 - **G4.** The name of a context item starts with a domain that its owner controls, such as `example.com/room`. The owner `vap` is reserved for this specification.
 - **G5.** The coordinator MUST set `ContextItem.attached_by` and `Speaker.guessed_by` itself, from the proved identity of the sender. It MUST replace any other value. A coordinator that passes on a request keeps the values from the coordinator before it.
 - **G6.** A component that does not know the name of a context item MUST ignore the item.
-- **G7.** A satellite's identity says which device it is, and not where it is. If the location is known, it SHOULD be a context item.
+- **G7.** A satellite's identity says which device it is, and not where it is. If the coordinator knows the location, it SHOULD attach it to the request as a context item. A handler can also keep its own list.
 
 ## Things that a receiver does not know
 
@@ -112,9 +112,22 @@ Version 1 does not solve one case: two satellites with different coordinators he
 An adapter connects VAP to another system. It is an ordinary component. It can act as satellites, as a speech service, or as a handler. Nothing in VAP depends on an adapter.
 
 - **G27.** Each device behind an adapter MUST have its own identity and its own connection.
-- **G28.** An adapter MUST set `Description.adapter`, and say whether the link behind it is encrypted.
+- **G28.** An adapter MUST set `DescribeRequest.adapter`, and say whether the link behind it is encrypted.
 - **G29.** An adapter MUST claim only what the other side can do. For example, it MUST NOT invent playback reports.
 - **G30.** If an adapter cannot tell whether an action happened, it MUST answer `OUTCOME_FAILED`, and not `OUTCOME_NOT_MINE`.
 - **G31.** An adapter MUST keep the identity of a turn if the other system allows it. If not, it SHOULD refuse a request that matches one that it is still waiting for.
 
 Identifiers from the other system belong in the adapter, or in a context item.
+
+## Small and large devices
+
+The contract must fit a microcontroller, and must not hold back a speaker with a full operating system. So it has a small **core**, and optional **layers**.
+
+Code without a heap often reserves the largest size of every field, also for fields that are not used. So a limit in the core costs memory on every device.
+
+- **G32.** Within a version, no core message of a satellite may grow. Each layer sets its own limits.
+- **G33.** A layer MUST use calls and messages of its own. It MUST NOT add a field to a core message, except for one that says that a component has the layer. The core MUST NOT need a layer, and a layer MUST be used only if both sides have it.
+- **G34.** Without a layer, everything else MUST still work, perhaps less well.
+- **G35.** A component MAY reserve less than the limits for what it sends, and leave out calls for roles and layers that it does not have. For what it receives, it MUST accept the limits in the contract, unless a rule lets it state a smaller one (S30).
+
+A layer belongs to this specification, and each one adds a combination to test. So there should be few. Anyone can make an [extension](EXTENSIONS.MD).

@@ -18,10 +18,7 @@ service LiveService {
 }
 
 message LiveStart {
-  string conversation = 1 [(buf.validate.field).string = {
-    min_len: 1
-    max_bytes: 36
-  }];
+  bytes conversation = 1 [(buf.validate.field).bytes.len = 16];
   string satellite = 2 [(buf.validate.field).string.max_bytes = 64];
   string language = 3 [(buf.validate.field).string.max_bytes = 35];
   vap.v1alpha1.AudioFormat format = 4 [(buf.validate.field).required = true];
@@ -68,10 +65,7 @@ message LiveOut {
 message LiveAudioIn {
   oneof kind {
     // The same conversation as in LiveStart.
-    string conversation = 1 [(buf.validate.field).string = {
-      min_len: 1
-      max_bytes: 36
-    }];
+    bytes conversation = 1 [(buf.validate.field).bytes.len = 16];
     vap.v1alpha1.Audio audio = 2;
   }
 }

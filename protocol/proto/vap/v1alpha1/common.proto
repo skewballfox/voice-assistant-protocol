@@ -7,11 +7,8 @@ import "buf/validate/validate.proto";
 
 // One request and its reply. It never changes, also when a request is sent again.
 message Turn {
-  // Unique everywhere, such as a UUID.
-  string conversation = 1 [(buf.validate.field).string = {
-    min_len: 1
-    max_bytes: 36
-  }];
+  // The 16 bytes of a UUID, so it is unique everywhere.
+  bytes conversation = 1 [(buf.validate.field).bytes.len = 16];
   uint32 number = 2 [(buf.validate.field).uint32.gte = 1];
 }
 
@@ -95,13 +92,15 @@ enum SpeechEvent {
   SPEECH_EVENT_ENDED = 2;
 }
 
-// Whether a part of a reply is spoken, shown as text, or both. Unknown: both.
+// How a part of a reply is presented. Unknown: both spoken and shown.
 enum Presentation {
   // Means both.
   PRESENTATION_UNSPECIFIED = 0;
   PRESENTATION_BOTH = 1;
   PRESENTATION_SPEAK = 2;
   PRESENTATION_SHOW = 3;
+  // Shown if that is possible. If not, a short sound is enough, and it is not spoken.
+  PRESENTATION_SHOW_OR_SOUND = 4;
 }
 
 message TextPart {

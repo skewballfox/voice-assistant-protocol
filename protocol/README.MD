@@ -11,12 +11,13 @@ VAP, the Voice Assistant Protocol, connects the parts of a voice assistant: devi
 | [GENERAL.MD](GENERAL.MD) | What VAP covers, the roles, and the rules for turns | Draft |
 | [CONNECTING.MD](CONNECTING.MD) | Finding a coordinator, versions, abilities, leaving | Draft |
 | [SECURITY.MD](SECURITY.MD) | Encryption, pairing, permissions, private data | Requirements: draft. Method: proposal, not reviewed |
-| [SATELLITES.MD](SATELLITES.MD) | Listening, speaking, keywords | Draft |
+| [SATELLITES.MD](SATELLITES.MD) | Listening and speaking, and the optional layers: keywords, text, own recognizer | Draft |
 | [SPEECH_SERVICES.MD](SPEECH_SERVICES.MD) | Keyword detector, recognizer, synthesizer | Draft |
 | [HANDLERS.MD](HANDLERS.MD) | Requests, replies, questions, announcements | Draft |
 | [TRANSPORT.MD](TRANSPORT.MD) | How protobuf calls travel over CoAP | Provisional, until it is measured |
 | [EXTENSIONS.MD](EXTENSIONS.MD) | How extensions work | Draft |
 | [Approval](extensions/APPROVAL.MD) | Optional: the coordinator gets approval for handlers | Draft |
+| [Handoff](extensions/HANDOFF.MD) | Optional: one handler gives a task to another | Draft |
 | [Live conversation](extensions/LIVE_CONVERSATION.MD) | Optional: models that listen while they talk | Experimental |
 | [CONFORMANCE.MD](CONFORMANCE.MD) | Examples and checks | Draft |
 
@@ -46,6 +47,7 @@ The specification covers only what the other side can observe. Timings, algorith
 | **Satellite** | A device that listens or speaks for the assistant |
 | **Handler** | A program that answers requests |
 | **Keyword** | A word or phrase that a device detects by itself. A wake word is one kind |
+| **Layer** | An optional part of this specification for satellites, with calls of its own |
 | **Turn** | One request and its reply |
 | **Context** | Named data that VAP passes on without reading |
 | **Call** | One use of a protobuf service method, from start to end |
@@ -92,7 +94,6 @@ Each has a default in the text. None of them stops a first implementation.
 | Can one approval cover similar actions for a short time? | No |
 | Are approval checks on if the user has not chosen? | Setup should ask once |
 | How do visitors and children fit in? | Not covered |
-| Can an announcement be audio, and not only text? | Text only |
 | Two satellites with different coordinators hear the same person | Not solved in version 1 |
 
 ## Before version 1 is final

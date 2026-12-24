@@ -10,7 +10,7 @@ The coordinator calls `Handle` once for each turn. `HandleStart` has:
 - the input: text, audio, or both, as the handler said it takes
 - the language, if it is known
 - the satellite's identity, and context if there is any
-- optionally, a guess at who is speaking, and a structured meaning
+- optionally, a guess at who is speaking, and one or more structured meanings
 - a time limit, and the coordinators that the request has passed through
 
 Rules:
@@ -26,7 +26,7 @@ The handler sends any number of `ReplyPart` messages, and then exactly one endin
 
 - **H5.** Parts are numbered from 1. Several messages can continue the same part. The handler SHOULD send text as soon as it has it.
 - **H6.** A part has text, audio, or both. Audio is allowed only if `HandleStart.reply_format` is present. If a part has both, the text says what the audio says.
-- **H7.** `ReplyPart.presentation` says whether to speak the part, show it, or both. If the satellite cannot show text, the coordinator MUST speak a part that is only to be shown, unless the handler's reply also has a spoken part.
+- **H7.** `ReplyPart.presentation` says whether to speak the part, show it, or both. If the satellite cannot show text, the coordinator MUST speak a part that is only to be shown, unless the handler's reply also has a spoken part. With `PRESENTATION_SHOW_OR_SOUND`, it MUST NOT speak the part, and plays a short sound or shows `STATE_DONE`.
 
 | Ending | Meaning | What the coordinator does |
 |---|---|---|
@@ -101,11 +101,13 @@ The optional [approval extension](extensions/APPROVAL.MD) lets the coordinator d
 
 Timers, reminders and results that took a long time use `Announce`. VAP knows nothing about timers.
 
+An announcement starts with `AnnounceStart`. Its content follows in parts, as in a reply (H5, H6), so it can be long, and can have text, sound or both. An alarm sound, a chime before the text and a recorded message are all parts with audio. `DescribeHandlerResponse.announce_formats` says which formats the coordinator takes.
+
 - **H24.** The coordinator MUST check that the user allows this handler to start speaking (`PERMISSION_START_SPEAKING`).
 - **H25.** The coordinator MUST use another satellite only if `other_satellite_allowed` is set. Otherwise it answers `ANNOUNCE_END_NOT_AVAILABLE`. A private reminder should not move to another room.
 - **H26.** If the satellite is busy, urgent speech interrupts. Other speech waits, until `useful_for_s` has passed.
 - **H27.** If the same `id` arrives again, the coordinator MUST NOT say it twice.
-- **H28.** What the person says after an announcement is a new turn, and goes to the handler that announced it.
+- **H28.** What the person says after an announcement is a new turn, and goes to the handler that announced it. The coordinator MUST then set `HandleStart.announcement` to the `id` of the announcement, if that satellite played it. The coordinator decides how long this lasts. If the person said something else, the handler answers `OUTCOME_NOT_MINE`.
 - **H29.** The handler cancels the call to stop an announcement, for example when a timer is stopped in another way.
 
 ## Choosing a handler
@@ -113,3 +115,16 @@ Timers, reminders and results that took a long time use `Announce`. VAP knows no
 - **H30.** `CanHandle` is optional. The coordinator can ask how well a handler could answer. The handler MUST do nothing yet.
 
 Trying handlers in order, or using one handler for everything, works too.
+
+## Announcing on all satellites
+
+- **H31.** With `all_satellites`, the coordinator plays the announcement on every satellite that can play it now, except `except_satellite`. It MUST respect what the user set for each satellite. The handler does not learn which satellites exist, only how many played it.
+- **H32.** `all_satellites` MUST NOT be used with `satellite`, `conversation`, `then_listen` or `private`. It would turn on many microphones at once. A person who wants to reply starts a new request, for example with a wake word. H28 links it to the announcement, so the handler can pass the reply on to the satellite that the announcement came from. Several people can reply.
+- **H33.** If a person stops a repeated announcement on one satellite, the coordinator MUST stop it on all of them.
+
+## Meanings and expected answers
+
+- **H34.** `HandleStart.meanings` and `Answer.meanings` say how many `Meaning` messages follow. The coordinator MUST send exactly that many, directly after the start or the answer.
+- **H35.** A handler that gets several meanings MUST answer for all of them. If it did only some, its reply says so. It answers `OUTCOME_NOT_MINE` only if it did none. If the meanings are for different handlers, the coordinator sends them as separate turns, one after the other.
+- **H36.** Before a `Question`, a handler MAY send `ExpectedAnswer` messages. If the answer fits one, the coordinator SHOULD send a `Meaning` with its name and slots. It MUST always send the text or the audio too. A handler MUST also accept an answer without a meaning, because the coordinator may not support this, or the person may say something else.
+- **H37.** For a private question, the coordinator MUST NOT log expected answers, or keep them after the answer.

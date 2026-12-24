@@ -1,0 +1,56 @@
+// The optional handoff extension, `vap/handoff`: one handler gives a task to another, and can get control back.
+// Task and TaskResult travel as the bytes of core items, so each must fit in 1,024 bytes.
+syntax = "proto3";
+package vap.handoff.v1alpha1;
+
+import "buf/validate/validate.proto";
+
+// What a handler can do for others. It is the item in `DescribeExtensionRequest`.
+message HandoffAbilities {
+  // The owner, then the name, such as `example.com/book-taxi`. The owner says what the input and output mean.
+  repeated string tasks = 1 [(buf.validate.field).repeated = {
+    max_items: 8
+    items: {
+      string: {
+        pattern: "^[a-z0-9.-]+/[a-z0-9.-]+$"
+        max_bytes: 64
+      }
+    }
+  }];
+}
+
+// In a NeedItem, from the first handler. The coordinator passes it on as a context item in the request to the second.
+message Task {
+  string name = 1 [(buf.validate.field).string = {
+    pattern: "^[a-z0-9.-]+/[a-z0-9.-]+$"
+    max_bytes: 64
+  }];
+  // The task in words, for the person and as the text of the request.
+  string text = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 256
+  }];
+  // Only the owner of the name knows what this means.
+  bytes input = 3 [(buf.validate.field).bytes.max_len = 640];
+  // The first handler does not go on afterwards. It gets its answer when the task has been given to another handler.
+  bool no_return = 4;
+}
+
+// How the task ended. Unknown: treat as FAILED.
+enum TaskEnd {
+  TASK_END_UNSPECIFIED = 0;
+  TASK_END_DONE = 1;
+  // It was tried, or nobody can tell. Do not try it again.
+  TASK_END_FAILED = 2;
+  TASK_END_CANCELLED = 3;
+  // Another handler has it now. Only with `no_return`.
+  TASK_END_GIVEN = 4;
+}
+
+// In the ItemResult, for the first handler. The second handler can send one with its output, as a context item. The coordinator then sets `end`.
+message TaskResult {
+  TaskEnd end = 1 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  bytes output = 2 [(buf.validate.field).bytes.max_len = 640];
+}

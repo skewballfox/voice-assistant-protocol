@@ -1,0 +1,48 @@
+{"call": "Listen", "id": 1, "way": "in", "body": {"start": {"listen": 1, "startedBy": "keyword", "format": {"codec": "opus", "sampleRate": 16000}, "keywordId": 1, "keywordEndMs": 640}}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXw==", "number": 1}}}}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "id": 1, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"speech": "ended"}}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"transcript": {"text": "book two tickets for tonight", "final": true}}}
+{"call": "ShowText", "id": 3, "way": "in", "body": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXw==", "number": 1}, "text": "book two tickets for tonight", "source": "transcript"}}
+{"call": "ShowText", "id": 3, "way": "out", "body": {}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 4, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 4, "way": "out", "body": {}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXw==", "number": 1}, "text": "book two tickets for tonight", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 5, "way": "out", "body": {"part": {"number": 1, "text": "Your tickets are booked."}}}
+{"call": "Handle", "id": 5, "way": "out", "body": {"need": {"number": 1, "name": "vap/handoff", "request": {"$message": "vap.handoff.v1alpha1.Task", "$body": {"name": "example.com/book-taxi", "text": "Book a taxi to the cinema for seven o'clock", "input": "MTk6MDA="}}}}}
+{"call": "Synthesize", "id": 6, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "id": 6, "way": "in", "body": {"part": {"number": 1, "text": "Your tickets are booked."}}}
+{"call": "Synthesize", "id": 6, "way": "in", "body": {"part": {"number": 2, "text": "Another service will now book a taxi."}}}
+{"call": "Speak", "id": 7, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXw==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Synthesize", "id": 6, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Synthesize", "id": 6, "way": "out", "body": {"part": 2, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Speak", "id": 7, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 180}
+{"call": "Speak", "id": 7, "way": "out", "body": {"playedMs": 3600, "end": "complete"}}
+{"call": "ShowState", "id": 8, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 8, "way": "out", "body": {}}
+{"call": "Handle", "id": 9, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXw==", "number": 2}, "text": "Book a taxi to the cinema for seven o'clock", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000, "context": [{"name": "vap/handoff", "value": {"$message": "vap.handoff.v1alpha1.Task", "$body": {"name": "example.com/book-taxi", "text": "Book a taxi to the cinema for seven o'clock", "input": "MTk6MDA="}}, "attachedBy": "home"}]}}, "note": "a different handler, in a new turn"}
+{"call": "Handle", "id": 9, "way": "out", "body": {"context": {"name": "vap/handoff", "value": {"$message": "vap.handoff.v1alpha1.TaskResult", "$body": {"end": "done", "output": "dGF4aSAxMg=="}}}}}
+{"call": "Handle", "id": 9, "way": "out", "body": {"part": {"number": 1, "text": "A taxi comes at seven."}}}
+{"call": "Handle", "id": 9, "way": "out", "body": {"end": "done"}}
+{"call": "Synthesize", "id": 10, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "id": 10, "way": "in", "body": {"part": {"number": 1, "text": "A taxi comes at seven."}}}
+{"call": "Speak", "id": 11, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXw==", "number": 2}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Synthesize", "id": 10, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 80}
+{"call": "Speak", "id": 11, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 80}
+{"call": "Speak", "id": 11, "way": "out", "body": {"playedMs": 1600, "end": "complete"}}
+{"call": "Handle", "id": 9, "way": "in", "body": {"played": {"end": "complete", "completeParts": 1, "playedMs": 1600}}}
+{"call": "ShowState", "id": 12, "way": "in", "body": {"state": "done"}}
+{"call": "ShowState", "id": 12, "way": "out", "body": {}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"item": {"number": 1, "result": "provided", "item": {"name": "vap/handoff", "value": {"$message": "vap.handoff.v1alpha1.TaskResult", "$body": {"end": "done", "output": "dGF4aSAxMg=="}}, "attachedBy": "home"}}}}
+{"call": "Handle", "id": 5, "way": "out", "body": {"part": {"number": 2, "text": "Enjoy the film."}}}
+{"call": "Handle", "id": 5, "way": "out", "body": {"end": "done"}}
+{"call": "Synthesize", "id": 13, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "id": 13, "way": "in", "body": {"part": {"number": 1, "text": "Enjoy the film."}}}
+{"call": "Speak", "id": 14, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXw==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Synthesize", "id": 13, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 50}
+{"call": "Speak", "id": 14, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 50}
+{"call": "Speak", "id": 14, "way": "out", "body": {"playedMs": 1000, "end": "complete"}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"played": {"end": "complete", "completeParts": 2, "playedMs": 4600}}}

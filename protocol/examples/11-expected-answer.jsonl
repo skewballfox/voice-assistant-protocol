@@ -1,0 +1,45 @@
+{"call": "SetIntents", "id": 1, "way": "in", "body": {"intent": {"name": "play", "language": "en-US", "sentences": ["play {song}"], "slots": [{"name": "song", "examples": ["Blue Train"]}]}}}
+{"call": "SetIntents", "id": 1, "way": "in", "body": {"intent": {"name": "play", "language": "en-US", "slots": [{"name": "song", "examples": ["So What"]}]}}, "note": "more examples for the same slot"}
+{"call": "SetIntents", "id": 1, "way": "out", "body": {}}
+{"call": "SetPhrases", "id": 2, "way": "in", "body": {"start": {"set": 1, "language": "en-US"}}}
+{"call": "SetPhrases", "id": 2, "way": "in", "body": {"phrases": {"group": 1, "sentences": ["play {song}"], "slots": [{"name": "song", "examples": ["Blue Train", "So What"]}]}}}
+{"call": "SetPhrases", "id": 2, "way": "out", "body": {"result": "ready"}}
+{"call": "Announce", "id": 3, "way": "in", "body": {"start": {"id": "garage-1", "language": "en-US", "satellite": "kitchen-shelf", "usefulForS": 300, "thenListen": true}}}
+{"call": "Announce", "id": 3, "way": "in", "body": {"part": {"number": 1, "text": "The garage is open. Shall I close it?"}}}
+{"call": "Announce", "id": 3, "way": "in", "body": {"expected": {"name": "close", "sentence": "yes"}}}
+{"call": "Announce", "id": 3, "way": "in", "body": {"expected": {"name": "later", "sentence": "ask me again in {time}"}}}
+{"call": "SetPhrases", "id": 4, "way": "in", "body": {"start": {"set": 2, "language": "en-US"}}}
+{"call": "SetPhrases", "id": 4, "way": "in", "body": {"phrases": {"group": 1, "sentences": ["yes", "ask me again in {time}"], "slots": [{"name": "time"}]}}}
+{"call": "SetPhrases", "id": 4, "way": "out", "body": {"result": "ready"}}
+{"call": "Synthesize", "id": 5, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "id": 5, "way": "in", "body": {"part": {"number": 1, "text": "The garage is open. Shall I close it?"}}}
+{"call": "Speak", "id": 6, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXQ==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "thenListen": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXQ==", "number": 2}}}}}
+{"call": "Synthesize", "id": 5, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 120}
+{"call": "Speak", "id": 6, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 120}
+{"call": "Speak", "id": 6, "way": "out", "body": {"playedMs": 2400, "end": "complete"}}
+{"call": "Announce", "id": 3, "way": "out", "body": {"end": "played", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXQ==", "number": 1}, "satellites": 1}}
+{"call": "Listen", "id": 7, "way": "in", "body": {"start": {"listen": 7, "startedBy": "coordinator", "format": {"codec": "opus", "sampleRate": 16000}, "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXQ==", "number": 2}}}}
+{"call": "Listen", "id": 7, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXQ==", "number": 2}}}}
+{"call": "Recognize", "id": 8, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "phraseSets": [2]}}}
+{"call": "Listen", "id": 7, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 80}
+{"call": "Recognize", "id": 8, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 80}
+{"call": "Recognize", "id": 8, "way": "out", "body": {"speech": "ended"}}
+{"call": "Recognize", "id": 8, "way": "out", "body": {"transcript": {"text": "ask me again in ten minutes", "final": true}}}
+{"call": "ShowText", "id": 9, "way": "in", "body": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXQ==", "number": 2}, "text": "ask me again in ten minutes", "source": "transcript"}}
+{"call": "ShowText", "id": 9, "way": "out", "body": {}}
+{"call": "Listen", "id": 7, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 10, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 10, "way": "out", "body": {}}
+{"call": "Handle", "id": 11, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXQ==", "number": 2}, "text": "ask me again in ten minutes", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000, "meanings": 1, "announcement": "garage-1"}}}
+{"call": "Handle", "id": 11, "way": "in", "body": {"meaning": {"intent": "later", "slots": [{"name": "time", "value": "ten minutes"}]}}}
+{"call": "Handle", "id": 11, "way": "out", "body": {"part": {"number": 1, "text": "I will ask again in ten minutes."}}}
+{"call": "Handle", "id": 11, "way": "out", "body": {"end": "done"}}
+{"call": "Synthesize", "id": 12, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "id": 12, "way": "in", "body": {"part": {"number": 1, "text": "I will ask again in ten minutes."}}}
+{"call": "Speak", "id": 13, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXQ==", "number": 2}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Synthesize", "id": 12, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Speak", "id": 13, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Speak", "id": 13, "way": "out", "body": {"playedMs": 1800, "end": "complete"}}
+{"call": "Handle", "id": 11, "way": "in", "body": {"played": {"end": "complete", "completeParts": 1, "playedMs": 1800}}}
+{"call": "ShowState", "id": 14, "way": "in", "body": {"state": "done"}}
+{"call": "ShowState", "id": 14, "way": "out", "body": {}}

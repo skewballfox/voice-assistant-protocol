@@ -4,7 +4,15 @@ This document describes what passes between a satellite and its coordinator. The
 
 ## What every satellite must do
 
-There are no classes of satellite. Each one lists its abilities in `SatelliteAbilities`. A simple audio streamer with one keyword is a full satellite.
+There are no classes of satellite. Every satellite uses the **core**: connecting, and listening or speaking. Each optional **layer** adds calls of its own, and has a file of its own. `SatelliteAbilities` says which ones a satellite has.
+
+| Layer | Adds | File | Ability |
+|---|---|---|---|
+| Keywords | Choosing the active keywords, and reporting one without audio | [`keywords.proto`](proto/vap/v1alpha1/keywords.proto) | `has_keywords` |
+| Text | Showing captions and the transcript | [`text.proto`](proto/vap/v1alpha1/text.proto) | `shows_text` |
+| Own recognizer | Sending text instead of audio, or next to it | [`listen_text.proto`](proto/vap/v1alpha1/listen_text.proto) | `sends_transcripts` |
+
+Layers do not depend on each other. A small device with a display can have the text layer, and a large speaker can go without it. A simple audio streamer with one built-in keyword needs no layer at all. [GENERAL.MD](GENERAL.MD#small-and-large-devices) has the rules for layers.
 
 - **S1.** A satellite MUST stop playing when the stream ends or the connection is lost. It MAY first play the audio that it already holds if the stream ended normally.
 - **S2.** A satellite MUST be able to stop, by itself, anything that it can start by itself.
@@ -19,9 +27,9 @@ The satellite calls `Listen` when it detects a "listen" keyword, when a button i
 
 | From the satellite | From the coordinator |
 |---|---|
-| `ListenStart`: why it started, the format, where the keyword ends in the audio, and context | `Assigned`: its part, and the turn |
-| `Audio` | `Transcript`: the text so far, if the satellite can show it |
-| `SpeechEvent`, if it detects speech | `StopListening` |
+| `ListenStart`: why it started, the format, and where the keyword ends in the audio | `Assigned`: its part, and the turn |
+| `Audio` | `StopListening` |
+| `SpeechEvent`, if it detects speech | |
 
 - **S5.** `ListenStart` MUST be the first message.
 - **S6.** The satellite MAY send audio at once, before it has a part. Until it is `PART_PRIMARY`, it MUST NOT show or play anything that says it was chosen.
@@ -42,21 +50,23 @@ The satellite calls `Listen` when it detects a "listen" keyword, when a button i
 
 The end of one stream does not end the conversation.
 
-### A satellite with its own recognizer
+### Layer: own recognizer
 
-- **S14.** A satellite with `sends_transcripts` can send text with `ListenText`. It can use this alone, or next to `Listen`. The same `ListenStart.listen` number shows that both belong together. The text is separate because audio can be lost, and text must not be.
+- **S14.** A satellite with `sends_transcripts` can send text with `ListenText`. It can use this alone, or next to `Listen`. It starts with `ListenTextStart`. The same `ListenStart.listen` number shows that both belong together. The text is separate because audio can be lost, and text must not be.
 - **S15.** If the coordinator marked the answer as private, the satellite MUST NOT show or keep the transcript.
 
-### Context from the satellite
+### What the satellite does not send
 
-A satellite can attach named data in `ListenStart.context`. For example, a satellite with a screen can attach the address at which a handler can reach that screen with another protocol. VAP passes this on without reading it.
+A satellite does not send its room, its name for people, or the address of a screen. The coordinator and the handlers know its identity, and can keep these themselves.
+
+It sends nothing else about a request either. If a device knows something that changes with each request, such as the direction of a voice, an [extension](EXTENSIONS.MD) can carry it, with the same `listen` number.
 
 ## Speak
 
 The coordinator calls `Speak` to play audio. It can do this at any time, also without a request.
 
 - **S16.** `SpeakStart` MUST be the first message.
-- **S17.** The satellite MUST report how much it really **played**, and not how much it received, with `SpeakUp.played_ms`. It MUST send a last `SpeakUp` with `end`. If a keyword ended the playback, it MUST set `keyword_id`.
+- **S17.** The satellite MUST report how much it really **played**, and not how much it received, with `SpeakUp.played_ms`. It MUST send a last `SpeakUp` with `end`. If a keyword ended the playback, a satellite with the keywords layer MUST set `keyword_id`.
 - **S18.** `StopSpeaking` stops the playback of that turn. The satellite then sends its last `SpeakUp`.
 - **S19.** With `SpeakStart.then_listen`, the satellite starts `Listen` with `STARTED_BY_COORDINATOR` and the given turn, as soon as the audio has been played to the end. `StartListening` does the same without speech.
 
@@ -67,16 +77,19 @@ The coordinator calls `Speak` to play audio. It can do this at any time, also wi
 
 The best lead depends on the network and on the device. 16 KB holds about half a second of 16 kHz PCM, or about 5 seconds of Opus at 24 kbit/s, before overhead.
 
-## State and text
+## State
 
 - **S22.** The coordinator SHOULD send `ShowState` when the state changes, so that the device can use lights or sounds. `STATE_DONE` and `STATE_FAILED` are for replies with no speech.
-- **S23.** The coordinator MUST NOT send `ShowText`, or a `Transcript` in `ListenDown`, to a satellite without `shows_text`. So a small device needs no memory for them. The text is only for the text of the current turn, such as captions. VAP has no layouts, buttons or pictures.
 
-## Keywords
+## Layer: text
+
+- **S23.** The coordinator MUST send `ShowText` only to a satellite with `shows_text`. It is only for the text of the current turn: captions, or what the person has said so far. VAP has no layouts, buttons or pictures.
+
+## Layer: keywords
 
 A **keyword** is a word or phrase that a device detects by itself. A wake word is a keyword whose behaviour is "listen".
 
-The satellite lists its keywords in `KeywordAbilities`. The coordinator chooses which are active, with `SetKeywords`:
+A satellite with this layer lists its keywords in `KeywordAbilities`. Each has a number, which the satellite chooses. The coordinator chooses which are active, with `SetKeywords`:
 
 | Setting | Values | Example |
 |---|---|---|
@@ -93,3 +106,8 @@ For other situations, the coordinator changes the active set, for example when m
 - **S27.** The coordinator MUST set the keywords again after every `Connect`.
 - **S28.** A "report" sends no audio, so nobody can check it. It MUST NOT count as a confirmation, and SHOULD NOT be used for sensitive actions.
 - **S29.** A new phrase is allowed only if the satellite has `accepts_new_phrases`. Version 1 has no way to send a detection model.
+
+## Limits and order in the layers
+
+- **S30.** The coordinator MUST NOT send more than the satellite can take: at most `KeywordAbilities.max_active` entries in `SetKeywords`, and at most `TextAbilities.max_text_bytes` in `ShowText`. It shortens a longer text at the end of a character.
+- **S31.** The coordinator MUST wait for the answer to a `ShowText` before it sends the next one to the same satellite. Otherwise an older text could replace a newer one. It MAY leave out texts that are out of date by then.

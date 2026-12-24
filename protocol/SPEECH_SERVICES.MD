@@ -33,3 +33,11 @@ A service that is inside the satellite or the coordinator does not use these mes
 - **V9.** The synthesizer MUST start as soon as it can use the first part, and not wait for all of them.
 - **V10.** `SynthesizeOut.part` MUST say which text part the audio belongs to. One `SynthesizeOut` MUST NOT hold audio of two parts. The coordinator needs this to tell the handler what was played.
 - **V11.** `SynthesizeOut.text_bytes` is optional, for a synthesizer that knows which words it has spoken.
+
+## Phrases for a recognizer
+
+Some recognizers know only certain sentences, or work better if they know what to expect. They set `accepts_phrases`. The coordinator then sends the sentences with `SetPhrases`. It can take them from the intents of handlers, and from the answers that a question expects.
+
+- **V12.** `SetPhrases` replaces one numbered set. The recognizer MUST answer `SET_PHRASES_RESULT_READY` only when it can use the set. This can take time, so the coordinator SHOULD send sets before they are needed.
+- **V13.** Phrases are only a help, unless the recognizer has `only_phrases`. A recognizer with `only_phrases` MUST give an empty final text if nothing fits, and not the nearest phrase.
+- **V14.** The coordinator MUST send the sets again after every `Connect`.

@@ -19,6 +19,7 @@ Each rule has a letter and a number. The letter shows the document.
 | H | [HANDLERS.MD](HANDLERS.MD) | Handlers and coordinators |
 | E | [EXTENSIONS.MD](EXTENSIONS.MD) | Everyone who uses or writes an extension |
 | A | [APPROVAL.MD](extensions/APPROVAL.MD) | Only with that extension |
+| T | [HANDOFF.MD](extensions/HANDOFF.MD) | Only with that extension |
 | L | [LIVE_CONVERSATION.MD](extensions/LIVE_CONVERSATION.MD) | Only with that extension |
 
 ## Examples
@@ -27,7 +28,7 @@ Each rule has a letter and a number. The letter shows the document.
 
 | Example | Shows | Rules |
 |---|---|---|
-| `0-connecting` | Versions, an extension that only one side has, a description, keywords, leaving | C6, C8, C14, C21, S24, E2 |
+| `0-connecting` | Versions, an extension that only one side has, a description, keywords, leaving | C6, C8, C14, C17, C21, S24, S30, E2 |
 | `1-follow-up` | Two satellites hear one request. Then a second turn in the same conversation | S7, S8, G13, G18, H11 |
 | `2-interruption` | The person interrupts a reply that was already complete | G13, S17, V10, H11 |
 | `3-announcement` | A timer, stopped with a button | S3, H24 |
@@ -40,8 +41,12 @@ Each rule has a letter and a number. The letter shows the document.
 | `5-lost-handler` | The handler disappears after it got the request, and returns | G3, G15, G21, H22 |
 | `6-report-keyword` | A keyword without audio | S25 |
 | `7-not-addressed` | Speech that was not meant for the assistant | G14, H8 |
-| `8-own-recognizer` | Text from the satellite, another way to start, and context with the address of a screen | S14, G5 |
+| `8-own-recognizer` | Text from the satellite, another way to start, and a room that the coordinator attaches | S14, G5, G7 |
 | `9-not-mine` | A script does nothing, and a language model answers. Both get the same request | G2, H8, H19 |
+| `10-broadcast` | A chime and a text on every other satellite. The confirmation is a sound, or text on a screen. Then someone replies from another room | H7, H28, H31, H32 |
+| `11-expected-answer` | A recognizer gets phrases. A handler asks first, and says which answers it expects | C19, H28, H36, V12 |
+| `12-two-meanings` | One request with two meanings | H34, H35 |
+| `13-handoff` | A cinema handler gives a task to a taxi handler, and goes on afterwards | T1, T2, T3 |
 
 ## Checks
 
@@ -58,6 +63,7 @@ This checks that:
 - wrong versions of the examples are refused
 - a receiver accepts messages with additions from a later version (G9, G10)
 - every enum says what to do with an unknown value
+- no core message of a satellite is larger than its recorded size (G32), and the core does not need a layer (G33)
 - the names, links and rule numbers in the documents are right
 
 ## What a tester must also cover

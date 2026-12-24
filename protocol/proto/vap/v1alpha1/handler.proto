@@ -4,6 +4,14 @@ package vap.v1alpha1;
 
 import "buf/validate/validate.proto";
 import "vap/v1alpha1/common.proto";
+import "vap/v1alpha1/phrases.proto";
+
+// Offered by the coordinator.
+service HandlerRegistryService {
+  rpc DescribeHandler(DescribeHandlerRequest) returns (DescribeHandlerResponse);
+  // Optional. Replaces the handler's whole set.
+  rpc SetIntents(stream SetIntentsRequest) returns (SetIntentsResponse);
+}
 
 // Offered by the handler.
 service HandlerService {
@@ -17,8 +25,80 @@ service HandlerService {
 // Offered by the coordinator.
 service AnnounceService {
   // Says something that nobody asked for. Cancel the call to stop it.
-  rpc Announce(AnnounceRequest) returns (AnnounceResponse);
+  rpc Announce(stream AnnounceIn) returns (AnnounceResponse);
 }
+
+message HandlerAbilities {
+  // What it takes. At least one must be set.
+  bool takes_text = 1;
+  bool takes_audio = 2;
+  repeated AudioFormat takes_formats = 3 [(buf.validate.field).repeated.max_items = 8];
+  // The formats in which it can reply. Empty if it replies only with text.
+  repeated AudioFormat reply_formats = 4 [(buf.validate.field).repeated.max_items = 8];
+  // Empty means any language.
+  repeated string languages = 5 [(buf.validate.field).repeated = {
+    max_items: 128
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 35
+      }
+    }
+  }];
+  // It offers HandlerService.CanHandle.
+  bool can_estimate = 6;
+  // It can ask the coordinator to say something later.
+  bool announces = 7;
+  // The names of the context and items that it may use, so that the user can allow or block each one.
+  repeated string item_names = 8 [(buf.validate.field).repeated = {
+    max_items: 32
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 64
+      }
+    }
+  }];
+  // It uses SetIntents, and wants Meaning messages in requests.
+  bool uses_intents = 9;
+}
+
+message DescribeHandlerRequest {
+  HandlerAbilities handler = 1 [(buf.validate.field).required = true];
+}
+
+message DescribeHandlerResponse {
+  // The formats in which the handler may send sound in an announcement. Empty if it can only send text.
+  repeated AudioFormat announce_formats = 1 [(buf.validate.field).repeated.max_items = 8];
+}
+
+// Several messages with the same name and language continue the same intent, and the same slots. So there is no limit on the total.
+message Intent {
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 64
+  }];
+  string language = 2 [(buf.validate.field).string = {
+    min_len: 2
+    max_bytes: 35
+  }];
+  repeated string sentences = 3 [(buf.validate.field).repeated = {
+    max_items: 16
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 256
+      }
+    }
+  }];
+  repeated Slot slots = 4 [(buf.validate.field).repeated.max_items = 4];
+}
+
+message SetIntentsRequest {
+  Intent intent = 1 [(buf.validate.field).required = true];
+}
+
+message SetIntentsResponse {}
 
 message SlotValue {
   string name = 1 [(buf.validate.field).string = {
@@ -28,7 +108,7 @@ message SlotValue {
   string value = 2 [(buf.validate.field).string.max_bytes = 256];
 }
 
-// A structured meaning, if something has already worked it out.
+// A structured meaning, if something has already worked it out. For an expected answer, `intent` is its name.
 message Meaning {
   string intent = 1 [(buf.validate.field).string = {
     min_len: 1
@@ -48,7 +128,8 @@ message HandleStart {
   string satellite = 5 [(buf.validate.field).string.max_bytes = 64];
   repeated ContextItem context = 6 [(buf.validate.field).repeated.max_items = 16];
   Speaker speaker = 7;
-  Meaning meaning = 8;
+  // How many Meaning messages follow, before any audio. One request can have several, such as "turn on the light and lock the door".
+  uint32 meanings = 8 [(buf.validate.field).uint32.lte = 8];
   // The format for a reply in audio. Absent if the reply must be text.
   AudioFormat reply_format = 9;
   // How long the coordinator waits for the ending. It does not run while the turn waits for a person.
@@ -66,6 +147,8 @@ message HandleStart {
       }
     }
   }];
+  // The `id` of this handler's announcement that the person may be replying to. Empty if there is none.
+  string announcement = 12 [(buf.validate.field).string.max_bytes = 36];
 }
 
 // The reply to a Question.
@@ -78,6 +161,8 @@ message Answer {
   // Audio of the answer follows, in the format of `HandleStart.audio`.
   bool audio_follows = 4;
   repeated ContextItem context = 5 [(buf.validate.field).repeated.max_items = 8];
+  // How many Meaning messages follow, before any audio.
+  uint32 meanings = 6 [(buf.validate.field).uint32.lte = 8];
 }
 
 // The reply to a NeedItem.
@@ -118,6 +203,8 @@ message HandleIn {
     Played played = 6;
     // Stop. The handler still sends its ending.
     Cancel cancel = 7;
+    // Belongs to the start or the answer before it. In the order in which the person said them.
+    Meaning meaning = 8;
   }
 }
 
@@ -127,9 +214,24 @@ message ReplyPart {
   uint32 number = 1 [(buf.validate.field).uint32.gte = 1];
   // If there is audio too, this is what the audio says.
   string text = 2 [(buf.validate.field).string.max_bytes = 1024];
-  // In the format of `HandleStart.reply_format`.
+  // In the format of `HandleStart.reply_format`, or of `AnnounceStart.format`.
   Audio audio = 3;
   Presentation presentation = 4;
+}
+
+// Something that the person may answer. One message for each sentence, before the question. It helps the recognizer.
+// The person can still say anything else.
+message ExpectedAnswer {
+  // Chosen by the handler. Several sentences can have the same name.
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 64
+  }];
+  // It can have slots, written as `{name}`. They can be anything.
+  string sentence = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 256
+  }];
 }
 
 // The handler needs an answer from the person.
@@ -187,6 +289,8 @@ message HandleOut {
     Outcome end = 7 [(buf.validate.field).enum = {
       not_in: [0]
     }];
+    // For the next Question.
+    ExpectedAnswer expected = 8;
   }
 }
 
@@ -194,7 +298,7 @@ message CanHandleRequest {
   string text = 1 [(buf.validate.field).string.max_bytes = 2048];
   string language = 2 [(buf.validate.field).string.max_bytes = 35];
   string satellite = 3 [(buf.validate.field).string.max_bytes = 64];
-  Meaning meaning = 4;
+  repeated Meaning meanings = 4 [(buf.validate.field).repeated.max_items = 8];
 }
 
 message CanHandleResponse {
@@ -206,44 +310,55 @@ message CanHandleResponse {
 }
 
 message EndConversationRequest {
-  string conversation = 1 [(buf.validate.field).string = {
-    min_len: 1
-    max_bytes: 36
-  }];
+  bytes conversation = 1 [(buf.validate.field).bytes.len = 16];
 }
 
 message EndConversationResponse {}
 
-message AnnounceRequest {
-  // Chosen by the handler. A request that is sent again keeps it, and is said only once.
+message AnnounceStart {
+  // Chosen by the handler. An announcement that is sent again keeps it, and is said only once.
   string id = 1 [(buf.validate.field).string = {
     min_len: 1
     max_bytes: 36
   }];
-  string text = 2 [(buf.validate.field).string = {
-    min_len: 1
-    max_bytes: 1024
-  }];
-  string language = 3 [(buf.validate.field).string.max_bytes = 35];
-  Presentation presentation = 4;
-  // Empty means that the coordinator chooses.
-  string satellite = 5 [(buf.validate.field).string.max_bytes = 64];
+  string language = 2 [(buf.validate.field).string.max_bytes = 35];
+  // The format of audio in the parts. One of `announce_formats`. Absent if there is only text.
+  AudioFormat format = 3;
+  // Empty means that the coordinator chooses, unless `all_satellites` is set.
+  string satellite = 4 [(buf.validate.field).string.max_bytes = 64];
   // If that satellite is not available, another one may be used.
-  bool other_satellite_allowed = 6;
+  bool other_satellite_allowed = 5;
+  // On every satellite that can play it now, and where the user allows it.
+  bool all_satellites = 6;
+  // Only with `all_satellites`: leave this one out, such as the one where the person spoke.
+  string except_satellite = 7 [(buf.validate.field).string.max_bytes = 64];
   // Interrupt what is playing.
-  bool urgent = 7;
-  bool repeat_until_stopped = 8;
+  bool urgent = 8;
+  bool repeat_until_stopped = 9;
   // After this time, it has no use.
-  uint32 useful_for_s = 9 [(buf.validate.field).uint32 = {
+  uint32 useful_for_s = 10 [(buf.validate.field).uint32 = {
     gte: 1
     lte: 86400
   }];
   // Continue this conversation. Empty starts a new one.
-  string conversation = 10 [(buf.validate.field).string.max_bytes = 36];
+  bytes conversation = 11 [
+    (buf.validate.field).bytes.len = 16,
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
   // Listen after it. What the person says is a new turn, for this handler.
-  bool then_listen = 11;
+  bool then_listen = 12;
   // What the person says will be private.
-  bool private = 12;
+  bool private = 13;
+}
+
+message AnnounceIn {
+  oneof kind {
+    AnnounceStart start = 1;
+    // Text, sound, or both, as in a reply. A chime can be a part of its own.
+    ReplyPart part = 2;
+    // Only with `then_listen`. The meaning is then in the request for the new turn.
+    ExpectedAnswer expected = 3;
+  }
 }
 
 // Unknown: treat as NOT_AVAILABLE.
@@ -263,6 +378,8 @@ message AnnounceResponse {
   AnnounceEnd end = 1 [(buf.validate.field).enum = {
     not_in: [0]
   }];
-  // The turn in which it was said, if it was.
+  // The turn in which it was said, if it was. Absent with `all_satellites`, because each satellite then has its own.
   Turn turn = 2;
+  // On how many satellites it was played.
+  uint32 satellites = 3;
 }

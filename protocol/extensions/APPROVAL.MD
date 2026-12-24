@@ -36,7 +36,7 @@ The core needs no change for this. If the coordinator does not have this extensi
 
 ## Verifiers
 
-A verifier is a service that gives evidence. It offers `Verify`, and describes itself with `VerifierAbilities` in `Description.extensions`.
+A verifier is a service that gives evidence. It offers `Verify`, and describes itself with `VerifierAbilities` in `DescribeExtension`.
 
 | Kind | How it works | Examples |
 |---|---|---|

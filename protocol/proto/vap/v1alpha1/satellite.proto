@@ -1,11 +1,16 @@
-// Between a satellite and the coordinator.
+// Between a satellite and the coordinator: the core, which every satellite uses.
+// The optional layers are in keywords.proto, text.proto and listen_text.proto. This file must not need them.
 syntax = "proto3";
 package vap.v1alpha1;
 
 import "buf/validate/validate.proto";
 import "calls/v1alpha1/delivery.proto";
 import "vap/v1alpha1/common.proto";
-import "vap/v1alpha1/registry.proto";
+
+// Offered by the coordinator.
+service SatelliteRegistryService {
+  rpc DescribeSatellite(DescribeSatelliteRequest) returns (DescribeSatelliteResponse);
+}
 
 // Offered by the coordinator.
 service ListenService {
@@ -13,10 +18,6 @@ service ListenService {
   rpc Listen(stream ListenUp) returns (stream ListenDown) {
     option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
   }
-  // Text from a satellite with its own recognizer. Alone, or next to Listen with the same `listen` number.
-  rpc ListenText(stream ListenTextUp) returns (stream ListenDown);
-  // A keyword was detected, and no audio follows.
-  rpc ReportKeyword(ReportKeywordRequest) returns (ReportKeywordResponse);
 }
 
 // Offered by the satellite.
@@ -28,9 +29,40 @@ service SatelliteService {
   // The satellite then starts Listen.
   rpc StartListening(StartListeningRequest) returns (StartListeningResponse);
   rpc ShowState(ShowStateRequest) returns (ShowStateResponse);
-  rpc ShowText(ShowTextRequest) returns (ShowTextResponse);
-  rpc SetKeywords(SetKeywordsRequest) returns (SetKeywordsResponse);
 }
+
+// How a person can stop playback without the network. Unknown: ignore it.
+enum StopControl {
+  STOP_CONTROL_UNSPECIFIED = 0;
+  STOP_CONTROL_BUTTON = 1;
+  STOP_CONTROL_KEYWORD = 2;
+}
+
+message SatelliteAbilities {
+  // The formats that it can send. Empty if it has no microphone.
+  repeated AudioFormat sends = 1 [(buf.validate.field).repeated.max_items = 8];
+  // The formats that it can play. Empty if it has no speaker.
+  repeated AudioFormat plays = 2 [(buf.validate.field).repeated.max_items = 8];
+  // How much audio it can hold before playing it, in bytes.
+  uint32 playback_buffer_bytes = 3;
+  // It can say when speech starts and ends.
+  bool detects_speech = 4;
+  // It can be `supporting`. It then sends `sample_index` with all audio.
+  bool can_support = 5;
+  // Empty if a person cannot stop playback on the device.
+  repeated StopControl stop_controls = 6 [(buf.validate.field).repeated.max_items = 4];
+  // The optional layers that it has. For the first two, their own description follows.
+  bool has_keywords = 7;
+  bool shows_text = 8;
+  // It can send text, because it has its own recognizer.
+  bool sends_transcripts = 9;
+}
+
+message DescribeSatelliteRequest {
+  SatelliteAbilities satellite = 1 [(buf.validate.field).required = true];
+}
+
+message DescribeSatelliteResponse {}
 
 // Unknown: treat as OTHER.
 enum StartedBy {
@@ -50,16 +82,14 @@ message ListenStart {
   }];
   // The owner, then the name, such as `example.com/gaze`.
   string other = 3 [(buf.validate.field).string.max_bytes = 64];
-  string keyword_id = 4 [(buf.validate.field).string.max_bytes = 32];
+  // 0 if no keyword started it, or if the satellite does not describe its keywords.
+  uint32 keyword_id = 4;
   // Where the keyword ends, from the start of the audio.
   uint32 keyword_end_ms = 5;
   // Needed in Listen. Absent in ListenText.
   AudioFormat format = 6;
-  // Needed in ListenText, unless the satellite does not know it.
-  string language = 7 [(buf.validate.field).string.max_bytes = 35];
   // The turn from StartListening or `then_listen`.
-  Turn turn = 8;
-  repeated ContextItem context = 9 [(buf.validate.field).repeated.max_items = 8];
+  Turn turn = 7;
 }
 
 message ListenUp {
@@ -67,16 +97,6 @@ message ListenUp {
     ListenStart start = 1;
     Audio audio = 2;
     // Only a hint, because it can be lost.
-    SpeechEvent speech = 3 [(buf.validate.field).enum = {
-      not_in: [0]
-    }];
-  }
-}
-
-message ListenTextUp {
-  oneof kind {
-    ListenStart start = 1;
-    Transcript transcript = 2;
     SpeechEvent speech = 3 [(buf.validate.field).enum = {
       not_in: [0]
     }];
@@ -107,20 +127,9 @@ message StopListening {}
 message ListenDown {
   oneof kind {
     Assigned assigned = 1;
-    Transcript transcript = 2;
-    StopListening stop = 3;
+    StopListening stop = 2;
   }
 }
-
-message ReportKeywordRequest {
-  string keyword_id = 1 [(buf.validate.field).string = {
-    min_len: 1
-    max_bytes: 32
-  }];
-  repeated ContextItem context = 2 [(buf.validate.field).repeated.max_items = 8];
-}
-
-message ReportKeywordResponse {}
 
 // How to listen for an answer.
 message ListenRequest {
@@ -150,7 +159,8 @@ message SpeakUp {
   optional PlaybackEnd end = 2 [(buf.validate.field).enum = {
     not_in: [0]
   }];
-  string keyword_id = 3 [(buf.validate.field).string.max_bytes = 32];
+  // 0 if no keyword stopped it, or if the satellite does not describe its keywords.
+  uint32 keyword_id = 3;
 }
 
 message StopSpeakingRequest {
@@ -187,57 +197,3 @@ message ShowStateRequest {
 }
 
 message ShowStateResponse {}
-
-message ShowTextRequest {
-  Turn turn = 1 [(buf.validate.field).required = true];
-  // Replaces the text that is shown now. Empty clears it.
-  string text = 2 [(buf.validate.field).string.max_bytes = 1024];
-}
-
-message ShowTextResponse {}
-
-// When a keyword is active. Unknown: this keyword setting is refused.
-enum KeywordActive {
-  // Means always.
-  KEYWORD_ACTIVE_UNSPECIFIED = 0;
-  KEYWORD_ACTIVE_ALWAYS = 1;
-  KEYWORD_ACTIVE_DURING_PLAYBACK = 2;
-}
-
-message KeywordSetting {
-  string id = 1 [(buf.validate.field).string = {
-    min_len: 1
-    max_bytes: 32
-  }];
-  KeywordBehaviour behaviour = 2 [(buf.validate.field).enum = {
-    not_in: [0]
-  }];
-  KeywordActive active = 3;
-  // Only for a new phrase. The satellite must have said that it accepts these.
-  string new_phrase = 4 [(buf.validate.field).string.max_bytes = 64];
-  string language = 5 [(buf.validate.field).string.max_bytes = 35];
-}
-
-message SetKeywordsRequest {
-  // The complete set. Keywords that are not here become inactive, except fixed ones.
-  repeated KeywordSetting keywords = 1 [(buf.validate.field).repeated.max_items = 32];
-}
-
-// Unknown: the set was refused.
-enum SetKeywordsResult {
-  SET_KEYWORDS_RESULT_UNSPECIFIED = 0;
-  SET_KEYWORDS_RESULT_ACCEPTED = 1;
-  SET_KEYWORDS_RESULT_TOO_MANY = 2;
-  SET_KEYWORDS_RESULT_UNKNOWN_KEYWORD = 3;
-  // The behaviour, the time when it is active, or a new phrase.
-  SET_KEYWORDS_RESULT_NOT_SUPPORTED = 4;
-}
-
-message SetKeywordsResponse {
-  // If it is not accepted, the earlier set stays active.
-  SetKeywordsResult result = 1 [(buf.validate.field).enum = {
-    not_in: [0]
-  }];
-  // The first keyword with a problem.
-  string keyword_id = 2 [(buf.validate.field).string.max_bytes = 32];
-}

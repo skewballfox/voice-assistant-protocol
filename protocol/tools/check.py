@@ -11,18 +11,27 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "gen/python"))
 
 import protovalidate
+from buf.validate import validate_pb2
 from google.protobuf import descriptor_pb2, json_format, message_factory
 
 import vap.approval.v1alpha1.approval_pb2 as approval
+import calls.v1alpha1.delivery_pb2 as delivery
 import vap.connect.v1alpha1.connect_pb2 as connect
+import vap.connect.v1alpha1.extensions_pb2 as agreement
+import vap.handoff.v1alpha1.handoff_pb2 as handoff
 import vap.live.v1alpha1.live_pb2 as live
 import vap.v1alpha1.common_pb2 as common
+import vap.v1alpha1.extension_pb2 as extension
 import vap.v1alpha1.handler_pb2 as handler
+import vap.v1alpha1.keywords_pb2 as keywords
+import vap.v1alpha1.listen_text_pb2 as listen_text
+import vap.v1alpha1.phrases_pb2 as phrases
 import vap.v1alpha1.registry_pb2 as registry
 import vap.v1alpha1.satellite_pb2 as satellite
 import vap.v1alpha1.speech_pb2 as speech
+import vap.v1alpha1.text_pb2 as text
 
-FILES = [m.DESCRIPTOR for m in (common, registry, satellite, speech, handler, connect, approval, live)]
+FILES = [m.DESCRIPTOR for m in (common, registry, satellite, keywords, text, listen_text, phrases, speech, handler, extension, connect, agreement, approval, handoff, live)]
 MESSAGES = {n: d for f in FILES for n, d in f.message_types_by_name.items()}
 ENUMS = {n: d for f in FILES for n, d in f.enum_types_by_name.items()}
 METHODS = {m.name: m for f in FILES for s in f.services_by_name.values() for m in s.methods}
@@ -78,8 +87,29 @@ def order(lines):
             raise Wrong("Speak: the last report must have an end (S17)")
         if call == "Recognize" and not [b for b in outs if "transcript" in b][-1]["transcript"].get("final"):
             raise Wrong("Recognize: the last transcript must be final (V5)")
+        if call == "Announce":
+            s = ins[0]["start"]
+            if s.get("allSatellites") and {"satellite", "conversation", "thenListen", "private"} & s.keys():
+                raise Wrong("an announcement for all satellites cannot be for one, or be answered (H32)")
+            if not any("part" in b for b in ins):
+                raise Wrong("an announcement with no content")
+            if any("audio" in b.get("part", {}) for b in ins) and "format" not in s:
+                raise Wrong("audio without a format (H6)")
         if call == "Handle":
             handle(xs)
+    roles, layers = [], []
+    for x in lines:
+        if x["way"] == "in" and x["call"] == "Describe":
+            roles = x["body"].get("roles", [])
+        if x["way"] == "in" and x["call"] == "DescribeSatellite":
+            layers = [n for n, a in (("keywords", "hasKeywords"), ("text", "showsText")) if x["body"]["satellite"].get(a)]
+        role = x["call"].removeprefix("Describe").lower()
+        if x["way"] == "in" and x["call"].startswith("Describe") and role not in ("", "extension", *roles, *layers):
+            raise Wrong("a role or a layer that was not named before (C14, C17, G33)")
+    said = {x["body"]["start"]["id"] for x in lines if x["call"] == "Announce" and "start" in x["body"]}
+    for x in lines:
+        if x["call"] == "Handle" and x["body"].get("start", {}).get("announcement", None) not in (None, *said):
+            raise Wrong("a reply to an announcement that was not made (H28)")
     primary = {}
     for x in lines:
         if x["call"] in ("Listen", "ListenText") and "assigned" in x["body"]:
@@ -101,8 +131,12 @@ def handle(xs):
     if "text" not in start and "audio" not in start:
         raise Wrong("a request needs text or audio (H1)")
     ended, asked, needs, answered, number, played = None, False, set(), False, 0, False
+    due = start.get("meanings", 0)
     for x in xs[1:]:
         (kind, v), = x["body"].items()
+        if (kind == "meaning") != (due > 0) and x["way"] == "in":
+            raise Wrong("not the promised number of meanings (H34)")
+        due = due - 1 if kind == "meaning" else v.get("meanings", 0) if kind == "answer" else due
         if played:
             raise Wrong("nothing follows what was played (H13)")
         if x["way"] == "out":
@@ -134,6 +168,8 @@ def handle(xs):
             played = True
     if not ended:
         raise Wrong("no ending (H10)")
+    if due:
+        raise Wrong("not the promised number of meanings (H34)")
     if ended == "done" and not played:
         raise Wrong("the handler was not told what was played (H11)")
     if asked or needs:
@@ -195,6 +231,14 @@ def examples():
     wrong("a misspelled field", "3-announcement", lambda t: t[0]["body"].update(urgnt=True))
     wrong("an unspecified ending", "1-follow-up", lambda t: find(t, "Handle", "end")["body"].update(end="unspecified"))
     wrong("a message with no kind", "1-follow-up", lambda t: find(t, "Listen", "audio").update(body={}))
+    wrong("a description of a role that it does not have", "0-connecting", lambda t: find(t, "Describe", "roles")["body"].update(roles=["handler"]))
+    wrong("a layer that the satellite does not have", "0-connecting", lambda t: find(t, "DescribeSatellite", "satellite")["body"]["satellite"].pop("showsText"))
+    wrong("a conversation that is not a UUID", "1-follow-up", lambda t: find(t, "Handle", "start")["body"]["start"]["turn"].update(conversation="AAAA"))
+    wrong("an announcement for all satellites that listens", "10-broadcast", lambda t: find(t, "Announce", "start")["body"]["start"].update(thenListen=True))
+    wrong("an announcement with nothing to say", "3-announcement", lambda t: t.remove(find(t, "Announce", "part")))
+    wrong("sound with no format", "10-broadcast", lambda t: find(t, "Announce", "start")["body"]["start"].pop("format"))
+    wrong("a missing meaning", "12-two-meanings", lambda t: t.remove(find(t, "Handle", "meaning")))
+    wrong("a reply to an unknown announcement", "10-broadcast", lambda t: next(x for x in t if "announcement" in x["body"].get("start", {}))["body"]["start"].update(announcement="lunch-1"))
     print(f"examples: {len(talks)} conversations, and {count} wrong versions refused")
 
 
@@ -256,6 +300,87 @@ def comments():
     print(f"comments: {count} enums say what to do with an unknown value")
 
 
+# The files that every satellite needs, and the largest encoded size of each message in their calls, in bytes. Small devices reserve this much.
+# Within a version, a size must not grow (G32). Something new belongs in a layer, with a file of its own (G33).
+CORE = [connect, registry, satellite]
+CORE_SIZES = {
+    "DescribeRequest": 150,
+    "DescribeResponse": 96,
+    "LeaveRequest": 2,
+    "DescribeSatelliteRequest": 1419,
+    "ListenUp": 1042,
+    "ListenDown": 34,
+    "SpeakDown": 1042,
+    "SpeakUp": 18,
+    "StopSpeakingRequest": 26,
+    "StartListeningRequest": 30,
+    "StartListeningResponse": 2,
+    "ShowStateRequest": 6,
+    "ConnectRequest": 150,
+    "ConnectResponse": 228,
+    "RequestPairingRequest": 66,
+    "RequestPairingResponse": 2,
+    "GetPairingResponse": 64,
+    "StartPairingRequest": 67,
+    "StartPairingResponse": 101,
+    "FinishPairingRequest": 549,
+    "FinishPairingResponse": 515,
+}
+
+
+def largest(desc):
+    """The largest encoded size of a message that follows the limits. Only the largest kind of a oneof counts."""
+    varint = lambda n: max(1, (n.bit_length() + 6) // 7)
+    total, kinds = 0, {}
+    for f in desc.fields:
+        rule = f.GetOptions().Extensions[validate_pb2.field]
+        n = rule.repeated.max_items if f.is_repeated else 1
+        item = rule.repeated.items if f.is_repeated else rule
+        if f.type == f.TYPE_MESSAGE:
+            size = largest(f.message_type)
+        elif f.type == f.TYPE_STRING:
+            size = item.string.max_bytes
+        elif f.type == f.TYPE_BYTES:
+            size = item.bytes.max_len or item.bytes.len
+        else:
+            size = {f.TYPE_BOOL: 1, f.TYPE_UINT32: 5, f.TYPE_ENUM: 5}[f.type]
+        if not n or (f.type in (f.TYPE_STRING, f.TYPE_BYTES) and not size):
+            raise Wrong(f"{desc.name}.{f.name} has no limit")
+        if f.type in (f.TYPE_MESSAGE, f.TYPE_STRING, f.TYPE_BYTES):
+            size += varint(size)
+        size = n * (size + varint(f.number << 3))
+        if f.containing_oneof:
+            kinds[f.containing_oneof.name] = max(size, kinds.get(f.containing_oneof.name, 0))
+        else:
+            total += size
+    return total + sum(kinds.values())
+
+
+def sizes():
+    """The core of a satellite does not grow, and needs no layer (G32, G33)."""
+    names = {m.DESCRIPTOR.name for m in (*CORE, common, delivery)}
+    for f in (m.DESCRIPTOR for m in (*CORE, common)):
+        for d in f.dependencies:
+            if d.name not in names and not d.name.startswith("buf/"):
+                PROBLEMS.append(f"sizes: {f.name} is in the core, and needs {d.name}")
+    found = {}
+    for f in FILES:
+        for d in (d for s in f.services_by_name.values() for m in s.methods for d in (m.input_type, m.output_type)):
+            try:
+                n = largest(d)
+            except Wrong as e:
+                PROBLEMS.append(f"sizes: {e}")
+                continue
+            if n and f in [m.DESCRIPTOR for m in CORE]:
+                found[d.name] = n
+    for name, n in found.items():
+        if name not in CORE_SIZES:
+            PROBLEMS.append(f"sizes: {name} is new in the core, with {n} bytes")
+        elif n > CORE_SIZES[name]:
+            PROBLEMS.append(f"sizes: {name} grew from {CORE_SIZES[name]} to {n} bytes")
+    print(f"sizes: {len(found)} core messages of a satellite with content, the largest has {max(found.values())} bytes")
+
+
 # Words in code marks that are not names from the contract.
 OTHER = {"UNIMPLEMENTED", "CANCELLED", "INVALID_ARGUMENT", "UNAUTHENTICATED", "PERMISSION_DENIED", "NOT_FOUND"}
 
@@ -299,7 +424,7 @@ def documents():
         if v != list(range(1, len(v) + 1)):
             PROBLEMS.append(f"the rules {k} are not numbered in order: {v}")
     for p in docs:
-        for r in re.findall(r"\b([ACEGHLPSVX]\d{1,2})\b", re.sub(r"`[^`]*`|https?://\S+", "", p.read_text())):
+        for r in re.findall(r"\b([ACEGHLPSTVX]\d{1,2})\b", re.sub(r"`[^`]*`|https?://\S+", "", p.read_text())):
             if r not in rules:
                 PROBLEMS.append(f"{p.name}: there is no rule {r}")
     listed = (ROOT / "CONFORMANCE.MD").read_text()
@@ -309,7 +434,7 @@ def documents():
     print(f"documents: {len(docs)} files, {names} names from the contract, {len(rules)} rules")
 
 
-for part in (examples, newer, comments, documents):
+for part in (examples, newer, comments, sizes, documents):
     part()
 if PROBLEMS:
     sys.exit("\n".join(["", f"{len(PROBLEMS)} problems:", *PROBLEMS]))

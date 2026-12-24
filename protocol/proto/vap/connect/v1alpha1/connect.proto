@@ -23,25 +23,6 @@ service PairingService {
   rpc FinishPairing(FinishPairingRequest) returns (FinishPairingResponse);
 }
 
-message Extension {
-  // The owner, then the name, such as `example.com/lip-sync`. The owner `vap` is reserved for the extensions in this specification.
-  string name = 1 [(buf.validate.field).string = {
-    pattern: "^[a-z0-9.-]+/[a-z0-9.-]+$"
-    max_bytes: 64
-  }];
-  // Newest first, such as `v1alpha1`.
-  repeated string versions = 2 [(buf.validate.field).repeated = {
-    min_items: 1
-    max_items: 8
-    items: {
-      string: {
-        min_len: 1
-        max_bytes: 16
-      }
-    }
-  }];
-}
-
 message ConnectRequest {
   // The versions of the `vap` package that the component supports, newest first, such as `v1alpha1`.
   repeated string versions = 1 [(buf.validate.field).repeated = {
@@ -54,9 +35,8 @@ message ConnectRequest {
       }
     }
   }];
-  repeated Extension extensions = 2 [(buf.validate.field).repeated.max_items = 16];
   // The longest time that the component may be silent while it is still there.
-  uint32 max_silence_s = 3 [(buf.validate.field).uint32 = {
+  uint32 max_silence_s = 2 [(buf.validate.field).uint32 = {
     gte: 5
     lte: 86400
   }];
@@ -86,14 +66,12 @@ message ConnectResponse {
       }
     }
   }];
-  // The extensions to use, each with one version. An extension that is not here must not be used.
-  repeated Extension extensions = 3 [(buf.validate.field).repeated.max_items = 16];
   // The agreed time. It is never longer than `max_silence_s`.
-  uint32 silence_s = 4 [(buf.validate.field).uint32.lte = 86400];
+  uint32 silence_s = 3 [(buf.validate.field).uint32.lte = 86400];
   // The coordinator's identity.
-  string coordinator = 5 [(buf.validate.field).string.max_bytes = 64];
+  string coordinator = 4 [(buf.validate.field).string.max_bytes = 64];
   // The UDP port for CoAP over QUIC. Absent if the coordinator does not offer it.
-  uint32 quic_port = 6 [(buf.validate.field).uint32.lte = 65535];
+  uint32 quic_port = 5 [(buf.validate.field).uint32.lte = 65535];
 }
 
 // Unknown: ignore this key.
@@ -119,7 +97,7 @@ message PairingRecord {
     min_len: 1
     max_bytes: 64
   }];
-  // For people.
+  // A suggestion for people, used only when pairing. The coordinator keeps the name that people see.
   string name = 2 [(buf.validate.field).string.max_bytes = 64];
   // The coordinator sends only the kinds in `key_uses`.
   repeated PublicKey keys = 3 [(buf.validate.field).repeated = {
