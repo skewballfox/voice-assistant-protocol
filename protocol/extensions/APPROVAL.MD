@@ -52,24 +52,31 @@ The coordinator can do some of this itself, such as asking "is that right?" and 
 
 ## Combining evidence
 
-- **A5.** The coordinator combines evidence with the user's rules, such as "voice and camera together count as strong". It MUST NOT multiply the scores, because verifiers measure them in different ways.
-- **A6.** If verifiers name different people, identity is unknown.
-- **A7.** By default, a voice match alone is at most likely. A recording or a copied voice can fool it. A spoken PIN is at most likely too, because others can hear it.
+The coordinator combines evidence with the user's rules, such as "voice and camera together count as strong".
+
+- **A5.** If verifiers name different people, identity is unknown.
+- **A6.** By default, a voice match alone is at most likely. A recording or a copied voice can fool it. A spoken PIN is at most likely too, because others can hear it.
+
+## Advice
+
+Another component cannot see whether you follow these, so they are not rules. They still matter for safety.
+
+- **With a language model, let the program around the model ask for approval, and not the model.** Text from a web page could trick the model into skipping it.
+- **Do not multiply the scores of verifiers.** They measure in different ways, so the result would mean nothing.
 
 ## Rules
 
-- **A8.** `NeedApproval` means that nothing has been done yet.
-- **A9.** An approval is for one exact action. It works once. If anything changes, such as the price, the handler MUST ask again with a new `action`.
-- **A10.** The description MUST say what will happen. The coordinator MUST show or speak it as given, and name the handler.
-- **A11.** No answer means no. So does an interruption, or a lost connection.
-- **A12.** A PIN for the coordinator goes only to the coordinator. It MUST NOT be in transcripts, logs, or messages to handlers.
-- **A13.** While waiting, the coordinator MUST accept an answer only from the satellite that asked, or from a paired verifier.
-- **A14.** The need is the strictest of three: what the handler asks for, what the user set for this handler, and what the user set for this satellite.
-- **A15.** The user can turn approval off, for everything or for one handler. Then the coordinator MUST answer `SUPPLY_TURNED_OFF_BY_USER`. The handler then decides. Many go ahead, and a bank can still refuse.
-- **A16.** If the coordinator does not understand what is needed, it MUST answer `SUPPLY_NOT_AVAILABLE`.
-- **A17.** Reading something aloud can need approval too, such as a private message.
-- **A18.** With several coordinators, the need goes back to the first one, which has the satellite. The others pass on the result. Each decides whether it trusts the coordinator that reports it.
-- **A19.** In a handler with a language model, the program around the model MUST ask for approval, and not the model. Text from a web page could trick the model.
+- **A7.** `NeedApproval` means that nothing has been done yet.
+- **A8.** An approval is for one exact action. It works once. If anything changes, such as the price, the handler MUST ask again with a new `action`.
+- **A9.** The description MUST say what will happen. The coordinator MUST show or speak it as given, and name the handler.
+- **A10.** No answer means no. So does an interruption, or a lost connection.
+- **A11.** A PIN for the coordinator goes only to the coordinator. It MUST NOT be in transcripts, logs, or messages to handlers.
+- **A12.** While waiting, the coordinator MUST accept an answer only from the satellite that asked, or from a paired verifier.
+- **A13.** The need is the strictest of three: what the handler asks for, what the user set for this handler, and what the user set for this satellite.
+- **A14.** The user can turn approval off, for everything or for one handler. Then the coordinator MUST answer `SUPPLY_TURNED_OFF_BY_USER`. The handler then decides. Many go ahead, and a bank can still refuse.
+- **A15.** If the coordinator does not understand what is needed, it MUST answer `SUPPLY_NOT_AVAILABLE`.
+- **A16.** Reading something aloud can need approval too, such as a private message.
+- **A17.** With several coordinators, the need goes back to the first one, which has the satellite. The others pass on the result. Each decides whether it trusts the coordinator that reports it.
 
 An ordinary `Question` such as "are you sure?" is not approval in this sense, because the coordinator did not check it.
 

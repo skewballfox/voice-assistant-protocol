@@ -87,10 +87,8 @@ def order(lines):
             raise Wrong("Speak: the last report must have an end (S17)")
         if call == "Recognize" and not [b for b in outs if "transcript" in b][-1]["transcript"].get("final"):
             raise Wrong("Recognize: the last transcript must be final (V5)")
-        if call == "Announce":
+        if call in ("Announce", "AnnounceToAll"):
             s = ins[0]["start"]
-            if s.get("allSatellites") and {"satellite", "conversation", "thenListen", "private"} & s.keys():
-                raise Wrong("an announcement for all satellites cannot be for one, or be answered (H32)")
             if not any("part" in b for b in ins):
                 raise Wrong("an announcement with no content")
             if any("audio" in b.get("part", {}) for b in ins) and "format" not in s:
@@ -106,22 +104,58 @@ def order(lines):
         role = x["call"].removeprefix("Describe").lower()
         if x["way"] == "in" and x["call"].startswith("Describe") and role not in ("", "extension", *roles, *layers):
             raise Wrong("a role or a layer that was not named before (C14, C17, G33)")
-    said = {x["body"]["start"]["id"] for x in lines if x["call"] == "Announce" and "start" in x["body"]}
+    said = {x["body"]["start"]["id"] for x in lines if x["call"] in ("Announce", "AnnounceToAll") and "start" in x["body"]}
     for x in lines:
         if x["call"] == "Handle" and x["body"].get("start", {}).get("announcement", None) not in (None, *said):
             raise Wrong("a reply to an announcement that was not made (H28)")
-    primary = {}
+    primary, parts = {}, {}
     for x in lines:
         if x["call"] in ("Listen", "ListenText") and "assigned" in x["body"]:
             a = x["body"]["assigned"]
+            parts[x["id"]] = a["part"]
+            if a["part"] != "primary":
+                primary = {k: v for k, v in primary.items() if v != x["id"]}
             if (a["part"] == "released") == ("turn" in a):
                 raise Wrong("only a released satellite has no turn")
             if a["part"] == "primary":
                 key = json.dumps(a["turn"])
                 if primary.setdefault(key, x["id"]) != x["id"]:
                     raise Wrong("two primary satellites for one turn (S8)")
+        if x["call"] == "Listen" and "audio" in x["body"] and parts.get(x["id"]) == "supporting" and "sampleIndex" not in x["body"]["audio"]:
+            raise Wrong("a supporting satellite must number its samples (S9)")
         if x["call"] in ("Listen", "ListenText") and "stop" in x["body"]:
             primary = {k: v for k, v in primary.items() if v != x["id"]}
+
+
+    # The base format, numbers that go up, and turns that are sent again.
+    for x in lines:
+        for part in x["body"].values():
+            for formats in part.values() if isinstance(part, dict) and x["call"].startswith("Describe") else ():
+                if isinstance(formats, list) and formats and isinstance(formats[0], dict) and "codec" in formats[0]:
+                    if any(f["codec"] != "other" for f in formats) and {"codec": "pcm_s16le", "sampleRate": 16000} not in formats:
+                        raise Wrong("16 kHz mono PCM is missing (G36)")
+    speaks = [x["body"]["start"]["speak"] for x in lines if x["call"] == "Speak" and "start" in x["body"]]
+    if speaks != sorted(set(speaks)):
+        raise Wrong("the numbers of Speak must go up (S16)")
+    for i, x in enumerate(lines):
+        if x["call"] == "CancelTurn" and x["way"] == "in":
+            calls = {y["id"] for y in lines[:i] if y["body"].get("start", {}).get("listen") == x["body"]["listen"]}
+            turns = [y["body"]["assigned"].get("turn") for y in lines[:i] if y["id"] in calls and "assigned" in y["body"]]
+            if not calls:
+                raise Wrong("a cancelled Listen that never started (S34)")
+            asks = lambda ys: {y["id"] for y in ys if y["call"] == "Handle" and "start" in y["body"] and y["body"]["start"]["turn"] in turns}
+            if asks(lines[i:]):
+                raise Wrong("a request after the person cancelled (S36)")
+            ended = {y["id"] for y in lines[:i] if y["call"] == "Handle" and "end" in y["body"]}
+            if asks(lines[:i]) - ended - {y["id"] for y in lines[i:] if y["call"] == "Handle" and "cancel" in y["body"]}:
+                raise Wrong("the handler was not told that the person cancelled (H42)")
+    lost = []
+    for x in lines:
+        if x["call"] == "Handle" and "start" in x["body"]:
+            s = x["body"]["start"]
+            if s.get("sentBefore", False) != (s["turn"] in lost):
+                raise Wrong("sent_before is only for a turn that had no ending (H22)")
+            lost += [s["turn"]] if x.get("lost") else []
 
 
 def handle(xs):
@@ -130,7 +164,7 @@ def handle(xs):
     start = xs[0]["body"]["start"]
     if "text" not in start and "audio" not in start:
         raise Wrong("a request needs text or audio (H1)")
-    ended, asked, needs, answered, number, played = None, False, set(), False, 0, False
+    ended, asked, needs, answered, number, played, quiet, cancelled = None, False, set(), False, 0, False, False, False
     due = start.get("meanings", 0)
     for x in xs[1:]:
         (kind, v), = x["body"].items()
@@ -146,7 +180,11 @@ def handle(xs):
                 ended = v
                 if v == "not_an_answer" and not answered:
                     raise Wrong("there was no answer (H9)")
+                if v == "cancelled" and not cancelled:
+                    raise Wrong("nobody cancelled it (H40)")
             elif kind == "part":
+                if quiet:
+                    raise Wrong("a part after the person stopped the reply (H12)")
                 if v["number"] not in (number, number + 1) or not v["number"]:
                     raise Wrong("parts are numbered from 1 (H5)")
                 number = v["number"]
@@ -162,6 +200,10 @@ def handle(xs):
             if v["number"] not in needs:
                 raise Wrong("an item that nobody asked for (H16)")
             needs.remove(v["number"])
+        elif kind == "stopReply":
+            quiet = True
+        elif kind == "cancel":
+            cancelled = True
         elif kind == "played":
             if not ended:
                 raise Wrong("played before the ending (H11, H12)")
@@ -234,11 +276,23 @@ def examples():
     wrong("a description of a role that it does not have", "0-connecting", lambda t: find(t, "Describe", "roles")["body"].update(roles=["handler"]))
     wrong("a layer that the satellite does not have", "0-connecting", lambda t: find(t, "DescribeSatellite", "satellite")["body"]["satellite"].pop("showsText"))
     wrong("a conversation that is not a UUID", "1-follow-up", lambda t: find(t, "Handle", "start")["body"]["start"]["turn"].update(conversation="AAAA"))
-    wrong("an announcement for all satellites that listens", "10-broadcast", lambda t: find(t, "Announce", "start")["body"]["start"].update(thenListen=True))
+    wrong("an announcement for all satellites that listens", "10-broadcast", lambda t: find(t, "AnnounceToAll", "start")["body"]["start"].update(thenListen=True))
     wrong("an announcement with nothing to say", "3-announcement", lambda t: t.remove(find(t, "Announce", "part")))
-    wrong("sound with no format", "10-broadcast", lambda t: find(t, "Announce", "start")["body"]["start"].pop("format"))
+    wrong("sound with no format", "10-broadcast", lambda t: find(t, "AnnounceToAll", "start")["body"]["start"].pop("format"))
     wrong("a missing meaning", "12-two-meanings", lambda t: t.remove(find(t, "Handle", "meaning")))
     wrong("a reply to an unknown announcement", "10-broadcast", lambda t: next(x for x in t if "announcement" in x["body"].get("start", {}))["body"]["start"].update(announcement="lunch-1"))
+    wrong("a part after the reply was stopped", "2b-interrupted-order", lambda t: before(t, "Handle", "part", "stopReply"))
+    wrong("cancelled by nobody", "2b-interrupted-order", lambda t: find(t, "Handle", "end")["body"].update(end="cancelled"))
+    wrong("a turn sent again without saying so", "5-lost-handler", lambda t: next(x for x in t if x["body"].get("start", {}).get("sentBefore"))["body"]["start"].pop("sentBefore"))
+    wrong("a new turn that claims to be sent before", "1-follow-up", lambda t: find(t, "Handle", "start")["body"]["start"].update(sentBefore=True))
+    wrong("a satellite without the base format", "0-connecting", lambda t: find(t, "DescribeSatellite", "satellite")["body"]["satellite"]["sends"].pop())
+    wrong("a playback number that does not go up", "13-handoff", lambda t: [x for x in t if x["call"] == "Speak" and "start" in x["body"]][-1]["body"]["start"].update(speak=1))
+    wrong("a stop with no number", "2b-interrupted-order", lambda t: find(t, "StopSpeaking", "speak")["body"].pop("speak"))
+    wrong("a supporting satellite with no sample index", "14-supporting-satellite", lambda t: next(x for x in t if "sampleIndex" in x["body"].get("audio", {}))["body"]["audio"].pop("sampleIndex"))
+    wrong("two primary satellites after a change", "14-supporting-satellite", lambda t: t.remove(next(x for x in t if x["body"].get("assigned", {}).get("part") == "released")))
+    wrong("cancelling a Listen that never started", "2d-never-mind", lambda t: find(t, "CancelTurn", "listen")["body"].update(listen=9))
+    wrong("a request sent although the person cancelled first", "2e-cancelled-while-thinking", lambda t: t.insert(t.index(find(t, "Handle", "start")), t.pop(t.index(find(t, "CancelTurn", "listen")))))
+    wrong("a handler that was not told", "2e-cancelled-while-thinking", lambda t: (t.remove(find(t, "Handle", "cancel")), find(t, "Handle", "end")["body"].update(end="failed")))
     print(f"examples: {len(talks)} conversations, and {count} wrong versions refused")
 
 
@@ -307,12 +361,14 @@ CORE_SIZES = {
     "DescribeRequest": 150,
     "DescribeResponse": 96,
     "LeaveRequest": 2,
-    "DescribeSatelliteRequest": 1419,
+    "DescribeSatelliteRequest": 459,
+    "DescribeSatelliteResponse": 26,
     "ListenUp": 1042,
     "ListenDown": 34,
     "SpeakDown": 1042,
     "SpeakUp": 18,
-    "StopSpeakingRequest": 26,
+    "CancelTurnRequest": 6,
+    "StopSpeakingRequest": 6,
     "StartListeningRequest": 30,
     "StartListeningResponse": 2,
     "ShowStateRequest": 6,

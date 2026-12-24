@@ -65,9 +65,9 @@ It sends nothing else about a request either. If a device knows something that c
 
 The coordinator calls `Speak` to play audio. It can do this at any time, also without a request.
 
-- **S16.** `SpeakStart` MUST be the first message.
+- **S16.** `SpeakStart` MUST be the first message. The coordinator MUST give each `Speak` a higher number than the one before, in `SpeakStart.speak`. The numbers start again after each `Connect`.
 - **S17.** The satellite MUST report how much it really **played**, and not how much it received, with `SpeakUp.played_ms`. It MUST send a last `SpeakUp` with `end`. If a keyword ended the playback, a satellite with the keywords layer MUST set `keyword_id`.
-- **S18.** `StopSpeaking` stops the playback of that turn. The satellite then sends its last `SpeakUp`.
+- **S18.** `StopSpeaking` stops the `Speak` with that number, and all before it. The satellite then sends its last `SpeakUp`. It MUST remember the highest number that was stopped. If a `Speak` with that number or a lower one arrives later, it MUST NOT play it, and ends it with `PLAYBACK_END_STOPPED`. So a stop works when it overtakes the start, and a repeated stop does not end a later `Speak`. The coordinator stops sending audio before it calls `StopSpeaking`.
 - **S19.** With `SpeakStart.then_listen`, the satellite starts `Listen` with `STARTED_BY_COORDINATOR` and the given turn, as soon as the audio has been played to the end. `StartListening` does the same without speech.
 
 ### Speed
@@ -111,3 +111,24 @@ For other situations, the coordinator changes the active set, for example when m
 
 - **S30.** The coordinator MUST NOT send more than the satellite can take: at most `KeywordAbilities.max_active` entries in `SetKeywords`, and at most `TextAbilities.max_text_bytes` in `ShowText`. It shortens a longer text at the end of a character.
 - **S31.** The coordinator MUST wait for the answer to a `ShowText` before it sends the next one to the same satellite. Otherwise an older text could replace a newer one. It MAY leave out texts that are out of date by then.
+
+## Microphone
+
+- **S32.** While a satellite is listening because the coordinator asked (`StartListening`, or `SpeakStart.then_listen`), it MUST show a light or something on a screen the whole time. If it has neither, it MUST play a sound before it sends audio. The coordinator cannot turn this off. In all other cases, the satellite SHOULD show when it sends audio, within the limits of S6.
+- **S33.** `ListenStart.format` MUST be `DescribeSatelliteResponse.listen_format`. The coordinator MUST choose it from `SatelliteAbilities.sends`. If it is absent, the coordinator cannot use the satellite's audio (G36), and the satellite MUST NOT call `Listen`.
+
+## Changing your mind
+
+A person can press a button, or say a "stop" keyword, before the reply starts. What it means depends on the moment:
+
+| Moment | Meaning | What the satellite does |
+|---|---|---|
+| While listening | "Never mind" | Calls `CancelTurn` |
+| After listening, before any sound of the reply | "Do not do it" | Calls `CancelTurn` |
+| While it plays the reply | "Be quiet" | Stops the sound (S3). The action goes on |
+
+- **S34.** A satellite with a button SHOULD let a person cancel in the first two cases. It calls `CancelTurn` with the number in `ListenStart.listen`. It MUST NOT use this number for another `Listen` in the same connection.
+- **S35.** When a person cancels while the satellite is listening, it MUST stop sending audio at once, call `CancelTurn`, and end `Listen` only after the answer. If a satellite ends `Listen` without this, the person has finished speaking, for example by releasing a button. The coordinator then uses what it has heard. A lost connection means neither.
+- **S36.** After `CancelTurn`, the coordinator MUST NOT send the request to a handler, or to another one. If a handler already has it, H42 applies. The coordinator MUST ignore a number that it does not know, a turn that has ended, and a satellite that is not `PART_PRIMARY` for the turn. If nothing was done, showing `STATE_IDLE` or playing a short sound is enough for the person.
+
+A satellite can offer "press to talk" and "press to cancel" with one button, for example with a short press while it is listening. That is the choice of the device.

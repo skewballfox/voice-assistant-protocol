@@ -92,7 +92,7 @@ The content of a report is 8 or 12 bytes, with the highest byte first:
 |---|---|---|
 | Format | [RFC 7252][coap], section 3 | [RFC 8323][coap-tcp], section 3.2: a length, and no message type or ID |
 | Encryption | OSCORE | TLS 1.3, inside QUIC. No OSCORE |
-| Single call | Confirmable request | A two-way stream of its own |
+| Single call | Confirmable request, except in X33 | A two-way stream of its own |
 | Start, and reliable messages, ends and statuses of a streaming call | Confirmable | One two-way stream for the call, opened by the caller. Both sides send their requests on it |
 | Live messages and reports | Non-confirmable, usually with the No-Response option ([RFC 7967][no-response]) | One QUIC datagram each ([RFC 9221][datagram]) |
 | Large reliable messages | Block-wise transfer ([RFC 7959][block]) | No limit is needed |
@@ -107,7 +107,7 @@ A lost packet then delays only the call that it belongs to.
 ### Rules for UDP
 
 - **X21.** At least one live message in every 32 MUST ask for a response. CoAP limits how fast a device may send to one that never answers.
-- **X22.** By default, one confirmable message waits for its answer at a time ([RFC 7252, section 4.7][coap]). A cancel, a stop or a status SHOULD go before other waiting messages.
+- **X22.** By default, one confirmable message waits for its answer at a time ([RFC 7252, section 4.7][coap]). A cancel, a stop or a status SHOULD go before other waiting messages. A call as in X33 does not wait at all.
 
 ## Resending
 
@@ -132,7 +132,10 @@ A receiver with little memory can set a limit in its reports: "you may send up t
 
 "Stop" must not wait for a lost packet. By default, CoAP waits 2 to 3 seconds before it sends a confirmable message again.
 
-- **X32.** If a side gets a live message for a call that it has ended, it MUST send the status again, at most once every 40 ms. While messages keep arriving, each one is another chance to stop them.
+- **X32.** If a side gets a live message for a call that it has ended, it MUST send the status again, at most once every 40 ms. While messages keep arriving, each one is another chance to stop them. This helps the side that **receives** live messages. The side that sends them needs the next rule.
+- **X33.** Over UDP, a single call whose method has protobuf's standard option `idempotency_level = IDEMPOTENT` is sent as a non-confirmable request, at once, and without waiting for other messages. Until a response arrives, the caller sends it again as a new request: four times with 40 ms between them, and then with waits that double, up to 1 second. It stops after 10 seconds, or when the connection is gone. The callee MUST answer each one. The contract MUST use the option only if several calls have the same effect as one, and only for small messages.
+
+X33 goes beyond CoAP's default limits ([RFC 7252, section 4.7][coap]), which allow one open request at a time. It is for a few small packets. The times are provisional, and have not been measured.
 
 ## Size
 
@@ -154,7 +157,7 @@ The transports were compared on [48 made-up networks](../bench/sweep/README.md),
 |---|---|---|
 | Is QUIC clearly better than TCP as the optional transport? | Never clearly worse. Clearly better on 10 of 48 networks, all with more than 1% loss. No clear difference on the others | QUIC stays the proposal. A recording would show whether real homes lose that much |
 | Does resending work well enough over UDP? | For audio, yes: never clearly worse than QUIC or TCP | Nothing |
-| Can a stop be quick enough over UDP? | **Not with CoAP's normal timing.** It was clearly slower than QUIC on 33 of 48 networks | Measure X32, and choose a shorter time |
+| Can a stop be quick enough over UDP? | **Not with CoAP's normal timing.** It was clearly slower than QUIC on 33 of 48 networks | Measure X33 for a stop by the sender of audio, and X32 for a stop by the receiver |
 | How large should the lead for playback be? | Not answered | The delays in the same results |
 | Does it fit on an ESP32-C3? | Not answered | Tests on the chip |
 

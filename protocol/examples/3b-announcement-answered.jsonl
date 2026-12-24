@@ -1,12 +1,12 @@
-{"call": "Announce", "id": 1, "way": "in", "body": {"start": {"id": "pasta-2", "language": "en-US", "satellite": "kitchen-shelf", "urgent": true, "usefulForS": 600, "thenListen": true}}}
+{"call": "Announce", "id": 1, "way": "in", "body": {"start": {"id": "pasta-2", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "urgent": true, "usefulForS": 600, "thenListen": true}}}
 {"call": "Announce", "id": 1, "way": "in", "body": {"part": {"number": 1, "text": "Your pasta is ready."}}}
 {"call": "Synthesize", "id": 2, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
 {"call": "Synthesize", "id": 2, "way": "in", "body": {"part": {"number": 1, "text": "Your pasta is ready."}}}
-{"call": "Speak", "id": 3, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "thenListen": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 2}}}}}
+{"call": "Speak", "id": 3, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 3, "thenListen": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 2}}}}}
 {"call": "Synthesize", "id": 2, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 70}
 {"call": "Speak", "id": 3, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 70}
 {"call": "Speak", "id": 3, "way": "out", "body": {"playedMs": 1400, "end": "complete"}}
-{"call": "Announce", "id": 1, "way": "out", "body": {"end": "played", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 1}, "satellites": 1}}
+{"call": "Announce", "id": 1, "way": "out", "body": {"end": "played", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 1}}}
 {"call": "Listen", "id": 4, "way": "in", "body": {"start": {"listen": 4, "startedBy": "coordinator", "format": {"codec": "opus", "sampleRate": 16000}, "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 2}}}}
 {"call": "Listen", "id": 4, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 2}}}}
 {"call": "Recognize", "id": 5, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
@@ -19,12 +19,12 @@
 {"call": "Listen", "id": 4, "way": "out", "body": {"stop": {}}}
 {"call": "ShowState", "id": 7, "way": "in", "body": {"state": "thinking"}}
 {"call": "ShowState", "id": 7, "way": "out", "body": {}}
-{"call": "Handle", "id": 8, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 2}, "text": "five more minutes", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000, "announcement": "pasta-2"}}, "note": "a new turn, for the handler that announced it"}
+{"call": "Handle", "id": 8, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 2}, "text": "five more minutes", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000, "announcement": "pasta-2"}}, "note": "a new turn, for the handler that announced it"}
 {"call": "Handle", "id": 8, "way": "out", "body": {"part": {"number": 1, "text": "Five more minutes."}}}
 {"call": "Handle", "id": 8, "way": "out", "body": {"end": "done"}}
 {"call": "Synthesize", "id": 9, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
 {"call": "Synthesize", "id": 9, "way": "in", "body": {"part": {"number": 1, "text": "Five more minutes."}}}
-{"call": "Speak", "id": 10, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 2}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Speak", "id": 10, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 2}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 10}}}
 {"call": "Synthesize", "id": 9, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 50}
 {"call": "Speak", "id": 10, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 50}
 {"call": "Speak", "id": 10, "way": "out", "body": {"playedMs": 1000, "end": "complete"}}

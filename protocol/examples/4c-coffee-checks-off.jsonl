@@ -10,14 +10,14 @@
 {"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
 {"call": "ShowState", "id": 4, "way": "in", "body": {"state": "thinking"}}
 {"call": "ShowState", "id": 4, "way": "out", "body": {}}
-{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 1}, "text": "buy more coffee", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 1}, "text": "buy more coffee", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}}
 {"call": "Handle", "id": 5, "way": "out", "body": {"need": {"number": 1, "name": "vap/approval", "request": {"$message": "vap.approval.v1alpha1.NeedApproval", "$body": {"action": "order-81", "description": "Buy 1 kg of coffee for 14 euros from Example Shop", "confirmed": true, "identity": "likely", "validS": 120}}}}}
 {"call": "Handle", "id": 5, "way": "in", "body": {"item": {"number": 1, "result": "turned_off_by_user"}}}
 {"call": "Handle", "id": 5, "way": "out", "body": {"part": {"number": 1, "text": "Your coffee is ordered."}}}
 {"call": "Handle", "id": 5, "way": "out", "body": {"end": "done"}}
 {"call": "Synthesize", "id": 6, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
 {"call": "Synthesize", "id": 6, "way": "in", "body": {"part": {"number": 1, "text": "Your coffee is ordered."}}}
-{"call": "Speak", "id": 7, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Speak", "id": 7, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 7}}}
 {"call": "Synthesize", "id": 6, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 70}
 {"call": "Speak", "id": 7, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 70}
 {"call": "Speak", "id": 7, "way": "out", "body": {"playedMs": 1400, "end": "complete"}}

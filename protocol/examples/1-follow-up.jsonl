@@ -12,7 +12,7 @@
 {"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
 {"call": "ShowState", "id": 5, "way": "in", "body": {"state": "thinking"}}
 {"call": "ShowState", "id": 5, "way": "out", "body": {}}
-{"call": "Handle", "id": 6, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUQ==", "number": 1}, "text": "turn off the lights", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 6, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUQ==", "number": 1}, "text": "turn off the lights", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}}
 {"call": "Handle", "id": 6, "way": "out", "body": {"end": "done"}}
 {"call": "Handle", "id": 6, "way": "in", "body": {"played": {"end": "complete"}}}
 {"call": "ShowState", "id": 7, "way": "in", "body": {"state": "done"}}
@@ -29,7 +29,7 @@
 {"call": "Listen", "id": 8, "way": "out", "body": {"stop": {}}}
 {"call": "ShowState", "id": 11, "way": "in", "body": {"state": "thinking"}}
 {"call": "ShowState", "id": 11, "way": "out", "body": {}}
-{"call": "Handle", "id": 12, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUQ==", "number": 2}, "text": "and in the kitchen", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 12, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUQ==", "number": 2}, "text": "and in the kitchen", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}}
 {"call": "Handle", "id": 12, "way": "out", "body": {"end": "done"}}
 {"call": "Handle", "id": 12, "way": "in", "body": {"played": {"end": "complete"}}}
 {"call": "ShowState", "id": 13, "way": "in", "body": {"state": "done"}}

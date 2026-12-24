@@ -18,7 +18,7 @@ enum Codec {
   CODEC_PCM_S16LE = 1;
   // One Opus packet in each Audio message, without Ogg.
   CODEC_OPUS = 2;
-  // Named in `AudioFormat.other`. Both sides must support it.
+  // From an extension that both sides have. `AudioFormat.other` says which one.
   CODEC_OTHER = 3;
 }
 
@@ -35,8 +35,8 @@ message AudioFormat {
     gte: 0
     lte: 16
   }];
-  // Only for CODEC_OTHER: the owner, then the name, such as `example.com/features`.
-  string other = 4 [(buf.validate.field).string.max_bytes = 64];
+  // Only for CODEC_OTHER: a number that the component chose. Its DescribeExtension says what it means.
+  uint32 other = 4;
 }
 
 message Audio {

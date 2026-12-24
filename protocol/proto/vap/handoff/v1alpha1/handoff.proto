@@ -42,6 +42,7 @@ enum TaskEnd {
   TASK_END_DONE = 1;
   // It was tried, or nobody can tell. Do not try it again.
   TASK_END_FAILED = 2;
+  // Nothing was done.
   TASK_END_CANCELLED = 3;
   // Another handler has it now. Only with `no_return`.
   TASK_END_GIVEN = 4;

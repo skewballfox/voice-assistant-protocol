@@ -10,7 +10,7 @@
 {"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
 {"call": "ShowState", "id": 4, "way": "in", "body": {"state": "thinking"}}
 {"call": "ShowState", "id": 4, "way": "out", "body": {}}
-{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVw==", "number": 1}, "text": "no I told her that yesterday", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVw==", "number": 1}, "text": "no I told her that yesterday", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}}
 {"call": "Handle", "id": 5, "way": "out", "body": {"end": "not_addressed"}, "note": "no sound, and no other handler is tried"}
 {"call": "ShowState", "id": 6, "way": "in", "body": {"state": "idle"}}
 {"call": "ShowState", "id": 6, "way": "out", "body": {}}

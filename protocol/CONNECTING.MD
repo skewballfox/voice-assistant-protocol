@@ -10,13 +10,13 @@ The messages are in [`connect.proto`](proto/vap/connect/v1alpha1/connect.proto) 
 |---|---|
 | 1. Find | The component finds a coordinator on the network, or has its address |
 | 2. Prove | Both sides prove who they are, and set up encryption |
-| 3. `Connect` | They agree a version, and how long a silent component still counts as connected |
+| 3. `Connect` | They agree a version, and how long a silent component still counts as connected. The coordinator says which identity it uses for the component (P21) |
 | 4. `Describe` | The component says what it is, and then what it can do in each role. The coordinator says what it is allowed to do |
 
 ## Finding a coordinator
 
 - **C1.** A coordinator SHOULD announce itself with DNS-SD, as the service `_vap._udp`. The announcement gives the port for CoAP over UDP.
-- **C2.** A component MUST also accept an address that the user enters.
+- **C2.** If a person can give a component settings, for example in an app, on a web page or in a file, it MUST also accept the address of a coordinator there. DNS-SD does not work from outside the home, and not between some networks. A device with only a button does not need this.
 - **C3.** Only coordinators announce themselves. A component MUST NOT announce itself, and MUST NOT put its identity in any unencrypted message.
 - **C4.** An address or a network name proves nothing. A component knows that it has found its coordinator only when that coordinator proves its key. Both sides MUST accept that addresses change.
 

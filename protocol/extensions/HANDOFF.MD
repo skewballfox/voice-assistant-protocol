@@ -23,4 +23,4 @@ The core needs no change for this. Without the extension, the answer is `SUPPLY_
 - **T5.** With `Task.no_return`, the coordinator answers with `TASK_END_GIVEN` as soon as the second handler has the request. The first handler MUST then end with an empty reply.
 - **T6.** The coordinator MUST refuse a task that is inside more than three others. This stops handlers that give a task to each other without end.
 - **T7.** An approval is not passed on. The second handler MUST get its own.
-- **T8.** Cancelling the first turn also cancels the task.
+- **T8.** Cancelling the first turn also cancels the task. The `TaskResult` then says what really happened, as in H40.

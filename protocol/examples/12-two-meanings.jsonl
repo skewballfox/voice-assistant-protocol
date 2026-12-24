@@ -10,14 +10,14 @@
 {"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
 {"call": "ShowState", "id": 4, "way": "in", "body": {"state": "thinking"}}
 {"call": "ShowState", "id": 4, "way": "out", "body": {}}
-{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXg==", "number": 1}, "text": "turn on the porch light and lock the door", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000, "meanings": 2}}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXg==", "number": 1}, "text": "turn on the porch light and lock the door", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000, "meanings": 2}}}
 {"call": "Handle", "id": 5, "way": "in", "body": {"meaning": {"intent": "turn-on", "slots": [{"name": "device", "value": "porch light"}]}}}
 {"call": "Handle", "id": 5, "way": "in", "body": {"meaning": {"intent": "lock", "slots": [{"name": "device", "value": "door"}]}}}
 {"call": "Handle", "id": 5, "way": "out", "body": {"part": {"number": 1, "text": "The light is on, and the door is locked."}}}
 {"call": "Handle", "id": 5, "way": "out", "body": {"end": "done"}}
 {"call": "Synthesize", "id": 6, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
 {"call": "Synthesize", "id": 6, "way": "in", "body": {"part": {"number": 1, "text": "The light is on, and the door is locked."}}}
-{"call": "Speak", "id": 7, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXg==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Speak", "id": 7, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXg==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 7}}}
 {"call": "Synthesize", "id": 6, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 110}
 {"call": "Speak", "id": 7, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 110}
 {"call": "Speak", "id": 7, "way": "out", "body": {"playedMs": 2200, "end": "complete"}}

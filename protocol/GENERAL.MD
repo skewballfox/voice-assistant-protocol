@@ -90,7 +90,7 @@ VAP does not set how long a silence ends the speech, how long a conversation sta
 |---|---|
 | The request was never sent | It MAY try another handler |
 | The request was sent, but no ending arrived | It MUST NOT try another handler, because the first may have acted |
-| The same handler returns within the time limit | It sends the same turn again |
+| The same handler returns within the time limit | It sends the same turn again, with `HandleStart.sent_before` |
 | It does not return in time | The turn fails, and the coordinator tells the person that the result is not known |
 
 [HANDLERS.MD](HANDLERS.MD) says what the handler must remember.
@@ -100,7 +100,7 @@ VAP does not set how long a silence ends the speech, how long a conversation sta
 One coordinator is the recommended setup, but VAP does not require it.
 
 - **G22.** A coordinator that receives a request from another coordinator acts as its handler. The first coordinator still controls the satellite.
-- **G23.** A coordinator that passes on a request MUST keep the turn, and add its own identity to the end of `HandleStart.passed_through`.
+- **G23.** A coordinator that passes on a request MUST keep the turn, and add its own identity, made from its key (P20), to the end of `HandleStart.passed_through`. It also keeps `HandleStart.sent_before`.
 - **G24.** A coordinator that finds itself in the list MUST answer `OUTCOME_NOT_MINE`. If the list is full (8), it MUST NOT pass the request on.
 - **G25.** `HandleStart.time_limit_ms` MUST get shorter at every step.
 - **G26.** A satellite MUST use only one coordinator at a time. It can know others. It MAY change if one fails, or by choice between turns. A conversation does not move with it: the new coordinator starts a new one.
@@ -131,3 +131,9 @@ Code without a heap often reserves the largest size of every field, also for fie
 - **G35.** A component MAY reserve less than the limits for what it sends, and leave out calls for roles and layers that it does not have. For what it receives, it MUST accept the limits in the contract, unless a rule lets it state a smaller one (S30).
 
 A layer belongs to this specification, and each one adds a combination to test. So there should be few. Anyone can make an [extension](EXTENSIONS.MD).
+
+## Audio formats
+
+- **G36.** Every component that sends or takes audio, and every coordinator, MUST support 16 kHz mono `CODEC_PCM_S16LE`. A component MUST list it for each direction that it uses. All other formats are optional. So any two parts can always work together. There is one exception: a component whose only formats come from an extension (E8), such as a device that sends features and never sound. A coordinator without that extension cannot use its audio.
+- **G37.** The coordinator chooses the format of each stream, from those that the component listed. If two components use different formats, the coordinator converts, or uses 16 kHz mono PCM for both. A component does not need to know what another one uses.
+- **G38.** An Opus packet MUST NOT hold more than 60 ms, and SHOULD hold 20 ms. A receiver that lists Opus MUST accept every length up to 60 ms.

@@ -42,6 +42,8 @@ enum Permission {
   PERMISSION_START_SPEAKING = 2;
   // Receive a guess at who is speaking.
   PERMISSION_RECEIVE_SPEAKER = 3;
+  // Turn on a microphone without being asked.
+  PERMISSION_START_LISTENING = 4;
 }
 
 message DescribeRequest {

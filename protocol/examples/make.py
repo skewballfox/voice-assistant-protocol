@@ -12,10 +12,12 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 OPUS = {"codec": "opus", "sampleRate": 16000}
+PCM = {"codec": "pcm_s16le", "sampleRate": 16000}  # Everyone must have this one
 AUDIO = {"data": base64.b64encode(bytes((i * 167 + 13) % 256 for i in range(60))).decode()}
 C = "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c5"
 HEY, STOP, NEXT = 1, 2, 3  # The keywords of the satellite
-A, B = "kitchen-shelf", "hallway"
+# Identities, made from keys: two satellites, in the kitchen and in the hallway, and the coordinator.
+A, B, HOME = "5c1e9a0b7d3f2846", "e07b42d9136ac58f", "91d3f6c80a2b7e54"
 
 
 def packed(message, body):
@@ -80,7 +82,7 @@ class Talk:
         self.m("Synthesize", s, "in", {"start": {"format": OPUS, "language": "en-US", "voice": "amy"}})
         for k, t in enumerate(texts, 1):
             self.m("Synthesize", s, "in", {"part": {"number": k, "text": t}})
-        self.m("Speak", p, "in", {"start": {"turn": self.turn(n), "format": OPUS} | ({"thenListen": then} if then else {})})
+        self.m("Speak", p, "in", {"start": {"turn": self.turn(n), "format": OPUS, "speak": p} | ({"thenListen": then} if then else {})})
         for k in range(1, len(texts) + 1):
             self.m("Synthesize", s, "out", {"part": k, "audio": AUDIO}, times=int(seconds * 50 / len(texts)))
         self.m("Speak", p, "in", {"audio": AUDIO}, times=int(seconds * 50))
@@ -103,14 +105,14 @@ class Talk:
 def connect():
     t = Talk(0)
     t.one("Connect", {"versions": ["v2", "v1alpha1"], "maxSilenceS": 60},
-          {"result": "accepted", "versions": ["v1alpha1"], "silenceS": 60, "coordinator": "home", "quicPort": 7443})
+          {"result": "accepted", "versions": ["v1alpha1"], "silenceS": 60, "identity": A, "quicPort": 7443})
     t.one("AgreeExtensions", {"extensions": [{"name": "example.com/lip-sync", "versions": ["v3"]}]}, note="the coordinator does not have it, so it is not used")
     keywords = [{"id": HEY, "phrase": "hey assistant", "language": "en-US", "behaviours": ["listen"]},
                 {"id": STOP, "phrase": "stop", "language": "en-US", "behaviours": ["stop"]},
                 {"id": NEXT, "phrase": "next song", "language": "en-US", "behaviours": ["report"]}]
-    satellite = {"sends": [OPUS], "plays": [OPUS], "playbackBufferBytes": 16384, "stopControls": ["button", "keyword"], "hasKeywords": True, "showsText": True}
+    satellite = {"sends": [OPUS, PCM], "plays": [OPUS, PCM], "playbackBufferBytes": 16384, "stopControls": ["button", "keyword"], "hasKeywords": True, "showsText": True}
     t.one("Describe", {"product": "example.com/lamp-speaker/2.1", "roles": ["satellite"]})
-    t.one("DescribeSatellite", {"satellite": satellite})
+    t.one("DescribeSatellite", {"satellite": satellite}, {"listenFormat": OPUS})
     t.one("DescribeKeywords", {"keywords": {"keywords": keywords, "maxActive": 3, "duringPlaybackOnly": True, "hearsDuringPlayback": True}})
     t.one("DescribeText", {"text": {"maxTextBytes": 512}})
     t.one("SetKeywords", {"keywords": [{"id": HEY, "behaviour": "listen", "active": "always"},
@@ -156,7 +158,7 @@ def announcement():
     t.m("Announce", a, "in", {"part": {"number": 1, "text": "Your pasta is ready."}})
     t.state("speaking")
     t.say(1, ["Your pasta is ready."], 4, "button", 3.4)
-    t.m("Announce", a, "out", {"end": "stopped", "turn": t.turn(1), "satellites": 1})
+    t.m("Announce", a, "out", {"end": "stopped", "turn": t.turn(1)})
     return t
 
 
@@ -166,7 +168,7 @@ def announcement_answered():
     t.m("Announce", a, "in", {"start": {"id": "pasta-2", "language": "en-US", "satellite": A, "urgent": True, "usefulForS": 600, "thenListen": True}})
     t.m("Announce", a, "in", {"part": {"number": 1, "text": "Your pasta is ready."}})
     t.say(1, ["Your pasta is ready."], 1.4, then={"turn": t.turn(2)})
-    t.m("Announce", a, "out", {"end": "played", "turn": t.turn(1), "satellites": 1})
+    t.m("Announce", a, "out", {"end": "played", "turn": t.turn(1)})
     t.listen(2, "five more minutes", 1.1, by="coordinator")
     h = t.ask(2, "five more minutes", announcement="pasta-2")
     t.lines[-1]["note"] = "a new turn, for the handler that announced it"
@@ -222,7 +224,7 @@ def coffee(kind):
         t.listen(1, "yes", 0.6, by="coordinator")
         result = {"action": "order-81", "confirmed": True, "identity": "likely", "person": "sam", "methods": ["example.com/voice-match", "vap/spoken"]}
         t.m("Handle", h, "in", {"item": {"number": 1, "result": "provided",
-                                         "item": {"name": "vap/approval", "value": packed("vap.approval.v1alpha1.Approval", result), "attachedBy": "home"}}})
+                                         "item": {"name": "vap/approval", "value": packed("vap.approval.v1alpha1.Approval", result), "attachedBy": HOME}}})
     else:
         t.m("Handle", h, "out", {"need": NEED})
         t.m("Handle", h, "in", {"item": {"number": 1, "result": kind}})
@@ -240,9 +242,79 @@ def lost_handler():
     t.lines[-1]["note"] = "the connection is lost after this, so the call has no ending"
     t.lines[-1]["lost"] = True
     h = t.new()
-    t.m("Handle", h, "in", {"start": {"turn": t.turn(1), "text": "order more tea", "language": "en-US", "satellite": A, "timeLimitMs": 21000}},
+    t.m("Handle", h, "in", {"start": {"turn": t.turn(1), "text": "order more tea", "language": "en-US", "satellite": A, "timeLimitMs": 21000, "sentBefore": True}},
         "the same handler is back: the same turn is sent again. It acts only once")
     t.done(h, 1, "Your tea is ordered.", 1.2)
+    return t
+
+
+def forgetful_handler():
+    t = Talk(5)
+    t.listen(1, "order more tea", 1.4)
+    t.ask(1, "order more tea")
+    t.lines[-1]["note"] = "the handler restarts after this, and remembers nothing"
+    t.lines[-1]["lost"] = True
+    h = t.new()
+    t.m("Handle", h, "in", {"start": {"turn": t.turn(1), "text": "order more tea", "language": "en-US", "satellite": A, "timeLimitMs": 21000, "sentBefore": True}})
+    t.m("Handle", h, "out", {"end": "failed"}, "it may have ordered the tea already, so it does nothing")
+    ms = t.say(1, ["I do not know if your tea was ordered. Please check."], 2.8)
+    t.m("Handle", h, "in", {"played": {"end": "complete", "playedMs": ms}}, "the coordinator's own words, so no part of the reply")
+    t.state("failed")
+    return t
+
+
+def interrupted_order():
+    t = Talk(2)
+    t.listen(1, "order more coffee", 1.5)
+    h = t.ask(1, "order more coffee")
+    t.m("Handle", h, "out", {"part": {"number": 1, "text": "I am ordering your coffee now. The shop says that it will arrive on Friday."}})
+    p = t.new()
+    t.m("Speak", p, "in", {"start": {"turn": t.turn(1), "format": OPUS, "speak": p}})
+    t.m("Speak", p, "in", {"audio": AUDIO}, times=70)
+    t.one("StopSpeaking", {"speak": p}, note="the person stopped the sound in an app")
+    t.one("StopSpeaking", {"speak": p}, note="a copy, because the first answer was slow. It changes nothing")
+    t.m("Speak", p, "out", {"playedMs": 1200, "end": "stopped"})
+    t.m("Handle", h, "in", {"stopReply": {}}, "only the sound: the order goes on")
+    t.m("Handle", h, "out", {"end": "done"}, "the coffee was ordered")
+    t.m("Handle", h, "in", {"played": {"end": "stopped", "nextPartStarted": True, "playedMs": 1200}})
+    t.state("done")
+    return t
+
+
+def cancelled_too_late():
+    t = Talk(2)
+    t.listen(1, "order coffee and tea", 1.7)
+    h = t.ask(1, "order coffee and tea")
+    t.m("Handle", h, "in", {"cancel": {}}, "the time limit ended")
+    t.m("Handle", h, "out", {"end": "failed"}, "the coffee was ordered, but not the tea")
+    ms = t.say(1, ["That took too long, and part of it may have been done."], 2.8)
+    t.m("Handle", h, "in", {"played": {"end": "complete", "playedMs": ms}}, "the coordinator's own words, so no part of the reply")
+    t.state("failed")
+    return t
+
+
+def never_mind():
+    t = Talk(2)
+    i = t.new()
+    t.m("Listen", i, "in", {"start": {"listen": i, "startedBy": "keyword", "format": OPUS, "keywordId": HEY, "keywordEndMs": 640}})
+    t.m("Listen", i, "out", {"assigned": {"part": "primary", "turn": t.turn(1)}})
+    t.m("Listen", i, "in", {"audio": AUDIO}, times=60)
+    t.one("CancelTurn", {"listen": i}, note="the person presses the button. The satellite ends Listen after the answer, and no handler gets a request")
+    t.state("idle")
+    return t
+
+
+def cancelled_while_thinking():
+    t = Talk(2)
+    t.listen(1, "order more coffee", 1.5)
+    listen = t.lines[0]["body"]["start"]["listen"]
+    h = t.ask(1, "order more coffee")
+    t.m("Handle", h, "out", {"stillWorking": {}})
+    t.one("CancelTurn", {"listen": listen}, note="the person presses the button before the reply")
+    t.m("Handle", h, "in", {"cancel": {}})
+    t.m("Handle", h, "out", {"end": "cancelled"}, "nothing was ordered")
+    t.say(1, ["Cancelled."], 0.8)
+    t.state("idle")
     return t
 
 
@@ -270,7 +342,7 @@ def own_recognizer():
     t.m("ListenText", i, "in", {"transcript": {"text": "show me the"}})
     t.m("ListenText", i, "in", {"transcript": {"text": "show me the pancake recipe", "final": True}})
     t.m("ListenText", i, "out", {"stop": {}})
-    h = t.ask(1, "show me the pancake recipe", context=[{"name": "example.com/room", "value": base64.b64encode(b"kitchen").decode(), "attachedBy": "home"}])
+    h = t.ask(1, "show me the pancake recipe", context=[{"name": "example.com/room", "value": base64.b64encode(b"kitchen").decode(), "attachedBy": HOME}])
     t.lines[-1]["note"] = "the coordinator attached the room. The handler knows the screen there, and opens the recipe with another protocol"
     t.done(h)
     return t
@@ -281,9 +353,9 @@ def broadcast():
     t.listen(1, "tell everyone dinner is ready", 1.8)
     h = t.ask(1, "tell everyone dinner is ready")
     a, s = t.new(), t.new()
-    t.m("Announce", a, "in", {"start": {"id": "dinner-1", "language": "en-US", "format": OPUS, "allSatellites": True, "exceptSatellite": A, "usefulForS": 60}})
-    t.m("Announce", a, "in", {"part": {"number": 1, "audio": AUDIO}}, "a chime", times=40)
-    t.m("Announce", a, "in", {"part": {"number": 2, "text": "Dinner is ready."}})
+    t.m("AnnounceToAll", a, "in", {"start": {"id": "dinner-1", "language": "en-US", "format": OPUS, "exceptSatellite": A, "usefulForS": 60}})
+    t.m("AnnounceToAll", a, "in", {"part": {"number": 1, "audio": AUDIO}}, "a chime", times=40)
+    t.m("AnnounceToAll", a, "in", {"part": {"number": 2, "text": "Dinner is ready."}})
     t.m("Handle", h, "out", {"part": {"number": 1, "text": "I told everyone.", "presentation": "show_or_sound"}})
     t.m("Handle", h, "out", {"end": "done"})
     t.one("ShowText", {"turn": t.turn(1), "text": "I told everyone."}, note="without a screen, a short sound is enough")
@@ -294,10 +366,10 @@ def broadcast():
     t.m("Synthesize", s, "out", {"part": 2, "audio": AUDIO}, times=60)
     for c in "bc":
         other, p = Talk(c), t.new()
-        t.m("Speak", p, "in", {"start": {"turn": other.turn(1), "format": OPUS}}, "each satellite has a turn of its own")
+        t.m("Speak", p, "in", {"start": {"turn": other.turn(1), "format": OPUS, "speak": p}}, "each satellite has a turn of its own")
         t.m("Speak", p, "in", {"audio": AUDIO}, times=100)
         t.m("Speak", p, "out", {"playedMs": 2000, "end": "complete"})
-    t.m("Announce", a, "out", {"end": "played", "satellites": 2})
+    t.m("AnnounceToAll", a, "out", {"end": "played", "satellites": 2})
     kitchen, t.c = t.c, Talk("b").c
     t.listen(2, "reply I am coming", 1.4)
     h = t.ask(2, "reply I am coming", satellite=B, announcement="dinner-1")
@@ -307,7 +379,7 @@ def broadcast():
     t.m("Announce", a, "in", {"start": {"id": "dinner-1-reply-1", "language": "en-US", "satellite": A, "conversation": t.c, "usefulForS": 60}})
     t.m("Announce", a, "in", {"part": {"number": 1, "text": "Reply from the hallway: I am coming."}})
     t.say(2, ["Reply from the hallway: I am coming."], 2.4)
-    t.m("Announce", a, "out", {"end": "played", "turn": t.turn(2), "satellites": 1})
+    t.m("Announce", a, "out", {"end": "played", "turn": t.turn(2)})
     return t
 
 
@@ -333,7 +405,7 @@ def expected_answer():
     t.m("Announce", a, "in", {"expected": {"name": "later", "sentence": "ask me again in {time}"}})
     phrases(2, "en-US", {"sentences": ["yes", "ask me again in {time}"], "slots": [{"name": "time"}]})
     t.say(1, [q], 2.4, then={"turn": t.turn(2)})
-    t.m("Announce", a, "out", {"end": "played", "turn": t.turn(1), "satellites": 1})
+    t.m("Announce", a, "out", {"end": "played", "turn": t.turn(1)})
     t.listen(2, "ask me again in ten minutes", 1.6, by="coordinator")
     next(x for x in reversed(t.lines) if x["call"] == "Recognize" and "start" in x["body"])["body"]["start"]["phraseSets"] = [2]
     h = t.ask(2, "ask me again in ten minutes", meanings=1, announcement="garage-1")
@@ -361,12 +433,12 @@ def handoff():
     t.m("Handle", h, "out", {"part": {"number": 1, "text": "Your tickets are booked."}})
     t.m("Handle", h, "out", {"need": {"number": 1, "name": "vap/handoff", "request": packed("vap.handoff.v1alpha1.Task", task)}})
     t.say(1, ["Your tickets are booked.", "Another service will now book a taxi."], 3.6)
-    g = t.ask(2, task["text"], context=[{"name": "vap/handoff", "value": packed("vap.handoff.v1alpha1.Task", task), "attachedBy": "home"}])
+    g = t.ask(2, task["text"], context=[{"name": "vap/handoff", "value": packed("vap.handoff.v1alpha1.Task", task), "attachedBy": HOME}])
     t.lines[-1]["note"] = "a different handler, in a new turn"
     result = {"end": "done", "output": base64.b64encode(b"taxi 12").decode()}
     t.m("Handle", g, "out", {"context": {"name": "vap/handoff", "value": packed("vap.handoff.v1alpha1.TaskResult", result)}})
     t.done(g, 2, "A taxi comes at seven.", 1.6)
-    t.m("Handle", h, "in", {"item": {"number": 1, "result": "provided", "item": {"name": "vap/handoff", "value": packed("vap.handoff.v1alpha1.TaskResult", result), "attachedBy": "home"}}})
+    t.m("Handle", h, "in", {"item": {"number": 1, "result": "provided", "item": {"name": "vap/handoff", "value": packed("vap.handoff.v1alpha1.TaskResult", result), "attachedBy": HOME}}})
     t.m("Handle", h, "out", {"part": {"number": 2, "text": "Enjoy the film."}})
     t.m("Handle", h, "out", {"end": "done"})
     ms = t.say(1, ["Enjoy the film."], 1)
@@ -374,13 +446,41 @@ def handoff():
     return t
 
 
+def supporting_satellite():
+    t = Talk("6")
+    said, turn = "turn off the lights in the hallway", t.turn(1)
+    near, far, r, q = (t.new() for _ in range(4))
+    start = {"startedBy": "keyword", "format": OPUS, "keywordId": HEY, "keywordEndMs": 640}
+    t.m("Listen", near, "in", {"start": {"listen": near} | start}, "the kitchen")
+    t.m("Listen", far, "in", {"start": {"listen": far} | start}, "the hallway, which has `can_support`")
+    t.m("Listen", near, "out", {"assigned": {"part": "primary", "turn": turn}})
+    t.m("Listen", far, "out", {"assigned": {"part": "supporting", "turn": turn}}, "it sends audio, but shows nothing")
+    for i in (r, q):
+        t.m("Recognize", i, "in", {"start": {"format": OPUS, "language": "en-US"}})
+    index = "`sampleIndex` goes up by 320 in each one"
+    t.m("Listen", near, "in", {"audio": AUDIO}, times=60)
+    t.m("Listen", far, "in", {"audio": AUDIO | {"sampleIndex": 0}}, index, times=60)
+    for i in (r, q):
+        t.m("Recognize", i, "in", {"audio": AUDIO}, times=60)
+    t.m("Listen", near, "out", {"assigned": {"part": "released"}}, "the person walks to the hallway, and the kitchen hears less and less")
+    t.m("Listen", far, "out", {"assigned": {"part": "primary", "turn": turn}}, "now it shows that it is listening, and it will play the reply")
+    t.m("Recognize", r, "out", {"transcript": {"text": "turn off the", "final": True}}, "the kitchen's audio, which is not used")
+    t.m("Listen", far, "in", {"audio": AUDIO | {"sampleIndex": 19200}}, index, times=50)
+    t.m("Recognize", q, "in", {"audio": AUDIO}, times=50)
+    t.m("Recognize", q, "out", {"speech": "ended"})
+    t.m("Recognize", q, "out", {"transcript": {"text": said, "final": True}})
+    t.m("Listen", far, "out", {"stop": {}})
+    t.done(t.ask(1, said, satellite=B), 1, "The lights are off.", 1.2)
+    return t
+
+
 CONVERSATIONS = {
-    "0-connecting": connect, "1-follow-up": follow_up, "2-interruption": interruption, "3-announcement": announcement, "3b-announcement-answered": announcement_answered,
+    "0-connecting": connect, "1-follow-up": follow_up, "2-interruption": interruption, "2b-interrupted-order": interrupted_order, "2c-cancelled-too-late": cancelled_too_late, "2d-never-mind": never_mind, "2e-cancelled-while-thinking": cancelled_while_thinking, "3-announcement": announcement, "3b-announcement-answered": announcement_answered,
     "4a-coffee-pin": lambda: coffee("pin"), "4b-coffee-approval": lambda: coffee("approval"),
     "4c-coffee-checks-off": lambda: coffee("turned_off_by_user"), "4d-coffee-no-extension": lambda: coffee("not_available"),
     "4e-coffee-not-an-answer": lambda: coffee("not-an-answer"),
-    "5-lost-handler": lost_handler, "6-report-keyword": report_keyword, "7-not-addressed": not_addressed, "8-own-recognizer": own_recognizer,
-    "9-not-mine": not_mine, "10-broadcast": broadcast, "11-expected-answer": expected_answer, "12-two-meanings": two_meanings, "13-handoff": handoff,
+    "5-lost-handler": lost_handler, "5b-forgetful-handler": forgetful_handler, "6-report-keyword": report_keyword, "7-not-addressed": not_addressed, "8-own-recognizer": own_recognizer,
+    "9-not-mine": not_mine, "10-broadcast": broadcast, "11-expected-answer": expected_answer, "12-two-meanings": two_meanings, "13-handoff": handoff, "14-supporting-satellite": supporting_satellite,
 }
 
 if __name__ == "__main__":

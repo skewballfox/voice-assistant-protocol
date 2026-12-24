@@ -10,15 +10,15 @@
 {"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
 {"call": "ShowState", "id": 4, "way": "in", "body": {"state": "thinking"}}
 {"call": "ShowState", "id": 4, "way": "out", "body": {}}
-{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWQ==", "number": 1}, "text": "what is on my calendar", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}, "note": "a simple script that only tells the time"}
+{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWQ==", "number": 1}, "text": "what is on my calendar", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}, "note": "a simple script that only tells the time"}
 {"call": "Handle", "id": 5, "way": "out", "body": {"end": "not_mine"}, "note": "it did nothing, so the coordinator can try another handler"}
-{"call": "Handle", "id": 6, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWQ==", "number": 1}, "text": "what is on my calendar", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 29000}}, "note": "a language model, with the same turn and the same fields"}
+{"call": "Handle", "id": 6, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWQ==", "number": 1}, "text": "what is on my calendar", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 29000}}, "note": "a language model, with the same turn and the same fields"}
 {"call": "Handle", "id": 6, "way": "out", "body": {"stillWorking": {}}}
 {"call": "Handle", "id": 6, "way": "out", "body": {"part": {"number": 1, "text": "You have one meeting, at two."}}}
 {"call": "Handle", "id": 6, "way": "out", "body": {"end": "done"}}
 {"call": "Synthesize", "id": 7, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
 {"call": "Synthesize", "id": 7, "way": "in", "body": {"part": {"number": 1, "text": "You have one meeting, at two."}}}
-{"call": "Speak", "id": 8, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWQ==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Speak", "id": 8, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWQ==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 8}}}
 {"call": "Synthesize", "id": 7, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 100}
 {"call": "Speak", "id": 8, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 100}
 {"call": "Speak", "id": 8, "way": "out", "body": {"playedMs": 2000, "end": "complete"}}

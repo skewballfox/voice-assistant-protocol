@@ -18,6 +18,10 @@ service ListenService {
   rpc Listen(stream ListenUp) returns (stream ListenDown) {
     option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
   }
+  // The person changed their mind, while speaking or while waiting for the reply.
+  rpc CancelTurn(CancelTurnRequest) returns (CancelTurnResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
 }
 
 // Offered by the satellite.
@@ -25,7 +29,10 @@ service SatelliteService {
   rpc Speak(stream SpeakDown) returns (stream SpeakUp) {
     option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
   }
-  rpc StopSpeaking(StopSpeakingRequest) returns (StopSpeakingResponse);
+  // Sent again quickly until it is answered, so a lost packet does not delay it.
+  rpc StopSpeaking(StopSpeakingRequest) returns (StopSpeakingResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
   // The satellite then starts Listen.
   rpc StartListening(StartListeningRequest) returns (StartListeningResponse);
   rpc ShowState(ShowStateRequest) returns (ShowStateResponse);
@@ -62,7 +69,10 @@ message DescribeSatelliteRequest {
   SatelliteAbilities satellite = 1 [(buf.validate.field).required = true];
 }
 
-message DescribeSatelliteResponse {}
+message DescribeSatelliteResponse {
+  // The format to use in Listen. One of `sends`. Absent if there are none, or if the coordinator can use none of them.
+  AudioFormat listen_format = 1;
+}
 
 // Unknown: treat as OTHER.
 enum StartedBy {
@@ -75,7 +85,7 @@ enum StartedBy {
 }
 
 message ListenStart {
-  // Chosen by the satellite. The same number joins Listen and ListenText.
+  // Chosen by the satellite, and used once in a connection. The same number joins Listen and ListenText.
   uint32 listen = 1 [(buf.validate.field).uint32.gte = 1];
   StartedBy started_by = 2 [(buf.validate.field).enum = {
     not_in: [0]
@@ -86,7 +96,7 @@ message ListenStart {
   uint32 keyword_id = 4;
   // Where the keyword ends, from the start of the audio.
   uint32 keyword_end_ms = 5;
-  // Needed in Listen. Absent in ListenText.
+  // Needed in Listen: the `listen_format` that the coordinator chose. Absent in ListenText.
   AudioFormat format = 6;
   // The turn from StartListening or `then_listen`.
   Turn turn = 7;
@@ -124,6 +134,13 @@ message Assigned {
 
 message StopListening {}
 
+message CancelTurnRequest {
+  // The number from ListenStart. The satellite may not have a turn yet.
+  uint32 listen = 1 [(buf.validate.field).uint32.gte = 1];
+}
+
+message CancelTurnResponse {}
+
 message ListenDown {
   oneof kind {
     Assigned assigned = 1;
@@ -143,6 +160,8 @@ message SpeakStart {
   AudioFormat format = 2 [(buf.validate.field).required = true];
   // Listen as soon as the audio has been played to the end.
   ListenRequest then_listen = 3;
+  // Chosen by the coordinator. It goes up with each Speak of a connection.
+  uint32 speak = 4 [(buf.validate.field).uint32.gte = 1];
 }
 
 message SpeakDown {
@@ -164,7 +183,8 @@ message SpeakUp {
 }
 
 message StopSpeakingRequest {
-  Turn turn = 1 [(buf.validate.field).required = true];
+  // Stops the Speak with this number, and all before it, also if one has not arrived yet.
+  uint32 speak = 1 [(buf.validate.field).uint32.gte = 1];
 }
 
 message StopSpeakingResponse {}

@@ -10,11 +10,11 @@
 {"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
 {"call": "ShowState", "id": 4, "way": "in", "body": {"state": "thinking"}}
 {"call": "ShowState", "id": 4, "way": "out", "body": {}}
-{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 1}, "text": "buy more coffee", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 1}, "text": "buy more coffee", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}}
 {"call": "Handle", "id": 5, "way": "out", "body": {"question": {"text": "It costs 14 euros. Shall I buy it?"}}}
 {"call": "Synthesize", "id": 6, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
 {"call": "Synthesize", "id": 6, "way": "in", "body": {"part": {"number": 1, "text": "It costs 14 euros. Shall I buy it?"}}}
-{"call": "Speak", "id": 7, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "thenListen": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 1}}}}}
+{"call": "Speak", "id": 7, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 7, "thenListen": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 1}}}}}
 {"call": "Synthesize", "id": 6, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 120}
 {"call": "Speak", "id": 7, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 120}
 {"call": "Speak", "id": 7, "way": "out", "body": {"playedMs": 2400, "end": "complete"}}
@@ -32,12 +32,12 @@
 {"call": "Handle", "id": 5, "way": "out", "body": {"end": "not_an_answer"}, "note": "nothing was bought"}
 {"call": "ShowState", "id": 11, "way": "in", "body": {"state": "thinking"}}
 {"call": "ShowState", "id": 11, "way": "out", "body": {}}
-{"call": "Handle", "id": 12, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 2}, "text": "what time is it", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 12, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 2}, "text": "what time is it", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}}
 {"call": "Handle", "id": 12, "way": "out", "body": {"part": {"number": 1, "text": "It is ten past four."}}}
 {"call": "Handle", "id": 12, "way": "out", "body": {"end": "done"}}
 {"call": "Synthesize", "id": 13, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
 {"call": "Synthesize", "id": 13, "way": "in", "body": {"part": {"number": 1, "text": "It is ten past four."}}}
-{"call": "Speak", "id": 14, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 2}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Speak", "id": 14, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVA==", "number": 2}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 14}}}
 {"call": "Synthesize", "id": 13, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 70}
 {"call": "Speak", "id": 14, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 70}
 {"call": "Speak", "id": 14, "way": "out", "body": {"playedMs": 1400, "end": "complete"}}

@@ -26,6 +26,8 @@ service HandlerService {
 service AnnounceService {
   // Says something that nobody asked for. Cancel the call to stop it.
   rpc Announce(stream AnnounceIn) returns (AnnounceResponse);
+  // The same, on every satellite that can play it now, and where the user allows it.
+  rpc AnnounceToAll(stream AnnounceToAllIn) returns (AnnounceToAllResponse);
 }
 
 message HandlerAbilities {
@@ -68,7 +70,7 @@ message DescribeHandlerRequest {
 }
 
 message DescribeHandlerResponse {
-  // The formats in which the handler may send sound in an announcement. Empty if it can only send text.
+  // The formats in which the handler may send sound in an announcement. 16 kHz mono PCM is always one of them.
   repeated AudioFormat announce_formats = 1 [(buf.validate.field).repeated.max_items = 8];
 }
 
@@ -149,6 +151,8 @@ message HandleStart {
   }];
   // The `id` of this handler's announcement that the person may be replying to. Empty if there is none.
   string announcement = 12 [(buf.validate.field).string.max_bytes = 36];
+  // This turn was sent to this handler before, and no ending arrived. A handler that does not remember it may have acted already.
+  bool sent_before = 13;
 }
 
 // The reply to a Question.
@@ -188,6 +192,10 @@ message Played {
   optional uint32 text_bytes = 5;
 }
 
+// The person does not want to hear more. The action goes on.
+message StopReply {}
+
+// Stop the action itself, as far as that is still possible.
 message Cancel {}
 
 message HandleIn {
@@ -201,10 +209,12 @@ message HandleIn {
     Answer answer = 4;
     ItemResult item = 5;
     Played played = 6;
-    // Stop. The handler still sends its ending.
+    // The handler still sends its ending, which says what really happened.
     Cancel cancel = 7;
     // Belongs to the start or the answer before it. In the order in which the person said them.
     Meaning meaning = 8;
+    // Send no more parts, but go on with the action, and send the ending.
+    StopReply stop_reply = 9;
   }
 }
 
@@ -214,7 +224,7 @@ message ReplyPart {
   uint32 number = 1 [(buf.validate.field).uint32.gte = 1];
   // If there is audio too, this is what the audio says.
   string text = 2 [(buf.validate.field).string.max_bytes = 1024];
-  // In the format of `HandleStart.reply_format`, or of `AnnounceStart.format`.
+  // In the format of `HandleStart.reply_format`, or that of the start of the announcement.
   Audio audio = 3;
   Presentation presentation = 4;
 }
@@ -268,6 +278,7 @@ enum Outcome {
   OUTCOME_NOT_MINE = 2;
   // It tried, or it cannot tell. The coordinator must not try another one.
   OUTCOME_FAILED = 3;
+  // It was cancelled, and nothing was done.
   OUTCOME_CANCELLED = 4;
   // The person said something else. The coordinator treats it as a new request.
   OUTCOME_NOT_AN_ANSWER = 5;
@@ -324,31 +335,27 @@ message AnnounceStart {
   string language = 2 [(buf.validate.field).string.max_bytes = 35];
   // The format of audio in the parts. One of `announce_formats`. Absent if there is only text.
   AudioFormat format = 3;
-  // Empty means that the coordinator chooses, unless `all_satellites` is set.
+  // Empty means that the coordinator chooses.
   string satellite = 4 [(buf.validate.field).string.max_bytes = 64];
   // If that satellite is not available, another one may be used.
   bool other_satellite_allowed = 5;
-  // On every satellite that can play it now, and where the user allows it.
-  bool all_satellites = 6;
-  // Only with `all_satellites`: leave this one out, such as the one where the person spoke.
-  string except_satellite = 7 [(buf.validate.field).string.max_bytes = 64];
   // Interrupt what is playing.
-  bool urgent = 8;
-  bool repeat_until_stopped = 9;
+  bool urgent = 6;
+  bool repeat_until_stopped = 7;
   // After this time, it has no use.
-  uint32 useful_for_s = 10 [(buf.validate.field).uint32 = {
+  uint32 useful_for_s = 8 [(buf.validate.field).uint32 = {
     gte: 1
     lte: 86400
   }];
   // Continue this conversation. Empty starts a new one.
-  bytes conversation = 11 [
+  bytes conversation = 9 [
     (buf.validate.field).bytes.len = 16,
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
-  // Listen after it. What the person says is a new turn, for this handler.
-  bool then_listen = 12;
+  // Listen after it. What the person says is a new turn, for this handler. Needs PERMISSION_START_LISTENING.
+  bool then_listen = 10;
   // What the person says will be private.
-  bool private = 13;
+  bool private = 11;
 }
 
 message AnnounceIn {
@@ -368,7 +375,7 @@ enum AnnounceEnd {
   // The person stopped it.
   ANNOUNCE_END_STOPPED = 2;
   ANNOUNCE_END_NOT_AVAILABLE = 3;
-  // The user has not allowed it.
+  // The user has not allowed the speech, or listening after it. Nothing was played.
   ANNOUNCE_END_NOT_ALLOWED = 4;
   // It was not said before `useful_for_s` ended.
   ANNOUNCE_END_TOO_LATE = 5;
@@ -378,8 +385,43 @@ message AnnounceResponse {
   AnnounceEnd end = 1 [(buf.validate.field).enum = {
     not_in: [0]
   }];
-  // The turn in which it was said, if it was. Absent with `all_satellites`, because each satellite then has its own.
+  // The turn in which it was said, if it was.
   Turn turn = 2;
+}
+
+message AnnounceToAllStart {
+  // As in AnnounceStart. The same handler must not use one `id` in both calls.
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 36
+  }];
+  string language = 2 [(buf.validate.field).string.max_bytes = 35];
+  // The format of audio in the parts. One of `announce_formats`. Absent if there is only text.
+  AudioFormat format = 3;
+  // Leave this one out, such as the one where the person spoke. Empty leaves out none.
+  string except_satellite = 4 [(buf.validate.field).string.max_bytes = 64];
+  // Interrupt what is playing.
+  bool urgent = 5;
+  bool repeat_until_stopped = 6;
+  // After this time, it has no use.
+  uint32 useful_for_s = 7 [(buf.validate.field).uint32 = {
+    gte: 1
+    lte: 86400
+  }];
+}
+
+message AnnounceToAllIn {
+  oneof kind {
+    AnnounceToAllStart start = 1;
+    ReplyPart part = 2;
+  }
+}
+
+message AnnounceToAllResponse {
+  // PLAYED if at least one satellite played it.
+  AnnounceEnd end = 1 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
   // On how many satellites it was played.
-  uint32 satellites = 3;
+  uint32 satellites = 2;
 }
