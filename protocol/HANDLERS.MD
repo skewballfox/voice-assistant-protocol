@@ -1,0 +1,115 @@
+# Handlers
+
+This document describes what passes between the coordinator and a handler: the program that answers. A handler can be a language model, a script, a smart home system behind an adapter, or another coordinator. The messages are in [`handler.proto`](proto/vap/v1alpha1/handler.proto).
+
+## A request
+
+The coordinator calls `Handle` once for each turn. `HandleStart` has:
+
+- the turn
+- the input: text, audio, or both, as the handler said it takes
+- the language, if it is known
+- the satellite's identity, and context if there is any
+- optionally, a guess at who is speaking, and a structured meaning
+- a time limit, and the coordinators that the request has passed through
+
+Rules:
+
+- **H1.** `HandleStart` MUST be the first message. It MUST have `text`, `audio` or both.
+- **H2.** A handler MUST get audio only if it asked for it, and the user allowed it. The same is true for `speaker`.
+- **H3.** A guess at who is speaking is not proof. The handler decides what it is enough for.
+- **H4.** When the audio of an input is complete, the coordinator MUST send `SPEECH_EVENT_ENDED`. A handler that hears the end first can report it, and the coordinator decides.
+
+## A reply
+
+The handler sends any number of `ReplyPart` messages, and then exactly one ending.
+
+- **H5.** Parts are numbered from 1. Several messages can continue the same part. The handler SHOULD send text as soon as it has it.
+- **H6.** A part has text, audio, or both. Audio is allowed only if `HandleStart.reply_format` is present. If a part has both, the text says what the audio says.
+- **H7.** `ReplyPart.presentation` says whether to speak the part, show it, or both. If the satellite cannot show text, the coordinator MUST speak a part that is only to be shown, unless the handler's reply also has a spoken part.
+
+| Ending | Meaning | What the coordinator does |
+|---|---|---|
+| `OUTCOME_DONE` | Handled. The reply can be empty | Plays the reply, or shows that it is done |
+| `OUTCOME_NOT_MINE` | The handler did nothing | MAY try another handler |
+| `OUTCOME_FAILED` | It tried, or it cannot tell | MUST NOT try another handler. It tells the person |
+| `OUTCOME_CANCELLED` | It stopped because the coordinator asked | |
+| `OUTCOME_NOT_AN_ANSWER` | The person said something else | Treats what the person said as a new request, in a new turn |
+| `OUTCOME_NOT_ADDRESSED` | The speech was not meant for the assistant | Stops silently, and tries nobody else |
+
+- **H8.** A handler MUST answer `OUTCOME_NOT_MINE` or `OUTCOME_NOT_ADDRESSED` only if it has done nothing. Otherwise two handlers could act on one request.
+- **H9.** `OUTCOME_NOT_AN_ANSWER` is allowed only after a `Question` was answered. The action that the question was about MUST NOT happen.
+- **H10.** After the ending, the handler MUST send nothing more in the call.
+
+### After the ending
+
+A handler often finishes long before its reply has been played.
+
+- **H11.** After `OUTCOME_DONE`, the coordinator MUST send `Played` when the reply was played, was stopped, or could not be played. A language model needs this, so that it knows what the person heard. An empty reply counts as complete.
+- **H12.** If the person interrupts while the handler is still replying, the coordinator MUST send `Cancel`. The handler ends with `OUTCOME_CANCELLED`. The coordinator then sends `Played`, if anything was played.
+- **H13.** The handler ends the call after `Played`, or after an ending with nothing to play.
+
+`Played` counts parts of the reply. For a reply in audio, `played_ms` gives the time.
+
+## While a turn is open
+
+### Asking the person
+
+- **H14.** With `Question`, the turn pauses until the person answers. The coordinator MUST answer with one `Answer`, also if there is no answer: `SUPPLY_REFUSED` if the person did not answer, or `SUPPLY_NOT_AVAILABLE` if no satellite can listen.
+- **H15.** If the answer will be private, the handler MUST set `Question.private`. A mark on the answer would be too late. The coordinator MUST tell the satellite and the recognizer before the person speaks. It MUST NOT log the answer, or show it on any screen.
+
+### Asking for a named item
+
+A handler can need something that VAP does not know, such as the result of a voice match. It asks with `NeedItem`, and gives the name.
+
+- **H16.** The coordinator MUST answer every `NeedItem` with one `ItemResult`:
+
+| Result | Meaning |
+|---|---|
+| `SUPPLY_PROVIDED` | Here it is. The handler decides whether it is enough |
+| `SUPPLY_REFUSED` | The person said no, or did not answer |
+| `SUPPLY_NOT_AVAILABLE` | Nothing here can provide it |
+| `SUPPLY_TURNED_OFF_BY_USER` | The user chose not to have this |
+
+- **H17.** If the coordinator does not know the name, or does not understand the request, it MUST answer `SUPPLY_NOT_AVAILABLE`. It MUST NOT report "turned off" as "provided".
+- **H18.** A handler SHOULD list the names that it uses in `HandlerAbilities.item_names`. The coordinator SHOULD let the user allow or block each one. The result for a blocked item is `SUPPLY_TURNED_OFF_BY_USER`.
+
+The coordinator can answer from context items that other components attached. An [extension](EXTENSIONS.MD) can define a name and how to provide it.
+
+### Approval
+
+The handler decides which actions need approval, how to get it, and whether it is enough. With the core, it can:
+
+- ask "are you sure?", or for a PIN, with a `Question`
+- read an item that another component attached, or ask for one
+- contact a phone or another system itself, while the turn waits
+
+The optional [approval extension](extensions/APPROVAL.MD) lets the coordinator do this for all handlers.
+
+### Taking time
+
+- **H19.** A handler that needs more than a few seconds SHOULD send `StillWorking`, so that the person does not think that the assistant has failed.
+- **H20.** If it waits for something outside VAP, such as a phone, it MUST set `waiting`. The satellite is then free for other requests.
+- **H21.** The time limit does not run while the turn waits for a person, or for something outside VAP. The coordinator SHOULD have its own, longer limit for this. When a limit ends, it sends `Cancel`, and the turn fails.
+
+## Doing things only once
+
+- **H22.** If a request arrives again with the same turn, the handler MUST NOT act again. If it is still working on it, it goes on in the new call. If it has finished, it MUST send the same ending, and SHOULD send the same reply.
+- **H23.** A handler MUST remember finished turns, and their endings, for at least `HandleStart.time_limit_ms` after the ending. It MUST remember them when the connection is lost. A handler whose actions cost money or cannot be undone SHOULD also remember them after a restart.
+
+## Speaking without a request
+
+Timers, reminders and results that took a long time use `Announce`. VAP knows nothing about timers.
+
+- **H24.** The coordinator MUST check that the user allows this handler to start speaking (`PERMISSION_START_SPEAKING`).
+- **H25.** The coordinator MUST use another satellite only if `other_satellite_allowed` is set. Otherwise it answers `ANNOUNCE_END_NOT_AVAILABLE`. A private reminder should not move to another room.
+- **H26.** If the satellite is busy, urgent speech interrupts. Other speech waits, until `useful_for_s` has passed.
+- **H27.** If the same `id` arrives again, the coordinator MUST NOT say it twice.
+- **H28.** What the person says after an announcement is a new turn, and goes to the handler that announced it.
+- **H29.** The handler cancels the call to stop an announcement, for example when a timer is stopped in another way.
+
+## Choosing a handler
+
+- **H30.** `CanHandle` is optional. The coordinator can ask how well a handler could answer. The handler MUST do nothing yet.
+
+Trying handlers in order, or using one handler for everything, works too.

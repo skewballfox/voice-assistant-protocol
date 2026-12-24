@@ -1,0 +1,8 @@
+{"call": "Connect", "id": 1, "way": "in", "body": {"versions": ["v2", "v1alpha1"], "extensions": [{"name": "example.com/lip-sync", "versions": ["v3"]}], "maxSilenceS": 60}, "note": "the coordinator does not have the extension, so it is not used"}
+{"call": "Connect", "id": 1, "way": "out", "body": {"result": "accepted", "versions": ["v1alpha1"], "silenceS": 60, "coordinator": "home", "quicPort": 7443}}
+{"call": "Describe", "id": 2, "way": "in", "body": {"description": {"name": "Kitchen shelf", "product": "example.com/lamp-speaker/2.1", "satellite": {"sends": [{"codec": "opus", "sampleRate": 16000}], "plays": [{"codec": "opus", "sampleRate": 16000}], "playbackBufferBytes": 16384, "stopControls": ["button", "keyword"], "hearsDuringPlayback": true, "showsText": true, "keywords": {"keywords": [{"id": "hey-assistant-1", "phrase": "hey assistant", "language": "en-US", "behaviours": ["listen"]}, {"id": "stop-1", "phrase": "stop", "language": "en-US", "behaviours": ["stop"]}, {"id": "next-song-1", "phrase": "next song", "language": "en-US", "behaviours": ["report"]}], "maxActive": 3, "duringPlaybackOnly": true}}}}}
+{"call": "Describe", "id": 2, "way": "out", "body": {}}
+{"call": "SetKeywords", "id": 3, "way": "in", "body": {"keywords": [{"id": "hey-assistant-1", "behaviour": "listen", "active": "always"}, {"id": "stop-1", "behaviour": "stop", "active": "during_playback"}, {"id": "next-song-1", "behaviour": "report", "active": "always"}]}}
+{"call": "SetKeywords", "id": 3, "way": "out", "body": {"result": "accepted"}}
+{"call": "Leave", "id": 4, "way": "in", "body": {}, "note": "later, before the device restarts"}
+{"call": "Leave", "id": 4, "way": "out", "body": {}}

@@ -1,0 +1,12 @@
+{"call": "ListenText", "id": 1, "way": "in", "body": {"start": {"listen": 1, "startedBy": "other", "other": "example.com/gaze", "language": "en-US", "context": [{"name": "example.com/screen-address", "value": "aHR0cDovLzE5Mi4wLjIuNzo4MDA5"}]}}}
+{"call": "ListenText", "id": 1, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c58", "number": 1}}}}
+{"call": "ListenText", "id": 1, "way": "in", "body": {"transcript": {"text": "show me the"}}}
+{"call": "ListenText", "id": 1, "way": "in", "body": {"transcript": {"text": "show me the pancake recipe", "final": true}}}
+{"call": "ListenText", "id": 1, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 2, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 2, "way": "out", "body": {}}
+{"call": "Handle", "id": 3, "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c58", "number": 1}, "text": "show me the pancake recipe", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000, "context": [{"name": "example.com/screen-address", "value": "aHR0cDovLzE5Mi4wLjIuNzo4MDA5", "attachedBy": "kitchen-shelf"}]}}, "note": "the handler opens the recipe on that screen by itself, with another protocol"}
+{"call": "Handle", "id": 3, "way": "out", "body": {"end": "done"}}
+{"call": "Handle", "id": 3, "way": "in", "body": {"played": {"end": "complete"}}}
+{"call": "ShowState", "id": 4, "way": "in", "body": {"state": "done"}}
+{"call": "ShowState", "id": 4, "way": "out", "body": {}}

@@ -1,0 +1,21 @@
+// How a streaming call delivers its messages. This file is general: it has nothing to do with voice.
+syntax = "proto3";
+package calls.v1alpha1;
+
+import "google/protobuf/descriptor.proto";
+
+// Unknown: treat as reliable.
+enum Delivery {
+  // Means reliable.
+  DELIVERY_UNSPECIFIED = 0;
+  // Every message arrives, in order.
+  DELIVERY_RELIABLE = 1;
+  // Messages are numbered and can be lost. Only the first message and the end are reliable.
+  DELIVERY_LIVE = 2;
+}
+
+// The numbers are placeholders, until they are registered.
+extend google.protobuf.MethodOptions {
+  Delivery request_delivery = 50001;
+  Delivery response_delivery = 50002;
+}

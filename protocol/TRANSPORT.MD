@@ -1,0 +1,173 @@
+# Protobuf calls over CoAP
+
+**Status: provisional.** The design has been checked on paper. Only the resending, the reports and the send limit have been built, in `bench/core`. See [What must be measured](#what-must-be-measured).
+
+This document says how a protobuf service call becomes CoAP messages, and how those travel over UDP or QUIC. **It has no rules about voice.** Anyone with small devices could use it, so it may become its own project.
+
+## Layers
+
+| Layer | What it is |
+|---|---|
+| Protobuf services | What is said. VAP's contract is in [`proto/`](proto) |
+| **Calls** | This document: how a call starts, streams and ends |
+| **CoAP** | The application protocol for everything |
+| **UDP or QUIC** | What carries CoAP. UDP is required. QUIC is optional |
+
+- **X1.** Every implementation MUST support CoAP over UDP, protected with OSCORE.
+- **X2.** An implementation MAY also support CoAP over QUIC. The calls, paths and packets are the same.
+
+There is no gRPC, and no gRPC network stack.
+
+## Calls
+
+- **X3.** Either side can start a call, whichever side started the connection. The side that starts it is the **caller**, and the other is the **callee**. So every device MUST accept CoAP requests. It can use one socket for both roles.
+- **X4.** A method is a path: `/` then the full service name, `/`, and the method name. For example, `/vap.v1alpha1.HandlerService/Handle`.
+- **X5.** Each side says when it has finished sending. The callee ends the call with a status. Either side can cancel at any time.
+- **X6.** The status codes are the 17 of gRPC ([list][status]). They are only for failed calls. An expected result, such as "no speech heard", belongs in the response message.
+- **X7.** A side MUST NOT answer a status or an error with another error.
+- **X8.** An unknown method gets the status `UNIMPLEMENTED`.
+- **X9.** When a new connection replaces an earlier one, all calls of the earlier one end.
+
+### Reliable or live
+
+Each direction of a streaming method is **reliable**, unless the contract says that it is **live**, with the options in [`delivery.proto`](proto/calls/v1alpha1/delivery.proto).
+
+| | Reliable | Live |
+|---|---|---|
+| Messages | All arrive, in order | Can be lost, and late data is not worth waiting for |
+| Example | A transcript | Audio |
+
+In a live direction:
+
+- **X10.** The first message MUST be sent reliably. It can hold settings, such as the audio format.
+- **X11.** The end MUST be sent reliably. It says how many messages were sent.
+- **X12.** A live message MUST NOT be longer than 1,100 bytes, so that it fits in one packet.
+- **X13.** The receiver gives the application each message with its number. The application decides how long to wait for a missing one.
+
+## Packets
+
+A call with one message in each direction needs no packet: the CoAP request and response carry the protobuf messages. In a streaming call, each CoAP payload is one packet:
+
+```text
+call number (varint) | message number x 4 + kind (varint) | content
+```
+
+Varints are encoded as in protobuf.
+
+| Kind | Meaning | Message number | Content |
+|---|---|---|---|
+| 0 | Message | Its position, from 0 | The protobuf message |
+| 1 | End of sending | How many were sent | Empty |
+| 2 | Report | The next one expected: one more than the highest received | Which ones are missing, and optionally the limit |
+| 3 | Status | How many were sent | Status code (varint), then a text in UTF-8 |
+
+The content of a report is 8 or 12 bytes, with the highest byte first:
+
+| Bytes | Meaning |
+|---|---|
+| 0 to 7 | Bit `i` is set if message `next - 1 - i` is missing |
+| 8 to 11, optional | The limit: the highest message number that the sender may send |
+
+- **X14.** The caller chooses the call number, and MUST NOT use one that is still in use. If a start message uses the number of an older call, the older call ends. Each side has its own call numbers, so both can use number 1.
+- **X15.** Messages in a reliable direction MUST be given to the application in the order of their numbers, and only once.
+
+- **X16.** This is version 1 of the packet format. A later version that is not compatible MUST use other paths than `/u` and `/d`.
+
+## CoAP messages
+
+| Action | CoAP message |
+|---|---|
+| Single call | `POST /{service}/{method}`. The response has the answer |
+| Start of a streaming call | The same path. The payload is a packet with message 0 |
+| Caller sends more, ends or cancels | `POST /u` with a packet |
+| Callee sends messages, reports or the status | `POST /d` with a packet, to the caller |
+
+- **X17.** The caller cancels by sending a packet of kind 3 with the status `CANCELLED`.
+- **X18.** A failed single call gets a 4.xx or 5.xx response. Its payload is the status code and text, as in kind 3. `UNIMPLEMENTED` is 5.01, `INVALID_ARGUMENT` 4.00, `UNAUTHENTICATED` 4.01, `PERMISSION_DENIED` 4.03, `NOT_FOUND` 4.04, and any other 5.00.
+- **X19.** A receiver ignores a live message for a call that it does not know yet. Resending recovers it.
+
+### How each message is carried
+
+| | Over UDP | Over QUIC |
+|---|---|---|
+| Format | [RFC 7252][coap], section 3 | [RFC 8323][coap-tcp], section 3.2: a length, and no message type or ID |
+| Encryption | OSCORE | TLS 1.3, inside QUIC. No OSCORE |
+| Single call | Confirmable request | A two-way stream of its own |
+| Start, and reliable messages, ends and statuses of a streaming call | Confirmable | One two-way stream for the call, opened by the caller. Both sides send their requests on it |
+| Live messages and reports | Non-confirmable, usually with the No-Response option ([RFC 7967][no-response]) | One QUIC datagram each ([RFC 9221][datagram]) |
+| Large reliable messages | Block-wise transfer ([RFC 7959][block]) | No limit is needed |
+| Speed limits | CoAP's own rules, and X21 | QUIC's congestion control |
+
+No standard for CoAP over QUIC turned up in a search of the IETF's drafts and RFCs on 2026-12-24, so the right column is our own. It reuses the CoAP format for TCP:
+
+- **X20.** Over QUIC, requests in a streaming call MUST have the No-Response option, because QUIC already confirms them. The signalling messages of RFC 8323 (codes 7.xx) are not used. Both sides MUST support datagrams. Cancelling also resets the stream. The connection uses the ALPN name `coap-quic-draft`, until one is registered.
+
+A lost packet then delays only the call that it belongs to.
+
+### Rules for UDP
+
+- **X21.** At least one live message in every 32 MUST ask for a response. CoAP limits how fast a device may send to one that never answers.
+- **X22.** By default, one confirmable message waits for its answer at a time ([RFC 7252, section 4.7][coap]). A cancel, a stop or a status SHOULD go before other waiting messages.
+
+## Resending
+
+- **X23.** The receiver of a live direction sends reports: at least every 160 ms while messages arrive, and every 40 ms while something is missing.
+- **X24.** The sender resends a missing message if it still has it. If not, both go on without it. It SHOULD NOT resend the same message within 40 ms.
+- **X25.** If no report arrives for 500 ms, the sender MUST stop sending new messages, except for a repeated message from time to time that asks for a report.
+
+The times are the ones in `bench/core`. They can change after measurements.
+
+## Slowing down the sender
+
+A receiver with little memory can set a limit in its reports: "you may send up to message N".
+
+- **X26.** The sender MUST NOT send new messages above N. It can still resend older ones.
+- **X27.** The receiver raises N as it uses the messages. To pause the sender, it stops raising N. N never goes down, so the sender uses the highest one that it has seen.
+- **X28.** When the receiver raises N for a sender that had stopped, it MUST report this at once.
+- **X29.** That report can be lost. So a stopped sender with more to send MUST keep sending its newest allowed message again. The receiver answers with a report.
+- **X30.** With a limit, the sender MUST keep each message until it is confirmed or given up. New messages wait for room.
+- **X31.** A receiver that never sets a limit accepts any speed.
+
+## Stopping quickly
+
+"Stop" must not wait for a lost packet. By default, CoAP waits 2 to 3 seconds before it sends a confirmable message again.
+
+- **X32.** If a side gets a live message for a call that it has ended, it MUST send the status again, at most once every 40 ms. While messages keep arriving, each one is another chance to stop them.
+
+## Size
+
+Measured with the CoAP and OSCORE code in `bench/core`, without UDP and IP headers:
+
+| Sent | Total |
+|---|---|
+| 60 bytes of audio, as a field of the streamed message | 92 bytes |
+| The same, in a message inside another message, as in VAP | 94 bytes |
+| 1,024 bytes of audio | 1,057 bytes |
+
+A Thread radio frame has 102 bytes left after its largest header, so Thread is very tight. Version 1 does not support it.
+
+## What must be measured
+
+The transports were compared on [48 made-up networks](../bench/sweep/README.md), with different delays, losses and queues. Nobody needs to record a real network first.
+
+| Question | Answer so far | What is left |
+|---|---|---|
+| Is QUIC clearly better than TCP as the optional transport? | Never clearly worse. Clearly better on 10 of 48 networks, all with more than 1% loss. No clear difference on the others | QUIC stays the proposal. A recording would show whether real homes lose that much |
+| Does resending work well enough over UDP? | For audio, yes: never clearly worse than QUIC or TCP | Nothing |
+| Can a stop be quick enough over UDP? | **Not with CoAP's normal timing.** It was clearly slower than QUIC on 33 of 48 networks | Measure X32, and choose a shorter time |
+| How large should the lead for playback be? | Not answered | The delays in the same results |
+| Does it fit on an ESP32-C3? | Not answered | Tests on the chip |
+
+**About the stop:** resending after 200 ms instead of 2 to 3 seconds was clearly better on 32 networks. But [RFC 7252, section 4.8.1][coap-timing] allows less than 1 second only if the sender measures the round trip, or controls congestion in another way. The reports could give that measurement. This draft does not decide it yet.
+
+**A recording is a check, and not a requirement.** It saves the timing of a network, and not sound. [`bench/README.md`](../bench/README.md) has the commands. One of 5 minutes with a weak signal is the most useful, because loss made the difference.
+
+The benchmark's QUIC candidates send their own simple messages, and not CoAP. So the results compare the transports, and leave out the few bytes that CoAP adds.
+
+[status]: https://github.com/grpc/grpc/blob/master/doc/statuscodes.md
+[coap]: https://www.rfc-editor.org/rfc/rfc7252
+[coap-timing]: https://www.rfc-editor.org/rfc/rfc7252#section-4.8.1
+[coap-tcp]: https://www.rfc-editor.org/rfc/rfc8323
+[no-response]: https://www.rfc-editor.org/rfc/rfc7967
+[datagram]: https://www.rfc-editor.org/rfc/rfc9221
+[block]: https://www.rfc-editor.org/rfc/rfc7959

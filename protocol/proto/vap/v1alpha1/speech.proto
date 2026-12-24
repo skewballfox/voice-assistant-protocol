@@ -1,0 +1,114 @@
+// The speech services. Each is offered by the service to the coordinator.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "calls/v1alpha1/delivery.proto";
+import "vap/v1alpha1/common.proto";
+
+service DetectorService {
+  rpc Detect(stream DetectIn) returns (stream DetectOut) {
+    option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
+  }
+}
+
+service RecognizerService {
+  rpc Recognize(stream RecognizeIn) returns (stream RecognizeOut) {
+    option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
+  }
+}
+
+service SynthesizerService {
+  rpc Synthesize(stream SynthesizeIn) returns (stream SynthesizeOut);
+}
+
+message DetectStart {
+  AudioFormat format = 1 [(buf.validate.field).required = true];
+  // Empty means all.
+  repeated string keyword_ids = 2 [(buf.validate.field).repeated = {
+    max_items: 32
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 32
+      }
+    }
+  }];
+}
+
+message DetectIn {
+  oneof kind {
+    DetectStart start = 1;
+    Audio audio = 2;
+  }
+}
+
+message DetectOut {
+  string keyword_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 32
+  }];
+  // From the start of the audio.
+  uint32 start_ms = 2;
+  uint32 end_ms = 3;
+}
+
+message RecognizeStart {
+  AudioFormat format = 1 [(buf.validate.field).required = true];
+  // Absent if it is not known.
+  string language = 2 [(buf.validate.field).string.max_bytes = 35];
+  // Do not keep or log the audio or the text.
+  bool private = 3;
+  // Names and words that the person may say.
+  repeated string hints = 4 [(buf.validate.field).repeated = {
+    max_items: 128
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 64
+      }
+    }
+  }];
+}
+
+message RecognizeIn {
+  oneof kind {
+    RecognizeStart start = 1;
+    Audio audio = 2;
+  }
+}
+
+message RecognizeOut {
+  oneof kind {
+    Transcript transcript = 1;
+    SpeechEvent speech = 2 [(buf.validate.field).enum = {
+      not_in: [0]
+    }];
+    ContextItem context = 3;
+  }
+}
+
+message SynthesizeStart {
+  AudioFormat format = 1 [(buf.validate.field).required = true];
+  string language = 2 [(buf.validate.field).string = {
+    min_len: 2
+    max_bytes: 35
+  }];
+  // Empty means that the synthesizer chooses.
+  string voice = 3 [(buf.validate.field).string.max_bytes = 64];
+}
+
+message SynthesizeIn {
+  oneof kind {
+    SynthesizeStart start = 1;
+    TextPart part = 2;
+  }
+}
+
+message SynthesizeOut {
+  // The text part that this audio belongs to.
+  uint32 part = 1 [(buf.validate.field).uint32.gte = 1];
+  Audio audio = 2 [(buf.validate.field).required = true];
+  // Optional: how much of the part's text has been spoken when this audio ends, in UTF-8 bytes.
+  optional uint32 text_bytes = 3;
+}

@@ -1,0 +1,36 @@
+{"call": "Listen", "id": 1, "way": "in", "body": {"start": {"listen": 1, "startedBy": "keyword", "format": {"codec": "opus", "sampleRate": 16000}, "keywordId": "hey-assistant-1", "keywordEndMs": 640}}}
+{"call": "Listen", "id": 3, "way": "in", "body": {"start": {"listen": 3, "startedBy": "keyword", "format": {"codec": "opus", "sampleRate": 16000}, "keywordId": "hey-assistant-1", "keywordEndMs": 640}}, "note": "a second satellite hears the same person"}
+{"call": "Listen", "id": 1, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51", "number": 1}}}}
+{"call": "Listen", "id": 3, "way": "out", "body": {"assigned": {"part": "released"}}, "note": "the second satellite"}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "id": 1, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 80}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 80}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"speech": "ended"}}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"transcript": {"text": "turn off the lights", "final": true}}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"transcript": {"text": "turn off the lights", "final": true}}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 4, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 4, "way": "out", "body": {}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51", "number": 1}, "text": "turn off the lights", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 5, "way": "out", "body": {"end": "done"}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"played": {"end": "complete"}}}
+{"call": "ShowState", "id": 6, "way": "in", "body": {"state": "done"}}
+{"call": "ShowState", "id": 6, "way": "out", "body": {}}
+{"call": "Listen", "id": 7, "way": "in", "body": {"start": {"listen": 7, "startedBy": "keyword", "format": {"codec": "opus", "sampleRate": 16000}, "keywordId": "hey-assistant-1", "keywordEndMs": 640}}}
+{"call": "Listen", "id": 7, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51", "number": 2}}}}
+{"call": "Recognize", "id": 8, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "id": 7, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 60}
+{"call": "Recognize", "id": 8, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 60}
+{"call": "Recognize", "id": 8, "way": "out", "body": {"speech": "ended"}}
+{"call": "Recognize", "id": 8, "way": "out", "body": {"transcript": {"text": "and in the kitchen", "final": true}}}
+{"call": "Listen", "id": 7, "way": "out", "body": {"transcript": {"text": "and in the kitchen", "final": true}}}
+{"call": "Listen", "id": 7, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 9, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 9, "way": "out", "body": {}}
+{"call": "Handle", "id": 10, "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51", "number": 2}, "text": "and in the kitchen", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 10, "way": "out", "body": {"end": "done"}}
+{"call": "Handle", "id": 10, "way": "in", "body": {"played": {"end": "complete"}}}
+{"call": "ShowState", "id": 11, "way": "in", "body": {"state": "done"}}
+{"call": "ShowState", "id": 11, "way": "out", "body": {}}
+{"call": "EndConversation", "id": 12, "way": "in", "body": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c51"}}
+{"call": "EndConversation", "id": 12, "way": "out", "body": {}}

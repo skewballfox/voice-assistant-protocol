@@ -1,0 +1,287 @@
+"""Writes the example conversations as JSON lines: one message per line, in order.
+
+`id` joins the messages of one call. `way` is `in` for messages from the caller, and `out` for messages to it.
+Enum values are short: `keyword` in `startedBy` is STARTED_BY_KEYWORD.
+Audio is made up, but has the right size: 20 ms of Opus at 24 kbit/s is 60 bytes. Long stretches are one line with `times`.
+"""
+
+import base64
+import json
+from pathlib import Path
+
+HERE = Path(__file__).parent
+OPUS = {"codec": "opus", "sampleRate": 16000}
+AUDIO = {"data": base64.b64encode(bytes((i * 167 + 13) % 256 for i in range(60))).decode()}
+C = "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c5"
+A, B = "kitchen-shelf", "hallway"
+
+
+def packed(message, body):
+    """The bytes of a message inside a `bytes` field. The checker encodes it."""
+    return {"$message": message, "$body": body}
+
+
+class Talk:
+    def __init__(self, c):
+        self.c, self.lines, self.count = f"{C}{c}", [], 0
+
+    def turn(self, n):
+        return {"conversation": self.c, "number": n}
+
+    def new(self):
+        self.count += 1
+        return self.count
+
+    def m(self, call, id, way, body, note="", times=1):
+        x = {"call": call, "id": id, "way": way, "body": body}
+        self.lines.append(x | ({"times": times} if times > 1 else {}) | ({"note": note} if note else {}))
+
+    def one(self, call, body, reply=None, note=""):
+        """A call with one message in each direction."""
+        i = self.new()
+        self.m(call, i, "in", body, note)
+        self.m(call, i, "out", reply or {})
+
+    def state(self, s):
+        self.one("ShowState", {"state": s})
+
+    def listen(self, n, text, seconds, by="keyword", private=False, second=False):
+        t, i, r = self.turn(n), self.new(), self.new()
+        start = {"listen": i, "startedBy": by, "format": OPUS}
+        start |= {"keywordId": "hey-assistant-1", "keywordEndMs": 640} if by == "keyword" else {"turn": t}
+        self.m("Listen", i, "in", {"start": start})
+        if second:
+            j = self.new()
+            self.m("Listen", j, "in", {"start": start | {"listen": j}}, "a second satellite hears the same person")
+        self.m("Listen", i, "out", {"assigned": {"part": "primary", "turn": t}})
+        if second:
+            self.m("Listen", j, "out", {"assigned": {"part": "released"}}, "the second satellite")
+        self.m("Recognize", r, "in", {"start": {"format": OPUS, "language": "en-US"} | ({"private": True} if private else {})})
+        k = int(seconds * 50)
+        self.m("Listen", i, "in", {"audio": AUDIO}, times=k)
+        self.m("Recognize", r, "in", {"audio": AUDIO}, times=k)
+        self.m("Recognize", r, "out", {"speech": "ended"})
+        self.m("Recognize", r, "out", {"transcript": {"text": text, "final": True}})
+        if not private:
+            self.m("Listen", i, "out", {"transcript": {"text": text, "final": True}})
+        self.m("Listen", i, "out", {"stop": {}})
+
+    def ask(self, n, text, **more):
+        self.state("thinking")
+        h = self.new()
+        start = {"turn": self.turn(n), "text": text, "language": "en-US", "satellite": A, "timeLimitMs": 30000}
+        self.m("Handle", h, "in", {"start": start | more})
+        return h
+
+    def say(self, n, texts, seconds, end="complete", played=None, then=None, keyword=None):
+        s, p = self.new(), self.new()
+        self.m("Synthesize", s, "in", {"start": {"format": OPUS, "language": "en-US", "voice": "amy"}})
+        for k, t in enumerate(texts, 1):
+            self.m("Synthesize", s, "in", {"part": {"number": k, "text": t}})
+        self.m("Speak", p, "in", {"start": {"turn": self.turn(n), "format": OPUS} | ({"thenListen": then} if then else {})})
+        for k in range(1, len(texts) + 1):
+            self.m("Synthesize", s, "out", {"part": k, "audio": AUDIO}, times=int(seconds * 50 / len(texts)))
+        self.m("Speak", p, "in", {"audio": AUDIO}, times=int(seconds * 50))
+        ms = int((seconds if played is None else played) * 1000)
+        self.m("Speak", p, "out", {"playedMs": ms, "end": end} | ({"keywordId": keyword} if keyword else {}))
+        return ms
+
+    def done(self, h, n=1, text=None, seconds=0.0):
+        if text:
+            self.m("Handle", h, "out", {"part": {"number": 1, "text": text}})
+        self.m("Handle", h, "out", {"end": "done"})
+        ms = self.say(n, [text], seconds) if text else 0
+        self.m("Handle", h, "in", {"played": {"end": "complete"} | ({"completeParts": 1, "playedMs": ms} if text else {})})
+        self.state("done")
+
+    def end(self):
+        self.one("EndConversation", {"conversation": self.c})
+
+
+def connect():
+    t = Talk(0)
+    t.one("Connect", {"versions": ["v2", "v1alpha1"], "extensions": [{"name": "example.com/lip-sync", "versions": ["v3"]}], "maxSilenceS": 60},
+          {"result": "accepted", "versions": ["v1alpha1"], "silenceS": 60, "coordinator": "home", "quicPort": 7443},
+          "the coordinator does not have the extension, so it is not used")
+    keywords = [{"id": "hey-assistant-1", "phrase": "hey assistant", "language": "en-US", "behaviours": ["listen"]},
+                {"id": "stop-1", "phrase": "stop", "language": "en-US", "behaviours": ["stop"]},
+                {"id": "next-song-1", "phrase": "next song", "language": "en-US", "behaviours": ["report"]}]
+    satellite = {"sends": [OPUS], "plays": [OPUS], "playbackBufferBytes": 16384, "stopControls": ["button", "keyword"], "hearsDuringPlayback": True, "showsText": True,
+                 "keywords": {"keywords": keywords, "maxActive": 3, "duringPlaybackOnly": True}}
+    t.one("Describe", {"description": {"name": "Kitchen shelf", "product": "example.com/lamp-speaker/2.1", "satellite": satellite}})
+    t.one("SetKeywords", {"keywords": [{"id": "hey-assistant-1", "behaviour": "listen", "active": "always"},
+                                       {"id": "stop-1", "behaviour": "stop", "active": "during_playback"},
+                                       {"id": "next-song-1", "behaviour": "report", "active": "always"}]}, {"result": "accepted"})
+    t.one("Leave", {}, note="later, before the device restarts")
+    return t
+
+
+def follow_up():
+    t = Talk(1)
+    t.listen(1, "turn off the lights", 1.6, second=True)
+    t.done(t.ask(1, "turn off the lights"))
+    t.listen(2, "and in the kitchen", 1.2)
+    t.done(t.ask(2, "and in the kitchen"), 2)
+    t.end()
+    return t
+
+
+def interruption():
+    t = Talk(2)
+    t.listen(1, "how do heat pumps work", 1.8)
+    h = t.ask(1, "how do heat pumps work")
+    parts = ["A heat pump moves heat instead of making it.",
+             "A cold liquid takes in heat from the air outside, and turns into a gas.",
+             "A compressor squeezes the gas, which makes it hot, and that heat warms your home.",
+             "Then the cycle starts again."]
+    for i, text in enumerate(parts, 1):
+        t.m("Handle", h, "out", {"part": {"number": i, "text": text}})
+    t.m("Handle", h, "out", {"end": "done"}, "complete before part 2 has been played")
+    t.state("speaking")
+    ms = t.say(1, parts[:2], 10, "keyword", 9.2, keyword="hey-assistant-1")
+    t.m("Handle", h, "in", {"played": {"end": "keyword", "completeParts": 1, "nextPartStarted": True, "playedMs": ms}})
+    t.listen(2, "stop just the short version", 1.8)
+    t.done(t.ask(2, "stop just the short version"), 2, "It moves heat from outside to inside.", 2.4)
+    return t
+
+
+def announcement():
+    t = Talk(3)
+    a = t.new()
+    t.m("Announce", a, "in", {"id": "pasta-1", "text": "Your pasta is ready.", "language": "en-US", "satellite": A, "urgent": True,
+                              "repeatUntilStopped": True, "usefulForS": 600})
+    t.state("speaking")
+    t.say(1, ["Your pasta is ready."], 4, "button", 3.4)
+    t.m("Announce", a, "out", {"end": "stopped", "turn": t.turn(1)})
+    return t
+
+
+def announcement_answered():
+    t = Talk(3)
+    a = t.new()
+    t.m("Announce", a, "in", {"id": "pasta-2", "text": "Your pasta is ready.", "language": "en-US", "satellite": A, "urgent": True,
+                              "usefulForS": 600, "thenListen": True})
+    t.say(1, ["Your pasta is ready."], 1.4, then={"turn": t.turn(2)})
+    t.m("Announce", a, "out", {"end": "played", "turn": t.turn(1)})
+    t.listen(2, "five more minutes", 1.1, by="coordinator")
+    h = t.ask(2, "five more minutes")
+    t.lines[-1]["note"] = "a new turn, for the handler that announced it"
+    t.done(h, 2, "Five more minutes.", 1.0)
+    return t
+
+
+def not_mine():
+    t = Talk(9)
+    t.listen(1, "what is on my calendar", 1.4)
+    h = t.ask(1, "what is on my calendar")
+    t.lines[-1]["note"] = "a simple script that only tells the time"
+    t.m("Handle", h, "out", {"end": "not_mine"}, "it did nothing, so the coordinator can try another handler")
+    h = t.new()
+    t.m("Handle", h, "in", {"start": {"turn": t.turn(1), "text": "what is on my calendar", "language": "en-US", "satellite": A, "timeLimitMs": 29000}},
+        "a language model, with the same turn and the same fields")
+    t.m("Handle", h, "out", {"stillWorking": {}})
+    t.done(h, 1, "You have one meeting, at two.", 2.0)
+    return t
+
+
+APPROVAL = {"action": "order-81", "description": "Buy 1 kg of coffee for 14 euros from Example Shop", "confirmed": True, "identity": "likely", "validS": 120}
+NEED = {"number": 1, "name": "vap/approval", "request": packed("vap.approval.v1alpha1.NeedApproval", APPROVAL)}
+
+
+def coffee(kind):
+    t = Talk(4)
+    t.listen(1, "buy more coffee", 1.5)
+    h = t.ask(1, "buy more coffee")
+    if kind == "pin":
+        q = "It costs 14 euros. Say your PIN to buy it."
+        t.m("Handle", h, "out", {"question": {"text": q, "private": True}})
+        t.say(1, [q], 2.8, then={"turn": t.turn(1), "private": True})
+        t.listen(1, "four nine two seven", 1.6, by="coordinator", private=True)
+        t.m("Handle", h, "in", {"answer": {"result": "provided", "text": "four nine two seven", "private": True}})
+    elif kind == "not-an-answer":
+        q = "It costs 14 euros. Shall I buy it?"
+        t.m("Handle", h, "out", {"question": {"text": q}})
+        t.say(1, [q], 2.4, then={"turn": t.turn(1)})
+        t.listen(1, "what time is it", 1.2, by="coordinator")
+        t.m("Handle", h, "in", {"answer": {"result": "provided", "text": "what time is it"}})
+        t.m("Handle", h, "out", {"end": "not_an_answer"}, "nothing was bought")
+        t.done(t.ask(2, "what time is it"), 2, "It is ten past four.", 1.4)
+        return t
+    elif kind == "approval":
+        v = t.new()
+        voice = {"method": "example.com/voice-match", "intent": "none", "person": "sam", "sureness": 930, "turn": t.turn(1)}
+        t.m("Verify", v, "in", {"start": {"turn": t.turn(1), "satellite": A, "format": OPUS}})
+        t.m("Verify", v, "in", {"audio": AUDIO}, times=75)
+        t.m("Verify", v, "out", voice, "while the handler is working")
+        t.m("Handle", h, "out", {"need": NEED})
+        t.say(1, ["Example Shop wants to do this: Buy 1 kg of coffee for 14 euros from Example Shop. Is that right?"], 5, then={"turn": t.turn(1)})
+        t.listen(1, "yes", 0.6, by="coordinator")
+        result = {"action": "order-81", "confirmed": True, "identity": "likely", "person": "sam", "methods": ["example.com/voice-match", "vap/spoken"]}
+        t.m("Handle", h, "in", {"item": {"number": 1, "result": "provided",
+                                         "item": {"name": "vap/approval", "value": packed("vap.approval.v1alpha1.Approval", result), "attachedBy": "home"}}})
+    else:
+        t.m("Handle", h, "out", {"need": NEED})
+        t.m("Handle", h, "in", {"item": {"number": 1, "result": kind}})
+        if kind == "not_available":
+            t.done(h, 1, "I cannot buy that, because nobody can approve it here.", 2.6)
+            return t
+    t.done(h, 1, "Your coffee is ordered.", 1.4)
+    return t
+
+
+def lost_handler():
+    t = Talk(5)
+    t.listen(1, "order more tea", 1.4)
+    t.ask(1, "order more tea")
+    t.lines[-1]["note"] = "the connection is lost after this, so the call has no ending"
+    t.lines[-1]["lost"] = True
+    h = t.new()
+    t.m("Handle", h, "in", {"start": {"turn": t.turn(1), "text": "order more tea", "language": "en-US", "satellite": A, "timeLimitMs": 21000}},
+        "the same handler is back: the same turn is sent again. It acts only once")
+    t.done(h, 1, "Your tea is ordered.", 1.2)
+    return t
+
+
+def report_keyword():
+    t = Talk(6)
+    t.one("ReportKeyword", {"keywordId": "next-song-1"}, note="no audio follows")
+    t.done(t.ask(1, "next song"))
+    return t
+
+
+def not_addressed():
+    t = Talk(7)
+    t.listen(1, "no I told her that yesterday", 1.9)
+    h = t.ask(1, "no I told her that yesterday")
+    t.m("Handle", h, "out", {"end": "not_addressed"}, "no sound, and no other handler is tried")
+    t.state("idle")
+    return t
+
+
+def own_recognizer():
+    t = Talk(8)
+    i = t.new()
+    screen = {"name": "example.com/screen-address", "value": base64.b64encode(b"http://192.0.2.7:8009").decode()}
+    t.m("ListenText", i, "in", {"start": {"listen": i, "startedBy": "other", "other": "example.com/gaze", "language": "en-US", "context": [screen]}})
+    t.m("ListenText", i, "out", {"assigned": {"part": "primary", "turn": t.turn(1)}})
+    t.m("ListenText", i, "in", {"transcript": {"text": "show me the"}})
+    t.m("ListenText", i, "in", {"transcript": {"text": "show me the pancake recipe", "final": True}})
+    t.m("ListenText", i, "out", {"stop": {}})
+    h = t.ask(1, "show me the pancake recipe", context=[screen | {"attachedBy": A}])
+    t.lines[-1]["note"] = "the handler opens the recipe on that screen by itself, with another protocol"
+    t.done(h)
+    return t
+
+
+CONVERSATIONS = {
+    "0-connecting": connect, "1-follow-up": follow_up, "2-interruption": interruption, "3-announcement": announcement, "3b-announcement-answered": announcement_answered,
+    "4a-coffee-pin": lambda: coffee("pin"), "4b-coffee-approval": lambda: coffee("approval"),
+    "4c-coffee-checks-off": lambda: coffee("turned_off_by_user"), "4d-coffee-no-extension": lambda: coffee("not_available"),
+    "4e-coffee-not-an-answer": lambda: coffee("not-an-answer"),
+    "5-lost-handler": lost_handler, "6-report-keyword": report_keyword, "7-not-addressed": not_addressed, "8-own-recognizer": own_recognizer,
+    "9-not-mine": not_mine,
+}
+
+if __name__ == "__main__":
+    for name, make in CONVERSATIONS.items():
+        (HERE / f"{name}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in make().lines))

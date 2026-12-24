@@ -1,0 +1,25 @@
+{"call": "Listen", "id": 1, "way": "in", "body": {"start": {"listen": 1, "startedBy": "keyword", "format": {"codec": "opus", "sampleRate": 16000}, "keywordId": "hey-assistant-1", "keywordEndMs": 640}}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c54", "number": 1}}}}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "id": 1, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 75}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 75}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"speech": "ended"}}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"transcript": {"text": "buy more coffee", "final": true}}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"transcript": {"text": "buy more coffee", "final": true}}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 3, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 3, "way": "out", "body": {}}
+{"call": "Handle", "id": 4, "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c54", "number": 1}, "text": "buy more coffee", "language": "en-US", "satellite": "kitchen-shelf", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 4, "way": "out", "body": {"need": {"number": 1, "name": "vap/approval", "request": {"$message": "vap.approval.v1alpha1.NeedApproval", "$body": {"action": "order-81", "description": "Buy 1 kg of coffee for 14 euros from Example Shop", "confirmed": true, "identity": "likely", "validS": 120}}}}}
+{"call": "Handle", "id": 4, "way": "in", "body": {"item": {"number": 1, "result": "not_available"}}}
+{"call": "Handle", "id": 4, "way": "out", "body": {"part": {"number": 1, "text": "I cannot buy that, because nobody can approve it here."}}}
+{"call": "Handle", "id": 4, "way": "out", "body": {"end": "done"}}
+{"call": "Synthesize", "id": 5, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "id": 5, "way": "in", "body": {"part": {"number": 1, "text": "I cannot buy that, because nobody can approve it here."}}}
+{"call": "Speak", "id": 6, "way": "in", "body": {"start": {"turn": {"conversation": "0192f1c4-5b7e-7c3a-9d10-2f6b8a4e1c54", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}}}}
+{"call": "Synthesize", "id": 5, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 130}
+{"call": "Speak", "id": 6, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 130}
+{"call": "Speak", "id": 6, "way": "out", "body": {"playedMs": 2600, "end": "complete"}}
+{"call": "Handle", "id": 4, "way": "in", "body": {"played": {"end": "complete", "completeParts": 1, "playedMs": 2600}}}
+{"call": "ShowState", "id": 7, "way": "in", "body": {"state": "done"}}
+{"call": "ShowState", "id": 7, "way": "out", "body": {}}

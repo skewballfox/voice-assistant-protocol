@@ -1,0 +1,265 @@
+// What a component says about itself.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "vap/v1alpha1/common.proto";
+
+// Offered by the coordinator.
+service RegistryService {
+  // The first call after Connect. Again at any time, when something changes.
+  rpc Describe(DescribeRequest) returns (DescribeResponse);
+  rpc Leave(LeaveRequest) returns (LeaveResponse);
+  // Optional. Replaces the handler's whole set.
+  rpc SetIntents(stream SetIntentsRequest) returns (SetIntentsResponse);
+}
+
+// Offered by every component.
+service ComponentService {
+  rpc GetDescription(GetDescriptionRequest) returns (GetDescriptionResponse);
+}
+
+// Each field for a role is present only if the component has that role.
+message Description {
+  // For people.
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 64
+  }];
+  // The maker, product and version, such as `example.com/lamp-speaker/2.1`.
+  string product = 2 [(buf.validate.field).string.max_bytes = 96];
+  SatelliteAbilities satellite = 3;
+  DetectorAbilities detector = 4;
+  RecognizerAbilities recognizer = 5;
+  SynthesizerAbilities synthesizer = 6;
+  HandlerAbilities handler = 7;
+  // Present only if the component speaks for something else.
+  Adapter adapter = 8;
+  // What the agreed extensions need to know, named after the extension.
+  repeated ContextItem extensions = 9 [(buf.validate.field).repeated.max_items = 16];
+}
+
+message Adapter {
+  // Whether the link behind the adapter is encrypted.
+  bool encrypted = 1;
+}
+
+// How a person can stop playback without the network. Unknown: ignore it.
+enum StopControl {
+  STOP_CONTROL_UNSPECIFIED = 0;
+  STOP_CONTROL_BUTTON = 1;
+  STOP_CONTROL_KEYWORD = 2;
+}
+
+message SatelliteAbilities {
+  // The formats that it can send. Empty if it has no microphone.
+  repeated AudioFormat sends = 1 [(buf.validate.field).repeated.max_items = 8];
+  // The formats that it can play. Empty if it has no speaker.
+  repeated AudioFormat plays = 2 [(buf.validate.field).repeated.max_items = 8];
+  // How much audio it can hold before playing it, in bytes.
+  uint32 playback_buffer_bytes = 3;
+  // It can send a transcript, because it has its own recognizer.
+  bool sends_transcripts = 4;
+  // It can say when speech starts and ends.
+  bool detects_speech = 5;
+  // It can be `supporting`. It then sends `sample_index` with all audio.
+  bool can_support = 6;
+  // Empty if a person cannot stop playback on the device.
+  repeated StopControl stop_controls = 7 [(buf.validate.field).repeated.max_items = 4];
+  // It can detect keywords while it plays sound.
+  bool hears_during_playback = 8;
+  bool shows_text = 9;
+  KeywordAbilities keywords = 10;
+}
+
+message Keyword {
+  // Unique within the component. Two models can detect the same phrase.
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 32
+  }];
+  string phrase = 2 [(buf.validate.field).string.max_bytes = 64];
+  string language = 3 [(buf.validate.field).string.max_bytes = 35];
+  repeated KeywordBehaviour behaviours = 4 [(buf.validate.field).repeated.max_items = 8];
+  // It is always active, and its behaviour cannot be changed.
+  bool fixed = 5;
+}
+
+message KeywordAbilities {
+  repeated Keyword keywords = 1 [(buf.validate.field).repeated.max_items = 32];
+  uint32 max_active = 2;
+  // It can be told to stay active only during playback.
+  bool during_playback_only = 3;
+  // It can detect new phrases that it gets as text.
+  bool accepts_new_phrases = 4;
+}
+
+// What a device does when it detects a keyword. Unknown: this keyword setting is refused.
+enum KeywordBehaviour {
+  KEYWORD_BEHAVIOUR_UNSPECIFIED = 0;
+  // Start sending audio.
+  KEYWORD_BEHAVIOUR_LISTEN = 1;
+  // Tell the coordinator, and send no audio.
+  KEYWORD_BEHAVIOUR_REPORT = 2;
+  // Stop its own sound at once, then tell the coordinator.
+  KEYWORD_BEHAVIOUR_STOP = 3;
+}
+
+message DetectorAbilities {
+  repeated AudioFormat formats = 1 [(buf.validate.field).repeated.max_items = 8];
+  repeated Keyword keywords = 2 [(buf.validate.field).repeated.max_items = 32];
+}
+
+message RecognizerAbilities {
+  repeated AudioFormat formats = 1 [(buf.validate.field).repeated.max_items = 8];
+  // Language tags, such as `en-US`.
+  repeated string languages = 2 [(buf.validate.field).repeated = {
+    max_items: 128
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 35
+      }
+    }
+  }];
+  // It sends text while the person is still speaking.
+  bool partial = 3;
+  bool detects_speech = 4;
+  bool accepts_hints = 5;
+}
+
+message Voice {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 64
+  }];
+  string name = 2 [(buf.validate.field).string.max_bytes = 64];
+  repeated string languages = 3 [(buf.validate.field).repeated = {
+    max_items: 32
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 35
+      }
+    }
+  }];
+}
+
+message SynthesizerAbilities {
+  repeated AudioFormat formats = 1 [(buf.validate.field).repeated.max_items = 8];
+  repeated Voice voices = 2 [(buf.validate.field).repeated.max_items = 256];
+  // It says which text belongs to which audio.
+  bool reports_text_position = 3;
+}
+
+message HandlerAbilities {
+  // What it takes. At least one must be set.
+  bool takes_text = 1;
+  bool takes_audio = 2;
+  repeated AudioFormat takes_formats = 3 [(buf.validate.field).repeated.max_items = 8];
+  // The formats in which it can reply. Empty if it replies only with text.
+  repeated AudioFormat reply_formats = 4 [(buf.validate.field).repeated.max_items = 8];
+  // Empty means any language.
+  repeated string languages = 5 [(buf.validate.field).repeated = {
+    max_items: 128
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 35
+      }
+    }
+  }];
+  // It offers HandlerService.CanHandle.
+  bool can_estimate = 6;
+  // It can ask the coordinator to say something later.
+  bool announces = 7;
+  // The names of the context and items that it may use, so that the user can allow or block each one.
+  repeated string item_names = 8 [(buf.validate.field).repeated = {
+    max_items: 32
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 64
+      }
+    }
+  }];
+  // It uses SetIntents, and wants `meaning` in requests.
+  bool uses_intents = 9;
+}
+
+// What the user allows. Unknown: ignore it.
+enum Permission {
+  PERMISSION_UNSPECIFIED = 0;
+  // Receive audio of people, and not only text.
+  PERMISSION_RECEIVE_AUDIO = 1;
+  // Speak without being asked.
+  PERMISSION_START_SPEAKING = 2;
+  // Receive a guess at who is speaking.
+  PERMISSION_RECEIVE_SPEAKER = 3;
+}
+
+message DescribeRequest {
+  Description description = 1 [(buf.validate.field).required = true];
+}
+
+message DescribeResponse {
+  // What the component may do now. Everything else is off.
+  repeated Permission allowed = 1 [(buf.validate.field).repeated.max_items = 16];
+}
+
+message GetDescriptionRequest {}
+
+message GetDescriptionResponse {
+  Description description = 1 [(buf.validate.field).required = true];
+}
+
+message LeaveRequest {
+  // The component also removes the pairing.
+  bool forget = 1;
+}
+
+message LeaveResponse {}
+
+message Slot {
+  // Written as `{name}` in the sentences.
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 32
+  }];
+  repeated string examples = 2 [(buf.validate.field).repeated = {
+    max_items: 64
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 64
+      }
+    }
+  }];
+}
+
+message Intent {
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 64
+  }];
+  string language = 2 [(buf.validate.field).string = {
+    min_len: 2
+    max_bytes: 35
+  }];
+  repeated string sentences = 3 [(buf.validate.field).repeated = {
+    max_items: 64
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 256
+      }
+    }
+  }];
+  repeated Slot slots = 4 [(buf.validate.field).repeated.max_items = 16];
+}
+
+message SetIntentsRequest {
+  Intent intent = 1 [(buf.validate.field).required = true];
+}
+
+message SetIntentsResponse {}

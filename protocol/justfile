@@ -1,0 +1,22 @@
+# Checks for the specification. The tools and their versions are those of ../bench. For the pinned ones, run `just -f ../bench/justfile shell` first.
+
+bench := "../bench/formats"
+python := bench / ".venv/bin/python"
+buf := justfile_directory() / bench / "node_modules/.bin/buf"
+
+_default:
+    @just --list --unsorted
+
+# Check the contract, the examples and the documents
+check: generate
+    {{ python }} tools/check.py
+
+# Lint the contract, and generate Python code and the examples
+generate:
+    just -f ../bench/justfile setup
+    cd proto && {{ buf }} lint && {{ buf }} format -d --exit-code
+    rm -rf gen && mkdir -p gen/python
+    cd proto && {{ buf }} export . -o ../gen/include
+    {{ python }} -m grpc_tools.protoc -Igen/include --python_out=gen/python --include_source_info --include_imports \
+      --descriptor_set_out=gen/vap.binpb $(cd gen/include && find . -name '*.proto' -not -path './google/*' | sed 's|^\./||')
+    python3 -I examples/make.py

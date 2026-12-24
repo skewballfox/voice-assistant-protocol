@@ -1,0 +1,81 @@
+// The optional, experimental live conversation extension, `vap/live`.
+syntax = "proto3";
+package vap.live.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "calls/v1alpha1/delivery.proto";
+import "vap/v1alpha1/common.proto";
+
+// Offered by a handler that listens while it talks.
+service LiveService {
+  // Marks and text. Reliable, because a lost mark would change the meaning.
+  rpc Converse(stream LiveIn) returns (stream LiveOut);
+  // The audio of the same conversation.
+  rpc ConverseAudio(stream LiveAudioIn) returns (stream LiveAudioOut) {
+    option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
+    option (calls.v1alpha1.response_delivery) = DELIVERY_LIVE;
+  }
+}
+
+message LiveStart {
+  string conversation = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 36
+  }];
+  string satellite = 2 [(buf.validate.field).string.max_bytes = 64];
+  string language = 3 [(buf.validate.field).string.max_bytes = 35];
+  vap.v1alpha1.AudioFormat format = 4 [(buf.validate.field).required = true];
+  vap.v1alpha1.AudioFormat reply_format = 5 [(buf.validate.field).required = true];
+  repeated vap.v1alpha1.ContextItem context = 6 [(buf.validate.field).repeated.max_items = 16];
+}
+
+// How much of the handler's audio was really played.
+message LivePlayed {
+  uint32 played_ms = 1;
+}
+
+// Stop talking. The conversation goes on.
+message LiveSilence {}
+
+message LiveIn {
+  oneof kind {
+    LiveStart start = 1;
+    LivePlayed played = 2;
+    LiveSilence silence = 3;
+  }
+}
+
+// Marks a turn inside the conversation. Each number is acted on once.
+message LiveTurnStarted {
+  uint32 number = 1 [(buf.validate.field).uint32.gte = 1];
+}
+
+message LiveTurnEnded {
+  uint32 number = 1 [(buf.validate.field).uint32.gte = 1];
+}
+
+message LiveOut {
+  oneof kind {
+    LiveTurnStarted turn_started = 1;
+    LiveTurnEnded turn_ended = 2;
+    // What the person said.
+    vap.v1alpha1.Transcript heard = 3;
+    // What the handler says.
+    vap.v1alpha1.TextPart said = 4;
+  }
+}
+
+message LiveAudioIn {
+  oneof kind {
+    // The same conversation as in LiveStart.
+    string conversation = 1 [(buf.validate.field).string = {
+      min_len: 1
+      max_bytes: 36
+    }];
+    vap.v1alpha1.Audio audio = 2;
+  }
+}
+
+message LiveAudioOut {
+  vap.v1alpha1.Audio audio = 1 [(buf.validate.field).required = true];
+}
