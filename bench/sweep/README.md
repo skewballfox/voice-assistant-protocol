@@ -33,6 +33,26 @@ The five had 3.9% to 17% loss. So the choice matters only in homes that still lo
 - **The test makes this look worse than it is.** It sends a stop every 0.3 to 1 second, one at a time, so one lost stop also delays the next ones. It also lacks rule X32, which should help.
 - **QUIC probably does worse with audio because it slows down after losses,** and this CoAP does not. That was not tested. It also means that this CoAP is less considerate to other traffic.
 
+## Stops with rule X33
+
+Run on 2026-12-24, after the first results. The numbers are in [`stop.md`](stop.md).
+
+Rule X33 of [`TRANSPORT.MD`](../../protocol/TRANSPORT.MD) sends a stop as an unacknowledged request, and sends it again after 40 ms, until a response arrives. This test uses the same networks and the same rule for "clearly better". It also adds stops **in the same direction as the audio**, as when the coordinator stops a reply. The first sweep had only the other direction.
+
+| X33 compared with | Direction of the stop | Stop clearly faster | Stop clearly slower | Audio and stop together: clearly better | Clearly worse |
+|---|---|---|---|---|---|
+| QUIC | From the coordinator | 4 of 48 networks | 0 | 11 | 0 |
+| QUIC | From the satellite | 2 | 0 | 11 | 0 |
+| CoAP that resends after 200 ms | From the coordinator | 10 | 0 | 10 | 0 |
+| CoAP that resends after 200 ms | From the satellite | 10 | 0 | 10 | 0 |
+
+- **Every one of its 11,520 stops arrived.** 95% took at most 267 ms from the coordinator, and 266 ms from the satellite. With QUIC, it was 320 and 275 ms.
+- **It costs about 3 more packets for each stop** than resending after 200 ms. On ordinary networks that are not busy, it is about 0.1. On busy or poor ones it is 2 to 4, because the response often takes more than 40 ms.
+- **The comparison with resending after 200 ms is not quite fair.** That one sends one message at a time, so with a stop every 0.3 to 1 second, a lost one also delays the next.
+- **The audio goes on after a stop here.** A real coordinator stops sending first, so the queue would be shorter.
+- **The stops from the satellite are compared with the raw data of the first sweep,** from the same day and the same networks, but not the same minutes.
+- **48 runs at a time, and not 24.** The relay was still never more than 10 ms late.
+
 ## Run it
 
 From `bench`:
@@ -40,6 +60,8 @@ From `bench`:
 ```sh
 just sweep         # about 12 minutes
 just sweep-report  # writes results.json and tables.md again from the raw data
+just stop          # X33, about 6 minutes. It needs the raw data of the sweep
+just stop-report   # writes stop.json and stop.md again
 ```
 
 The raw data goes to `results/sweep`, which git ignores. The networks are the same every time, but the times vary a little between runs.
@@ -84,7 +106,7 @@ None of the data found had what a replay needs: the delay and the loss of each p
 - **The share of networks is not a share of homes.**
 - **Loss does not depend on the size of a packet.** In reality, long packets are hit more often by pulses such as those of a microwave oven.
 - **The downloads never lose packets at random,** only when the queue is full. Real Wi-Fi resends most lost frames, and without this the queue stayed almost empty.
-- **The two CoAP candidates do not have rule X32** of [`TRANSPORT.MD`](../../protocol/TRANSPORT.MD), which repeats a stop while audio keeps arriving.
+- **The CoAP candidates do not have rule X32** of [`TRANSPORT.MD`](../../protocol/TRANSPORT.MD), which repeats a stop while audio keeps arriving.
 - **The QUIC candidate sends its own simple messages,** and not CoAP.
 - **The test's own relay was up to 10 ms late,** and under 6 ms in 95% of the runs. The smallest difference that counts for a stop is 50 ms.
 - **Two repeats are few.** Networks near the limits of the rule can change sides if the test runs again.

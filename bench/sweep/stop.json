@@ -1,0 +1,499 @@
+{
+ "relay_late_ms": 9.985,
+ "down": {
+  "all": {
+   "quic-datagram": {
+    "bad_audio": 0.14225,
+    "stop_p95": 319.88351,
+    "stop_p99": 649.68092,
+    "stops": 5760,
+    "chunks": 120096,
+    "stop_p50": 20.0898,
+    "never": 0,
+    "packets": 259002
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.08731,
+    "stop_p95": 401.52546,
+    "stop_p99": 2059.24574,
+    "stops": 5760,
+    "chunks": 120096,
+    "stop_p50": 16.04839,
+    "never": 4,
+    "packets": 176964
+   },
+   "coap-repeat": {
+    "bad_audio": 0.09264,
+    "stop_p95": 266.85569,
+    "stop_p99": 504.48401,
+    "stops": 5760,
+    "chunks": 120096,
+    "stop_p50": 13.92076,
+    "never": 0,
+    "packets": 193571
+   }
+  },
+  "ordinary": {
+   "quic-datagram": {
+    "bad_audio": 0.0044,
+    "stop_p95": 36.81535,
+    "stop_p99": 96.03915,
+    "stops": 1200,
+    "chunks": 25020,
+    "stop_p50": 2.81532,
+    "never": 0,
+    "packets": 56674
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.00224,
+    "stop_p95": 227.50289,
+    "stop_p99": 2582.00414,
+    "stops": 1200,
+    "chunks": 25020,
+    "stop_p50": 2.68219,
+    "never": 1,
+    "packets": 35856
+   },
+   "coap-repeat": {
+    "bad_audio": 0.00208,
+    "stop_p95": 45.18688,
+    "stop_p99": 93.97624,
+    "stops": 1200,
+    "chunks": 25020,
+    "stop_p50": 2.61993,
+    "never": 0,
+    "packets": 35986
+   }
+  },
+  "ordinary, busy": {
+   "quic-datagram": {
+    "bad_audio": 0.14173,
+    "stop_p95": 288.74396,
+    "stop_p99": 428.72484,
+    "stops": 2400,
+    "chunks": 50040,
+    "stop_p50": 44.44419,
+    "never": 0,
+    "packets": 101504
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.08383,
+    "stop_p95": 273.62035,
+    "stop_p99": 437.98406,
+    "stops": 2400,
+    "chunks": 50040,
+    "stop_p50": 34.65577,
+    "never": 0,
+    "packets": 70311
+   },
+   "coap-repeat": {
+    "bad_audio": 0.09141,
+    "stop_p95": 249.74618,
+    "stop_p99": 368.16429,
+    "stops": 2400,
+    "chunks": 50040,
+    "stop_p50": 32.65113,
+    "never": 0,
+    "packets": 80392
+   }
+  },
+  "poor": {
+   "quic-datagram": {
+    "bad_audio": 0.24569,
+    "stop_p95": 513.89642,
+    "stop_p99": 902.72599,
+    "stops": 1680,
+    "chunks": 35028,
+    "stop_p50": 17.79463,
+    "never": 0,
+    "packets": 80396
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.14765,
+    "stop_p95": 1000.21388,
+    "stop_p99": 5763.60347,
+    "stops": 1680,
+    "chunks": 35028,
+    "stop_p50": 14.14819,
+    "never": 3,
+    "packets": 56639
+   },
+   "coap-repeat": {
+    "bad_audio": 0.15742,
+    "stop_p95": 395.22501,
+    "stop_p99": 799.33263,
+    "stops": 1680,
+    "chunks": 35028,
+    "stop_p50": 11.02937,
+    "never": 0,
+    "packets": 61303
+   }
+  },
+  "poor, busy": {
+   "quic-datagram": {
+    "bad_audio": 0.1275,
+    "stop_p95": 285.31344,
+    "stop_p99": 635.33918,
+    "stops": 480,
+    "chunks": 10008,
+    "stop_p50": 39.88657,
+    "never": 0,
+    "packets": 20428
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.10622,
+    "stop_p95": 306.02035,
+    "stop_p99": 769.2333,
+    "stops": 480,
+    "chunks": 10008,
+    "stop_p50": 38.35365,
+    "never": 0,
+    "packets": 14158
+   },
+   "coap-repeat": {
+    "bad_audio": 0.09852,
+    "stop_p95": 275.48615,
+    "stop_p99": 571.57786,
+    "stops": 480,
+    "chunks": 10008,
+    "stop_p50": 36.23462,
+    "never": 0,
+    "packets": 15890
+   }
+  },
+  "verdicts": {
+   "quic-datagram": {
+    "all": {
+     "better": 11,
+     "worse": 0,
+     "each": 0,
+     "same": 37,
+     "stop_faster": 4,
+     "stop_slower": 0
+    },
+    "ordinary": {
+     "better": 2,
+     "worse": 0,
+     "each": 0,
+     "same": 8,
+     "stop_faster": 0,
+     "stop_slower": 0
+    },
+    "ordinary, busy": {
+     "better": 4,
+     "worse": 0,
+     "each": 0,
+     "same": 16,
+     "stop_faster": 1,
+     "stop_slower": 0
+    },
+    "poor": {
+     "better": 3,
+     "worse": 0,
+     "each": 0,
+     "same": 11,
+     "stop_faster": 2,
+     "stop_slower": 0
+    },
+    "poor, busy": {
+     "better": 2,
+     "worse": 0,
+     "each": 0,
+     "same": 2,
+     "stop_faster": 1,
+     "stop_slower": 0
+    }
+   },
+   "coap-resend-fast": {
+    "all": {
+     "better": 10,
+     "worse": 0,
+     "each": 0,
+     "same": 38,
+     "stop_faster": 10,
+     "stop_slower": 0
+    },
+    "ordinary": {
+     "better": 3,
+     "worse": 0,
+     "each": 0,
+     "same": 7,
+     "stop_faster": 3,
+     "stop_slower": 0
+    },
+    "ordinary, busy": {
+     "better": 1,
+     "worse": 0,
+     "each": 0,
+     "same": 19,
+     "stop_faster": 1,
+     "stop_slower": 0
+    },
+    "poor": {
+     "better": 5,
+     "worse": 0,
+     "each": 0,
+     "same": 9,
+     "stop_faster": 5,
+     "stop_slower": 0
+    },
+    "poor, busy": {
+     "better": 1,
+     "worse": 0,
+     "each": 0,
+     "same": 3,
+     "stop_faster": 1,
+     "stop_slower": 0
+    }
+   }
+  }
+ },
+ "up": {
+  "all": {
+   "quic-datagram": {
+    "bad_audio": 0.14547,
+    "stop_p95": 275.07619,
+    "stop_p99": 536.0375,
+    "stops": 5760,
+    "chunks": 120096,
+    "stop_p50": 16.73368,
+    "never": 0,
+    "packets": 256908
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.09526,
+    "stop_p95": 381.84236,
+    "stop_p99": 1888.98256,
+    "stops": 5760,
+    "chunks": 120096,
+    "stop_p50": 19.56682,
+    "never": 7,
+    "packets": 176717
+   },
+   "coap-repeat": {
+    "bad_audio": 0.09325,
+    "stop_p95": 265.55795,
+    "stop_p99": 455.31077,
+    "stops": 5760,
+    "chunks": 120096,
+    "stop_p50": 17.17396,
+    "never": 0,
+    "packets": 192934
+   }
+  },
+  "ordinary": {
+   "quic-datagram": {
+    "bad_audio": 0.00464,
+    "stop_p95": 23.71098,
+    "stop_p99": 95.89622,
+    "stops": 1200,
+    "chunks": 25020,
+    "stop_p50": 2.70995,
+    "never": 0,
+    "packets": 56351
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.0022,
+    "stop_p95": 341.6993,
+    "stop_p99": 5686.88312,
+    "stops": 1200,
+    "chunks": 25020,
+    "stop_p50": 2.67467,
+    "never": 7,
+    "packets": 35878
+   },
+   "coap-repeat": {
+    "bad_audio": 0.00268,
+    "stop_p95": 23.87298,
+    "stop_p99": 54.29254,
+    "stops": 1200,
+    "chunks": 25020,
+    "stop_p50": 2.5328,
+    "never": 0,
+    "packets": 35952
+   }
+  },
+  "ordinary, busy": {
+   "quic-datagram": {
+    "bad_audio": 0.1481,
+    "stop_p95": 258.20715,
+    "stop_p99": 412.04655,
+    "stops": 2400,
+    "chunks": 50040,
+    "stop_p50": 42.8663,
+    "never": 0,
+    "packets": 100480
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.10306,
+    "stop_p95": 278.49314,
+    "stop_p99": 427.35461,
+    "stops": 2400,
+    "chunks": 50040,
+    "stop_p50": 43.38718,
+    "never": 0,
+    "packets": 70218
+   },
+   "coap-repeat": {
+    "bad_audio": 0.09552,
+    "stop_p95": 287.41017,
+    "stop_p99": 390.27892,
+    "stops": 2400,
+    "chunks": 50040,
+    "stop_p50": 46.52349,
+    "never": 0,
+    "packets": 80407
+   }
+  },
+  "poor": {
+   "quic-datagram": {
+    "bad_audio": 0.24355,
+    "stop_p95": 400.51375,
+    "stop_p99": 779.2995,
+    "stops": 1680,
+    "chunks": 35028,
+    "stop_p50": 11.63802,
+    "never": 0,
+    "packets": 79893
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.14959,
+    "stop_p95": 777.5039,
+    "stop_p99": 2985.60798,
+    "stops": 1680,
+    "chunks": 35028,
+    "stop_p50": 9.64835,
+    "never": 0,
+    "packets": 56570
+   },
+   "coap-repeat": {
+    "bad_audio": 0.15088,
+    "stop_p95": 322.92491,
+    "stop_p99": 643.93043,
+    "stops": 1680,
+    "chunks": 35028,
+    "stop_p50": 6.93888,
+    "never": 0,
+    "packets": 60638
+   }
+  },
+  "poor, busy": {
+   "quic-datagram": {
+    "bad_audio": 0.14109,
+    "stop_p95": 297.86937,
+    "stop_p99": 657.38239,
+    "stops": 480,
+    "chunks": 10008,
+    "stop_p50": 33.12941,
+    "never": 0,
+    "packets": 20184
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.09872,
+    "stop_p95": 373.45754,
+    "stop_p99": 840.2479,
+    "stops": 480,
+    "chunks": 10008,
+    "stop_p50": 40.4831,
+    "never": 0,
+    "packets": 14051
+   },
+   "coap-repeat": {
+    "bad_audio": 0.10661,
+    "stop_p95": 285.09535,
+    "stop_p99": 589.80816,
+    "stops": 480,
+    "chunks": 10008,
+    "stop_p50": 39.3571,
+    "never": 0,
+    "packets": 15937
+   }
+  },
+  "verdicts": {
+   "quic-datagram": {
+    "all": {
+     "better": 11,
+     "worse": 0,
+     "each": 0,
+     "same": 37,
+     "stop_faster": 2,
+     "stop_slower": 0
+    },
+    "ordinary": {
+     "better": 1,
+     "worse": 0,
+     "each": 0,
+     "same": 9,
+     "stop_faster": 0,
+     "stop_slower": 0
+    },
+    "ordinary, busy": {
+     "better": 4,
+     "worse": 0,
+     "each": 0,
+     "same": 16,
+     "stop_faster": 0,
+     "stop_slower": 0
+    },
+    "poor": {
+     "better": 4,
+     "worse": 0,
+     "each": 0,
+     "same": 10,
+     "stop_faster": 2,
+     "stop_slower": 0
+    },
+    "poor, busy": {
+     "better": 2,
+     "worse": 0,
+     "each": 0,
+     "same": 2,
+     "stop_faster": 0,
+     "stop_slower": 0
+    }
+   },
+   "coap-resend-fast": {
+    "all": {
+     "better": 10,
+     "worse": 0,
+     "each": 0,
+     "same": 38,
+     "stop_faster": 10,
+     "stop_slower": 0
+    },
+    "ordinary": {
+     "better": 2,
+     "worse": 0,
+     "each": 0,
+     "same": 8,
+     "stop_faster": 2,
+     "stop_slower": 0
+    },
+    "ordinary, busy": {
+     "better": 1,
+     "worse": 0,
+     "each": 0,
+     "same": 19,
+     "stop_faster": 1,
+     "stop_slower": 0
+    },
+    "poor": {
+     "better": 6,
+     "worse": 0,
+     "each": 0,
+     "same": 8,
+     "stop_faster": 6,
+     "stop_slower": 0
+    },
+    "poor, busy": {
+     "better": 1,
+     "worse": 0,
+     "each": 0,
+     "same": 3,
+     "stop_faster": 1,
+     "stop_slower": 0
+    }
+   }
+  }
+ }
+}

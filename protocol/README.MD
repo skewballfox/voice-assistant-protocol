@@ -98,7 +98,7 @@ Each has a default in the text. None of them stops a first implementation.
 
 ## Before version 1 is final
 
-1. Decide how quickly CoAP over UDP resends a stop, and measure rules X32 and X33. Then confirm QUIC as the optional transport. [The transport document](TRANSPORT.MD#what-must-be-measured) has the results so far.
+1. Decide whether version 1 needs QUIC as an optional transport, now that a stop over UDP is as quick (X33). Measure rule X32. [The transport document](TRANSPORT.MD#what-must-be-measured) has the results so far.
 2. Build two calls over CoAP: live speech to text, and a request to a handler. If either needs a rule for one method only, or a rule that only VAP could use, reconsider the design.
 3. Test pairing, encryption and audio together on an ESP32-C3.
 4. Get a security review.

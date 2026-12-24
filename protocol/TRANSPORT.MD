@@ -135,7 +135,7 @@ A receiver with little memory can set a limit in its reports: "you may send up t
 - **X32.** If a side gets a live message for a call that it has ended, it MUST send the status again, at most once every 40 ms. While messages keep arriving, each one is another chance to stop them. This helps the side that **receives** live messages. The side that sends them needs the next rule.
 - **X33.** Over UDP, a single call whose method has protobuf's standard option `idempotency_level = IDEMPOTENT` is sent as a non-confirmable request, at once, and without waiting for other messages. Until a response arrives, the caller sends it again as a new request: four times with 40 ms between them, and then with waits that double, up to 1 second. It stops after 10 seconds, or when the connection is gone. The callee MUST answer each one. The contract MUST use the option only if several calls have the same effect as one, and only for small messages.
 
-X33 goes beyond CoAP's default limits ([RFC 7252, section 4.7][coap]), which allow one open request at a time. It is for a few small packets. The times are provisional, and have not been measured.
+X33 goes beyond CoAP's default limits ([RFC 7252, section 4.7][coap]), which allow one open request at a time. It is for a few small packets. On the 48 made-up networks of the benchmark, it was [never clearly worse than QUIC](../bench/sweep/README.md#stops-with-rule-x33). It has not been tried on a real network or a small device.
 
 ## Size
 
@@ -155,13 +155,13 @@ The transports were compared on [48 made-up networks](../bench/sweep/README.md),
 
 | Question | Answer so far | What is left |
 |---|---|---|
-| Is QUIC clearly better than TCP as the optional transport? | Never clearly worse. Clearly better on 10 of 48 networks, all with more than 1% loss. No clear difference on the others | QUIC stays the proposal. A recording would show whether real homes lose that much |
+| Is QUIC clearly better than TCP as the optional transport? | Never clearly worse. Clearly better on 10 of 48 networks, all with more than 1% loss. No clear difference on the others | QUIC stays the proposal, if there is an optional transport. With X33, CoAP over UDP was never clearly worse than QUIC, so the reason for one must come from elsewhere, such as links over the internet |
 | Does resending work well enough over UDP? | For audio, yes: never clearly worse than QUIC or TCP | Nothing |
-| Can a stop be quick enough over UDP? | **Not with CoAP's normal timing.** It was clearly slower than QUIC on 33 of 48 networks | Measure X33 for a stop by the sender of audio, and X32 for a stop by the receiver |
+| Can a stop be quick enough over UDP? | **Yes, with X33.** It was clearly faster than QUIC on 4 of 48 networks and never clearly slower. CoAP's normal timing was clearly slower than QUIC on 33 | X32, for a stop by the receiver of audio |
 | How large should the lead for playback be? | Not answered | The delays in the same results |
 | Does it fit on an ESP32-C3? | Not answered | Tests on the chip |
 
-**About the stop:** resending after 200 ms instead of 2 to 3 seconds was clearly better on 32 networks. But [RFC 7252, section 4.8.1][coap-timing] allows less than 1 second only if the sender measures the round trip, or controls congestion in another way. The reports could give that measurement. This draft does not decide it yet.
+**About the stop:** X33 covers `StopSpeaking` and `CancelTurn`. For other confirmable messages, resending after 200 ms instead of 2 to 3 seconds was clearly better on 32 networks. But [RFC 7252, section 4.8.1][coap-timing] allows less than 1 second only if the sender measures the round trip, or controls congestion in another way. The reports could give that measurement. This draft does not decide it yet.
 
 **A recording is a check, and not a requirement.** It saves the timing of a network, and not sound. [`bench/README.md`](../bench/README.md) has the commands. One of 5 minutes with a weak signal is the most useful, because loss made the difference.
 

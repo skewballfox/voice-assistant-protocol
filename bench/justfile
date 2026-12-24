@@ -51,6 +51,16 @@ sweep:
 sweep-report:
     python3 sweep/sweep.py report
 
+# Measure stops with rule X33, on the same networks. Takes about 6 minutes, and needs the raw data of `sweep`.
+stop:
+    cargo build --release -q -j4
+    python3 sweep/stop.py run
+    just stop-report
+
+# Write sweep/stop.json and sweep/stop.md again from the raw data
+stop-report:
+    python3 sweep/stop.py report
+
 # Run all tests
 test:
     cargo test -q -j4
