@@ -39,8 +39,8 @@ Each direction of a streaming method is **reliable**, unless the contract says t
 
 In a live direction:
 
-- **X10.** The first message MUST be sent reliably. It can hold settings, such as the audio format.
-- **X11.** The end MUST be sent reliably. It says how many messages were sent.
+- **X10.** The first message MUST be sent reliably. It can hold settings, such as the audio format. It counts in the reports, but the sender does not send it again because of them.
+- **X11.** The end MUST be sent reliably. It says how many messages were sent. The receiver MUST treat those that have not arrived as missing, also the last ones. After the end, the sender still resends, until everything has arrived or was given up, or the call ends.
 - **X12.** A live message MUST NOT be longer than 1,100 bytes, so that it fits in one packet.
 - **X13.** The receiver gives the application each message with its number. The application decides how long to wait for a missing one.
 
@@ -111,9 +111,9 @@ A lost packet then delays only the call that it belongs to.
 
 ## Resending
 
-- **X23.** The receiver of a live direction sends reports: at least every 160 ms while messages arrive, and every 40 ms while something is missing.
+- **X23.** The receiver of a live direction sends reports: at least every 160 ms while messages arrive, and every 40 ms while something is missing. It stops when nothing has arrived for 2 seconds, and starts again with the next message.
 - **X24.** The sender resends a missing message if it still has it. If not, both go on without it. It SHOULD NOT resend the same message within 40 ms.
-- **X25.** If no report arrives for 500 ms, the sender MUST stop sending new messages, except for a repeated message from time to time that asks for a report.
+- **X25.** If no report arrives for 500 ms, the sender MUST stop sending new messages, except for one that asks for a report (X29).
 
 The times are the ones in `bench/core`. They can change after measurements.
 
@@ -121,10 +121,10 @@ The times are the ones in `bench/core`. They can change after measurements.
 
 A receiver with little memory can set a limit in its reports: "you may send up to message N".
 
-- **X26.** The sender MUST NOT send new messages above N. It can still resend older ones.
+- **X26.** The sender MUST NOT send messages above N, with one exception (X29). A receiver MUST ignore a message above N, and answer it with a report.
 - **X27.** The receiver raises N as it uses the messages. To pause the sender, it stops raising N. N never goes down, so the sender uses the highest one that it has seen.
-- **X28.** When the receiver raises N for a sender that had stopped, it MUST report this at once.
-- **X29.** That report can be lost. So a stopped sender with more to send MUST keep sending its newest allowed message again. The receiver answers with a report.
+- **X28.** When the receiver raises N for a sender that had stopped, it MUST report this at once. It MAY leave 20 ms between two reports.
+- **X29.** Any report can be lost. So while messages wait for a report, a sender that sends nothing else MUST ask for one, at least once a second. It asks by sending the newest message that it still has and that N allows, also if it was sent before. If it has none, it sends the oldest one that it has, although that is above N. This happens if N is 0, or if the first limit arrives late. The receiver answers a message that it already had with a report too.
 - **X30.** With a limit, the sender MUST keep each message until it is confirmed or given up. New messages wait for room.
 - **X31.** A receiver that never sets a limit accepts any speed.
 
