@@ -1,0 +1,59 @@
+{"call": "Listen", "id": 1, "way": "in", "body": {"start": {"listen": 1, "startedBy": "keyword", "format": {"codec": "opus", "sampleRate": 16000}, "keywordId": 1, "keywordEndMs": 640}}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWg==", "number": 1}}}}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "id": 1, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 90}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"speech": "ended"}}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"transcript": {"text": "tell everyone dinner is ready", "final": true}}}
+{"call": "ShowText", "id": 3, "way": "in", "body": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWg==", "number": 1}, "text": "tell everyone dinner is ready", "source": "transcript"}}
+{"call": "ShowText", "id": 3, "way": "out", "body": {}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 4, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 4, "way": "out", "body": {}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWg==", "number": 1}, "text": "tell everyone dinner is ready", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}}
+{"call": "AnnounceToAll", "id": 6, "way": "in", "body": {"start": {"id": "dinner-1", "language": "en-US", "format": {"codec": "opus", "sampleRate": 16000}, "exceptSatellite": "5c1e9a0b7d3f2846", "usefulForS": 60}}}
+{"call": "AnnounceToAll", "id": 6, "way": "in", "body": {"part": {"number": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}}, "times": 40, "note": "a chime"}
+{"call": "AnnounceToAll", "id": 6, "way": "in", "body": {"part": {"number": 2, "text": "Dinner is ready."}}}
+{"call": "Handle", "id": 5, "way": "out", "body": {"part": {"number": 1, "text": "I told everyone.", "presentation": "show_or_sound"}}}
+{"call": "Handle", "id": 5, "way": "out", "body": {"end": "done"}}
+{"call": "ShowText", "id": 8, "way": "in", "body": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWg==", "number": 1}, "text": "I told everyone."}, "note": "without a screen, a short sound is enough"}
+{"call": "ShowText", "id": 8, "way": "out", "body": {}}
+{"call": "ShowState", "id": 9, "way": "in", "body": {"state": "done"}}
+{"call": "ShowState", "id": 9, "way": "out", "body": {}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"played": {"end": "complete", "completeParts": 1}}}
+{"call": "Synthesize", "id": 7, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Synthesize", "id": 7, "way": "in", "body": {"part": {"number": 2, "text": "Dinner is ready."}}}
+{"call": "Synthesize", "id": 7, "way": "out", "body": {"part": 2, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 60}
+{"call": "Speak", "id": 10, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWw==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 10}}, "note": "each satellite has a turn of its own"}
+{"call": "Speak", "id": 10, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 100}
+{"call": "Speak", "id": 10, "way": "out", "body": {"playedMs": 2000, "end": "complete"}}
+{"call": "Speak", "id": 11, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cXA==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 11}}, "note": "each satellite has a turn of its own"}
+{"call": "Speak", "id": 11, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 100}
+{"call": "Speak", "id": 11, "way": "out", "body": {"playedMs": 2000, "end": "complete"}}
+{"call": "AnnounceToAll", "id": 6, "way": "out", "body": {"end": "played", "satellites": 2}}
+{"call": "Listen", "id": 12, "way": "in", "body": {"start": {"listen": 12, "startedBy": "keyword", "format": {"codec": "opus", "sampleRate": 16000}, "keywordId": 1, "keywordEndMs": 640}}}
+{"call": "Listen", "id": 12, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWw==", "number": 2}}}}
+{"call": "Recognize", "id": 13, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "id": 12, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 70}
+{"call": "Recognize", "id": 13, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 70}
+{"call": "Recognize", "id": 13, "way": "out", "body": {"speech": "ended"}}
+{"call": "Recognize", "id": 13, "way": "out", "body": {"transcript": {"text": "reply I am coming", "final": true}}}
+{"call": "ShowText", "id": 14, "way": "in", "body": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWw==", "number": 2}, "text": "reply I am coming", "source": "transcript"}}
+{"call": "ShowText", "id": 14, "way": "out", "body": {}}
+{"call": "Listen", "id": 12, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 15, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 15, "way": "out", "body": {}}
+{"call": "Handle", "id": 16, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWw==", "number": 2}, "text": "reply I am coming", "language": "en-US", "satellite": "e07b42d9136ac58f", "timeLimitMs": 30000, "announcement": "dinner-1"}}, "note": "someone in the hallway replies. The handler knows that this announcement came from the kitchen"}
+{"call": "Handle", "id": 16, "way": "out", "body": {"end": "done"}}
+{"call": "Handle", "id": 16, "way": "in", "body": {"played": {"end": "complete"}}}
+{"call": "ShowState", "id": 17, "way": "in", "body": {"state": "done"}}
+{"call": "ShowState", "id": 17, "way": "out", "body": {}}
+{"call": "Announce", "id": 18, "way": "in", "body": {"start": {"id": "dinner-1-reply-1", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "conversation": "AZLxxFt+fDqdEC9rik4cWg==", "usefulForS": 60}}}
+{"call": "Announce", "id": 18, "way": "in", "body": {"part": {"number": 1, "text": "Reply from the hallway: I am coming."}}}
+{"call": "Synthesize", "id": 19, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "id": 19, "way": "in", "body": {"part": {"number": 1, "text": "Reply from the hallway: I am coming."}}}
+{"call": "Speak", "id": 20, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWg==", "number": 2}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 20}}}
+{"call": "Synthesize", "id": 19, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 120}
+{"call": "Speak", "id": 20, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 120}
+{"call": "Speak", "id": 20, "way": "out", "body": {"playedMs": 2400, "end": "complete"}}
+{"call": "Announce", "id": 18, "way": "out", "body": {"end": "played", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cWg==", "number": 2}}}

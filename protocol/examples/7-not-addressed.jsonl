@@ -1,0 +1,16 @@
+{"call": "Listen", "id": 1, "way": "in", "body": {"start": {"listen": 1, "startedBy": "keyword", "format": {"codec": "opus", "sampleRate": 16000}, "keywordId": 1, "keywordEndMs": 640}}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVw==", "number": 1}}}}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "id": 1, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 95}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 95}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"speech": "ended"}}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"transcript": {"text": "no I told her that yesterday", "final": true}}}
+{"call": "ShowText", "id": 3, "way": "in", "body": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVw==", "number": 1}, "text": "no I told her that yesterday", "source": "transcript"}}
+{"call": "ShowText", "id": 3, "way": "out", "body": {}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 4, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 4, "way": "out", "body": {}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVw==", "number": 1}, "text": "no I told her that yesterday", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 5, "way": "out", "body": {"end": "not_addressed"}, "note": "no sound, and no other handler is tried"}
+{"call": "ShowState", "id": 6, "way": "in", "body": {"state": "idle"}}
+{"call": "ShowState", "id": 6, "way": "out", "body": {}}

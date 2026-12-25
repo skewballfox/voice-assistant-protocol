@@ -1,0 +1,44 @@
+// Agreeing on extensions. Only for a component that has any.
+// Like the rest of this package, it must stay compatible in every later version of VAP.
+syntax = "proto3";
+package vap.connect.v1alpha1;
+
+import "buf/validate/validate.proto";
+
+// Offered by the coordinator.
+service ExtensionAgreementService {
+  // Right after Connect. Without this call, no extension is used.
+  rpc AgreeExtensions(AgreeExtensionsRequest) returns (AgreeExtensionsResponse);
+}
+
+message Extension {
+  // The owner, then the name, such as `example.com/lip-sync`. The owner `vap` is reserved for the extensions in this specification.
+  string name = 1 [(buf.validate.field).string = {
+    pattern: "^[a-z0-9.-]+/[a-z0-9.-]+$"
+    max_bytes: 64
+  }];
+  // Newest first, such as `v1alpha1`.
+  repeated string versions = 2 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 8
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 16
+      }
+    }
+  }];
+}
+
+message AgreeExtensionsRequest {
+  // All that the component has.
+  repeated Extension extensions = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 32
+  }];
+}
+
+message AgreeExtensionsResponse {
+  // The extensions to use, each with one version. An extension that is not here must not be used.
+  repeated Extension extensions = 1 [(buf.validate.field).repeated.max_items = 32];
+}

@@ -1,0 +1,140 @@
+// What several services share.
+// Senders must follow every limit in these files. Receivers check the sizes, and ignore anything that they do not know.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+
+// One request and its reply. It never changes, also when a request is sent again.
+message Turn {
+  // The 16 bytes of a UUID, so it is unique everywhere.
+  bytes conversation = 1 [(buf.validate.field).bytes.len = 16];
+  uint32 number = 2 [(buf.validate.field).uint32.gte = 1];
+}
+
+// Unknown: the format is not supported.
+enum Codec {
+  CODEC_UNSPECIFIED = 0;
+  CODEC_PCM_S16LE = 1;
+  // One Opus packet in each Audio message, without Ogg.
+  CODEC_OPUS = 2;
+  // From an extension that both sides have. `AudioFormat.other` says which one.
+  CODEC_OTHER = 3;
+}
+
+message AudioFormat {
+  Codec codec = 1 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  uint32 sample_rate = 2 [(buf.validate.field).uint32 = {
+    gte: 8000
+    lte: 48000
+  }];
+  // 0 means 1.
+  uint32 channels = 3 [(buf.validate.field).uint32 = {
+    gte: 0
+    lte: 16
+  }];
+  // Only for CODEC_OTHER: a number that the component chose. Its DescribeExtension says what it means.
+  uint32 other = 4;
+}
+
+message Audio {
+  bytes data = 1 [(buf.validate.field).bytes = {
+    min_len: 1
+    max_len: 1024
+  }];
+  // The position of the first sample since the stream started. Needed for a `supporting` satellite. It wraps around.
+  optional uint32 sample_index = 2;
+  // When the first sample was captured, on the sender's own clock, in microseconds. It wraps around, about every 71 minutes.
+  // Clocks of different devices do not agree.
+  optional uint32 capture_time_us = 3;
+}
+
+// Data that VAP passes on without reading it.
+message ContextItem {
+  // The owner, then the name, such as `example.com/room`.
+  string name = 1 [(buf.validate.field).string = {
+    pattern: "^[a-z0-9.-]+/[a-z0-9.-]+$"
+    max_bytes: 64
+  }];
+  bytes value = 2 [(buf.validate.field).bytes.max_len = 1024];
+  // The identity of the component that attached it. The coordinator sets this, and replaces any other value.
+  string attached_by = 3 [(buf.validate.field).string.max_bytes = 64];
+}
+
+// A guess at who is speaking. It is not proof.
+message Speaker {
+  string person = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 64
+  }];
+  // Per thousand, as the component that guessed measures it. Do not compare the values of different components.
+  uint32 sureness = 2 [(buf.validate.field).uint32 = {
+    gte: 0
+    lte: 1000
+  }];
+  // The identity of the component that guessed. The coordinator sets this.
+  string guessed_by = 3 [(buf.validate.field).string.max_bytes = 64];
+}
+
+// The text so far. Each one replaces the last.
+message Transcript {
+  string text = 1 [(buf.validate.field).string.max_bytes = 2048];
+  bool final = 2;
+  Speaker speaker = 3;
+}
+
+// Unknown: ignore it.
+enum SpeechEvent {
+  SPEECH_EVENT_UNSPECIFIED = 0;
+  SPEECH_EVENT_STARTED = 1;
+  SPEECH_EVENT_ENDED = 2;
+}
+
+// How a part of a reply is presented. Unknown: both spoken and shown.
+enum Presentation {
+  // Means both.
+  PRESENTATION_UNSPECIFIED = 0;
+  PRESENTATION_BOTH = 1;
+  PRESENTATION_SPEAK = 2;
+  PRESENTATION_SHOW = 3;
+  // Shown if that is possible. If not, a short sound is enough, and it is not spoken.
+  PRESENTATION_SHOW_OR_SOUND = 4;
+}
+
+message TextPart {
+  // The number of the part. Several messages can continue the same part.
+  uint32 number = 1 [(buf.validate.field).uint32.gte = 1];
+  string text = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 1024
+  }];
+}
+
+// Whether something that was asked for could be given. Unknown: not available.
+enum Supply {
+  SUPPLY_UNSPECIFIED = 0;
+  // Here it is. The one who asked decides whether it is enough.
+  SUPPLY_PROVIDED = 1;
+  // The person said no, or did not answer.
+  SUPPLY_REFUSED = 2;
+  // Nothing here can provide it.
+  SUPPLY_NOT_AVAILABLE = 3;
+  // The user chose not to have this. It never means "approved".
+  SUPPLY_TURNED_OFF_BY_USER = 4;
+}
+
+// How playback ended. Unknown: stopped.
+enum PlaybackEnd {
+  PLAYBACK_END_UNSPECIFIED = 0;
+  PLAYBACK_END_COMPLETE = 1;
+  // The person stopped it with a keyword.
+  PLAYBACK_END_KEYWORD = 2;
+  // The person stopped it with a button, or in another way on the device.
+  PLAYBACK_END_BUTTON = 3;
+  // The coordinator stopped it.
+  PLAYBACK_END_STOPPED = 4;
+  // It did not play, or the connection was lost.
+  PLAYBACK_END_FAILED = 5;
+}

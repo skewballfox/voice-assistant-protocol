@@ -1,0 +1,39 @@
+// Sentences that a person may say. Handlers register them, and recognizers can use them.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+
+// A part of a sentence that can change. Without examples, it can be anything.
+message Slot {
+  // Written as `{name}` in the sentences.
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 32
+  }];
+  repeated string examples = 2 [(buf.validate.field).repeated = {
+    max_items: 16
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 64
+      }
+    }
+  }];
+}
+
+// Some sentences and their slots. Several messages with the same group continue each other, so there is no limit on the total.
+message Phrases {
+  // A slot belongs only to the sentences of its own group.
+  uint32 group = 1;
+  repeated string sentences = 2 [(buf.validate.field).repeated = {
+    max_items: 4
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 256
+      }
+    }
+  }];
+  repeated Slot slots = 3 [(buf.validate.field).repeated.max_items = 2];
+}

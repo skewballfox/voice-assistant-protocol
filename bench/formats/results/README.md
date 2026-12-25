@@ -74,6 +74,20 @@ Does a validator that reads only the contract judge the message correctly? `prot
 | A field from a newer version | accepted | yes | yes |
 | **Correct** |  | 16 of 16 | 14 of 16 |
 
+## Messages from a newer version
+
+Does a receiver with today's contract accept a message with something added? Only protobuf was tested. Protobuf itself reads all of these. The limits, checked by `protovalidate`, refuse some.
+
+| What is new | Accepted | Why not |
+|---|---|---|
+| Nothing new | yes |  |
+| A new plain field | yes |  |
+| A new enum value: a way to start listening | **no** | value must be one of the defined enum values |
+| A new enum value: an audio format | **no** | value must be one of the defined enum values |
+| A new enum value: how a handler ends | **no** | value must be one of the defined enum values |
+| A new kind of message from a satellite | **no** | exactly one field is required in oneof |
+| A new kind of message from a handler | **no** | exactly one field is required in oneof |
+
 ## Bytes for each conversation
 
 AsyncAPI does not choose an encoding, so CBOR and JSON are both shown. Packet headers are not included.

@@ -1,0 +1,6 @@
+/node_modules
+/.venv
+/gen
+/work
+/device/target
+/go/gen

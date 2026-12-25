@@ -19,8 +19,8 @@ pub const SATELLITE: Ipv4Addr = Ipv4Addr::new(10, 77, 0, 1);
 pub const REGISTRY: Ipv4Addr = Ipv4Addr::new(10, 77, 0, 2);
 /// Other people's traffic, which is not counted.
 pub const BULK_PORT: u16 = 9;
-/// For `busy`. A guess at a modest home access point: at most 100 ms of queue.
-const BUSY_TC: &str = "netem rate 20mbit limit 170";
+/// The speed of the access point when a queue is wanted. One packet of 1,500 bytes takes 0.6 ms.
+const QUEUE_MBIT: u32 = 20;
 
 #[derive(Default)]
 pub struct Counters {
@@ -54,7 +54,7 @@ fn run(cmd: &str) -> Result<()> {
 }
 
 /// Creates the network device for the calling thread's namespace.
-fn device(addr: Ipv4Addr, busy: bool) -> Result<File> {
+fn device(addr: Ipv4Addr, queue_ms: Option<u32>) -> Result<File> {
     let tun = OpenOptions::new()
         .read(true)
         .write(true)
@@ -76,8 +76,9 @@ fn device(addr: Ipv4Addr, busy: bool) -> Result<File> {
     run("ip link set lo up")?;
     run(&format!("ip addr add {addr}/24 dev vap0"))?;
     run("ip link set vap0 mtu 1500 up")?;
-    if busy {
-        run(&format!("tc qdisc replace dev vap0 root {BUSY_TC}"))?;
+    if let Some(ms) = queue_ms {
+        let packets = (ms * QUEUE_MBIT * 1000 / 8 / 1500).max(1) + ms / 25;
+        run(&format!("tc qdisc replace dev vap0 root netem rate {QUEUE_MBIT}mbit limit {packets}"))?;
     }
     Ok(tun)
 }
@@ -90,16 +91,16 @@ pub fn between<A: Send, B: Send>(
     b: impl FnOnce(Instant) -> B + Send,
 ) -> Result<(A, B, Arc<Counters>)> {
     let counters = Arc::new(Counters::default());
-    let busy = profile.busy;
+    let queue = profile.queue_ms;
     let (tx, rx) = std::sync::mpsc::channel::<(usize, Result<File>)>();
     std::thread::scope(|s| {
         let (go_a, wait_a) = std::sync::mpsc::channel::<Instant>();
         let (go_b, wait_b) = std::sync::mpsc::channel::<Instant>();
         let txa = tx.clone();
         let ha = s.spawn(move || {
-            let _ = txa.send((0, device(SATELLITE, busy)));
+            let _ = txa.send((0, device(SATELLITE, queue)));
             wait_a.recv().ok().map(|t| {
-                if busy {
+                if queue.is_some() {
                     bulk(SATELLITE, REGISTRY);
                 }
                 a(t)
@@ -110,11 +111,11 @@ pub fn between<A: Send, B: Send>(
             let r = if unsafe { libc::unshare(libc::CLONE_NEWNET) } < 0 {
                 Err(std::io::Error::last_os_error()).context("unshare")
             } else {
-                device(REGISTRY, busy)
+                device(REGISTRY, queue)
             };
             let _ = tx.send((1, r));
             wait_b.recv().ok().map(|t| {
-                if busy {
+                if queue.is_some() {
                     bulk(REGISTRY, SATELLITE);
                 }
                 b(t)
@@ -174,14 +175,16 @@ struct Direction {
 
 impl Direction {
     /// When to deliver a packet that arrives now, or `None` to lose it.
-    fn decide(&mut self, start: Instant, now: Instant) -> Option<Instant> {
+    /// Other people's traffic is delayed but never lost at random. Their own Wi-Fi would resend it, and the sender
+    /// would otherwise take each loss for a full queue, slow down, and leave the queue empty.
+    fn decide(&mut self, start: Instant, now: Instant, bulk: bool) -> Option<Instant> {
         let slot = (now - start).as_micros() as u64 / self.track.slot_us;
         if slot != self.slot {
             (self.slot, self.in_slot) = (slot, 0);
         }
         self.in_slot += 1;
         let s = self.track.slots[slot as usize % self.track.slots.len()];
-        let lost = match s.loss {
+        let lost = !bulk && match s.loss {
             Loss::First => self.in_slot == 1,
             Loss::Chance(p) => self.rng.unit() < p as f64,
         };
@@ -231,7 +234,7 @@ fn relay(
                             c.bytes[d].fetch_add(n as u64, Relaxed);
                             c.packets[d].fetch_add(1, Relaxed);
                         }
-                        match dir.decide(start, Instant::now()) {
+                        match dir.decide(start, Instant::now(), !count) {
                             Some(at) => dir.queue.push_back((at, buf[..n].to_vec())),
                             None if count => {
                                 c.dropped[d].fetch_add(1, Relaxed);

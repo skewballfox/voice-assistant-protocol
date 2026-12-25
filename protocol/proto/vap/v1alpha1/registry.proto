@@ -1,0 +1,74 @@
+// What every component says about itself. What it says about each role is in the file of that role.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+
+// Offered by the coordinator.
+service RegistryService {
+  // The first call after Connect. Again at any time, when something changes.
+  // One call for each role follows, such as DescribeSatellite.
+  rpc Describe(DescribeRequest) returns (DescribeResponse);
+  rpc Leave(LeaveRequest) returns (LeaveResponse);
+}
+
+// Offered by every component.
+service ComponentService {
+  // The component then describes itself again, as after Connect.
+  rpc RequestDescription(RequestDescriptionRequest) returns (RequestDescriptionResponse);
+}
+
+// What a component does. Unknown: ignore this role.
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_SATELLITE = 1;
+  ROLE_DETECTOR = 2;
+  ROLE_RECOGNIZER = 3;
+  ROLE_SYNTHESIZER = 4;
+  ROLE_HANDLER = 5;
+}
+
+message Adapter {
+  // Whether the link behind the adapter is encrypted.
+  bool encrypted = 1;
+}
+
+// What the user allows. Unknown: ignore it.
+enum Permission {
+  PERMISSION_UNSPECIFIED = 0;
+  // Receive audio of people, and not only text.
+  PERMISSION_RECEIVE_AUDIO = 1;
+  // Speak without being asked.
+  PERMISSION_START_SPEAKING = 2;
+  // Receive a guess at who is speaking.
+  PERMISSION_RECEIVE_SPEAKER = 3;
+  // Turn on a microphone without being asked.
+  PERMISSION_START_LISTENING = 4;
+  // A satellite sends audio when it hears speech, before anyone has found a keyword in it.
+  PERMISSION_LISTEN_ON_SPEECH = 5;
+}
+
+message DescribeRequest {
+  // The maker, product and version, such as `example.com/lamp-speaker/2.1`.
+  string product = 1 [(buf.validate.field).string.max_bytes = 96];
+  // All roles that it has now. A role that is not here has ended.
+  repeated Role roles = 2 [(buf.validate.field).repeated.max_items = 8];
+  // Present only if the component speaks for something else.
+  Adapter adapter = 3;
+}
+
+message DescribeResponse {
+  // What the component may do now. Everything else is off.
+  repeated Permission allowed = 1 [(buf.validate.field).repeated.max_items = 16];
+}
+
+message RequestDescriptionRequest {}
+
+message RequestDescriptionResponse {}
+
+message LeaveRequest {
+  // The component also removes the pairing.
+  bool forget = 1;
+}
+
+message LeaveResponse {}

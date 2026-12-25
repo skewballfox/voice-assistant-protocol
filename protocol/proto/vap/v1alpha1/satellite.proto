@@ -1,0 +1,221 @@
+// Between a satellite and the coordinator: the core, which every satellite uses.
+// The optional layers are in keywords.proto, text.proto and listen_text.proto. This file must not need them.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "calls/v1alpha1/delivery.proto";
+import "vap/v1alpha1/common.proto";
+
+// Offered by the coordinator.
+service SatelliteRegistryService {
+  rpc DescribeSatellite(DescribeSatelliteRequest) returns (DescribeSatelliteResponse);
+}
+
+// Offered by the coordinator.
+service ListenService {
+  // Audio from the satellite.
+  rpc Listen(stream ListenUp) returns (stream ListenDown) {
+    option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
+  }
+  // The person changed their mind, while speaking or while waiting for the reply.
+  rpc CancelTurn(CancelTurnRequest) returns (CancelTurnResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+}
+
+// Offered by the satellite.
+service SatelliteService {
+  rpc Speak(stream SpeakDown) returns (stream SpeakUp) {
+    option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
+  }
+  // Sent again quickly until it is answered, so a lost packet does not delay it.
+  rpc StopSpeaking(StopSpeakingRequest) returns (StopSpeakingResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  // The satellite then starts Listen.
+  rpc StartListening(StartListeningRequest) returns (StartListeningResponse);
+  rpc ShowState(ShowStateRequest) returns (ShowStateResponse);
+}
+
+// How a person can stop playback without the network. Unknown: ignore it.
+enum StopControl {
+  STOP_CONTROL_UNSPECIFIED = 0;
+  STOP_CONTROL_BUTTON = 1;
+  STOP_CONTROL_KEYWORD = 2;
+}
+
+message SatelliteAbilities {
+  // The formats that it can send. Empty if it has no microphone.
+  repeated AudioFormat sends = 1 [(buf.validate.field).repeated.max_items = 8];
+  // The formats that it can play. Empty if it has no speaker.
+  repeated AudioFormat plays = 2 [(buf.validate.field).repeated.max_items = 8];
+  // How much audio it can hold before playing it, in bytes.
+  uint32 playback_buffer_bytes = 3;
+  // It can say when speech starts and ends.
+  bool detects_speech = 4;
+  // It can be `supporting`. It then sends `sample_index` with all audio.
+  bool can_support = 5;
+  // Empty if a person cannot stop playback on the device.
+  repeated StopControl stop_controls = 6 [(buf.validate.field).repeated.max_items = 4];
+  // The optional layers that it has. For the first two, their own description follows.
+  bool has_keywords = 7;
+  bool shows_text = 8;
+  // It can send text, because it has its own recognizer.
+  bool sends_transcripts = 9;
+}
+
+message DescribeSatelliteRequest {
+  SatelliteAbilities satellite = 1 [(buf.validate.field).required = true];
+}
+
+message DescribeSatelliteResponse {
+  // The format to use in Listen. One of `sends`. Absent if there are none, or if the coordinator can use none of them.
+  AudioFormat listen_format = 1;
+}
+
+// Unknown: treat as OTHER.
+enum StartedBy {
+  STARTED_BY_UNSPECIFIED = 0;
+  STARTED_BY_KEYWORD = 1;
+  STARTED_BY_BUTTON = 2;
+  STARTED_BY_COORDINATOR = 3;
+  // Something else, such as a look at the device. Named in `ListenStart.other`.
+  STARTED_BY_OTHER = 4;
+  // The device heard speech, and cannot tell whether it has a keyword. Needs PERMISSION_LISTEN_ON_SPEECH.
+  STARTED_BY_SPEECH = 5;
+}
+
+message ListenStart {
+  // Chosen by the satellite, and used once in a connection. The same number joins Listen and ListenText.
+  uint32 listen = 1 [(buf.validate.field).uint32.gte = 1];
+  StartedBy started_by = 2 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  // The owner, then the name, such as `example.com/gaze`.
+  string other = 3 [(buf.validate.field).string.max_bytes = 64];
+  // 0 if no keyword started it, or if the satellite does not describe its keywords.
+  uint32 keyword_id = 4;
+  // Where the keyword ends, from the start of the audio.
+  uint32 keyword_end_ms = 5;
+  // Needed in Listen: the `listen_format` that the coordinator chose. Absent in ListenText.
+  AudioFormat format = 6;
+  // The turn from StartListening or `then_listen`.
+  Turn turn = 7;
+}
+
+message ListenUp {
+  oneof kind {
+    ListenStart start = 1;
+    Audio audio = 2;
+    // Only a hint, because it can be lost.
+    SpeechEvent speech = 3 [(buf.validate.field).enum = {
+      not_in: [0]
+    }];
+  }
+}
+
+// What the satellite does for this turn. Unknown: treat as RELEASED.
+enum Part {
+  PART_UNSPECIFIED = 0;
+  // Sends audio, shows that it is listening, and plays the reply.
+  PART_PRIMARY = 1;
+  // Sends audio silently.
+  PART_SUPPORTING = 2;
+  // Stops. This is a normal result, and not an error.
+  PART_RELEASED = 3;
+}
+
+message Assigned {
+  Part part = 1 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  // Absent for a released satellite.
+  Turn turn = 2;
+}
+
+message StopListening {}
+
+message CancelTurnRequest {
+  // The number from ListenStart. The satellite may not have a turn yet.
+  uint32 listen = 1 [(buf.validate.field).uint32.gte = 1];
+}
+
+message CancelTurnResponse {}
+
+message ListenDown {
+  oneof kind {
+    Assigned assigned = 1;
+    StopListening stop = 2;
+  }
+}
+
+// How to listen for an answer.
+message ListenRequest {
+  Turn turn = 1 [(buf.validate.field).required = true];
+  // The answer will be private. Do not show or keep it.
+  bool private = 2;
+}
+
+message SpeakStart {
+  Turn turn = 1 [(buf.validate.field).required = true];
+  AudioFormat format = 2 [(buf.validate.field).required = true];
+  // Listen as soon as the audio has been played to the end.
+  ListenRequest then_listen = 3;
+  // Chosen by the coordinator. It goes up with each Speak of a connection.
+  uint32 speak = 4 [(buf.validate.field).uint32.gte = 1];
+}
+
+message SpeakDown {
+  oneof kind {
+    SpeakStart start = 1;
+    Audio audio = 2;
+  }
+}
+
+message SpeakUp {
+  // How much was really played, so far.
+  uint32 played_ms = 1;
+  // Absent while the audio is still playing.
+  optional PlaybackEnd end = 2 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  // 0 if no keyword stopped it, or if the satellite does not describe its keywords.
+  uint32 keyword_id = 3;
+}
+
+message StopSpeakingRequest {
+  // Stops the Speak with this number, and all before it, also if one has not arrived yet.
+  uint32 speak = 1 [(buf.validate.field).uint32.gte = 1];
+}
+
+message StopSpeakingResponse {}
+
+message StartListeningRequest {
+  ListenRequest listen = 1 [(buf.validate.field).required = true];
+}
+
+message StartListeningResponse {
+  // False if it cannot listen now.
+  bool started = 1;
+}
+
+// Unknown: ignore it, and keep the last one.
+enum State {
+  STATE_UNSPECIFIED = 0;
+  // Nothing is going on.
+  STATE_IDLE = 1;
+  STATE_LISTENING = 2;
+  STATE_THINKING = 3;
+  STATE_SPEAKING = 4;
+  STATE_DONE = 5;
+  STATE_FAILED = 6;
+}
+
+message ShowStateRequest {
+  State state = 1 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+}
+
+message ShowStateResponse {}

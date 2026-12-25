@@ -44,6 +44,7 @@ Both contracts describe what [four example conversations](conversations/make.py)
 | `fields` | Do both contracts have the same fields? Otherwise the rest is not fair | `tools/compare.py` |
 | `sizes` | Is every example message valid in both, and how large is it? | `tools/compare.py` |
 | `messages` | Are wrong messages refused? | `tools/compare.py` |
+| `newer` | Does today's contract accept messages from a newer version? | `tools/compare.py` |
 | `mistakes` | Are mistakes in the contract noticed? Are breaking changes noticed? | `tools/compare.py` |
 | `generated` | Does generated code work in Go, Python and Rust? | `go/check`, `tools/pydantic_check.py` |
 | `overhead` | How large is a whole encrypted packet? | `../core/examples/overhead.rs` |
@@ -62,6 +63,15 @@ Both contracts describe what [four example conversations](conversations/make.py)
 - that a private answer must not be kept
 
 **These need written rules and conformance tests, whichever format is chosen.** The examples here can be the first tests.
+
+## Limits can block later versions
+
+**The contract refuses most additions from a newer version,** although protobuf can read them. `defined_only` refuses a new enum value, and `required` on a `oneof` refuses a new kind of message. `buf breaking` calls a new enum value safe, because it does not look at this.
+
+The real specification needs one of these, which are not built or tested:
+
+- strict checks when sending, and looser ones when receiving
+- a contract without these two rules, and a written rule for what a receiver does with something unknown
 
 ## What is left to do by hand
 

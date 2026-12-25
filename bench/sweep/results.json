@@ -1,0 +1,3522 @@
+{
+ "relay_late_ms": 9.957,
+ "pooled": {
+  "all": {
+   "networks": 48,
+   "tcp": {
+    "bad_audio": 0.1757,
+    "stop_p95": 319.13369,
+    "stop_p99": 700.11071,
+    "stops": 5760,
+    "chunks": 120096
+   },
+   "quic-datagram": {
+    "bad_audio": 0.14547,
+    "stop_p95": 275.07619,
+    "stop_p99": 536.0375,
+    "stops": 5760,
+    "chunks": 120096
+   },
+   "coap-resend": {
+    "bad_audio": 0.09562,
+    "stop_p95": "never",
+    "stop_p99": "never",
+    "stops": 5760,
+    "chunks": 120096
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.09526,
+    "stop_p95": 381.84236,
+    "stop_p99": 1888.98256,
+    "stops": 5760,
+    "chunks": 120096
+   }
+  },
+  "ordinary": {
+   "networks": 10,
+   "tcp": {
+    "bad_audio": 0.08757,
+    "stop_p95": 65.6612,
+    "stop_p99": 245.12616,
+    "stops": 1200,
+    "chunks": 25020
+   },
+   "quic-datagram": {
+    "bad_audio": 0.00464,
+    "stop_p95": 23.71098,
+    "stop_p99": 95.89622,
+    "stops": 1200,
+    "chunks": 25020
+   },
+   "coap-resend": {
+    "bad_audio": 0.0028,
+    "stop_p95": "never",
+    "stop_p99": "never",
+    "stops": 1200,
+    "chunks": 25020
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.0022,
+    "stop_p95": 341.6993,
+    "stop_p99": 5686.88312,
+    "stops": 1200,
+    "chunks": 25020
+   }
+  },
+  "ordinary, busy": {
+   "networks": 20,
+   "tcp": {
+    "bad_audio": 0.15965,
+    "stop_p95": 288.03147,
+    "stop_p99": 435.24714,
+    "stops": 2400,
+    "chunks": 50040
+   },
+   "quic-datagram": {
+    "bad_audio": 0.1481,
+    "stop_p95": 258.20715,
+    "stop_p99": 412.04655,
+    "stops": 2400,
+    "chunks": 50040
+   },
+   "coap-resend": {
+    "bad_audio": 0.10242,
+    "stop_p95": 2269.8766,
+    "stop_p99": "never",
+    "stops": 2400,
+    "chunks": 50040
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.10306,
+    "stop_p95": 278.49314,
+    "stop_p99": 427.35461,
+    "stops": 2400,
+    "chunks": 50040
+   }
+  },
+  "poor": {
+   "networks": 14,
+   "tcp": {
+    "bad_audio": 0.27038,
+    "stop_p95": 487.46112,
+    "stop_p99": 1016.49738,
+    "stops": 1680,
+    "chunks": 35028
+   },
+   "quic-datagram": {
+    "bad_audio": 0.24355,
+    "stop_p95": 400.51375,
+    "stop_p99": 779.2995,
+    "stops": 1680,
+    "chunks": 35028
+   },
+   "coap-resend": {
+    "bad_audio": 0.14842,
+    "stop_p95": "never",
+    "stop_p99": "never",
+    "stops": 1680,
+    "chunks": 35028
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.14959,
+    "stop_p95": 777.5039,
+    "stop_p99": 2985.60798,
+    "stops": 1680,
+    "chunks": 35028
+   }
+  },
+  "poor, busy": {
+   "networks": 4,
+   "tcp": {
+    "bad_audio": 0.14488,
+    "stop_p95": 300.25395,
+    "stop_p99": 612.31532,
+    "stops": 480,
+    "chunks": 10008
+   },
+   "quic-datagram": {
+    "bad_audio": 0.14109,
+    "stop_p95": 297.86937,
+    "stop_p99": 657.38239,
+    "stops": 480,
+    "chunks": 10008
+   },
+   "coap-resend": {
+    "bad_audio": 0.10891,
+    "stop_p95": 1954.69597,
+    "stop_p99": 2767.75847,
+    "stops": 480,
+    "chunks": 10008
+   },
+   "coap-resend-fast": {
+    "bad_audio": 0.09872,
+    "stop_p95": 373.45754,
+    "stop_p99": 840.2479,
+    "stops": 480,
+    "chunks": 10008
+   }
+  }
+ },
+ "networks": [
+  {
+   "settings": {
+    "every": 1180.0,
+    "lasts": 11.7,
+    "delay": 7.79,
+    "badloss": 0.0128,
+    "loss": 0.0129,
+    "queue": 148.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.1,
+    10.9
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.14428,
+     "stop_p95": 154.04155,
+     "stop_p99": 392.65642,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.08473,
+     "stop_p95": 158.07524,
+     "stop_p99": 322.99401,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.01479,
+     "stop_p95": 3330.04477,
+     "stop_p99": 5557.19542,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.01599,
+     "stop_p95": 148.71722,
+     "stop_p99": 164.26093,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     2,
+     2
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 250.0,
+    "lasts": 54.5,
+    "delay": 24.4,
+    "badloss": 0.0231,
+    "loss": 0.00011,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    5.1,
+    33.9,
+    143.4
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 37.04958,
+     "stop_p99": 62.0152,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 37.39752,
+     "stop_p99": 55.58174,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 31.73633,
+     "stop_p99": 54.63662,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 33.75569,
+     "stop_p99": 61.00663,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     0
+    ],
+    "coap-resend against tcp": [
+     0,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 5580.0,
+    "lasts": 253.0,
+    "delay": 76.3,
+    "badloss": 0.0414,
+    "loss": 0.00018,
+    "queue": 242.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.8,
+    7.6,
+    235.1
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.26219,
+     "stop_p95": 255.15039,
+     "stop_p99": 275.87717,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.17306,
+     "stop_p95": 262.536,
+     "stop_p99": 282.92631,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.14069,
+     "stop_p95": 2563.03536,
+     "stop_p99": 3869.75526,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.20624,
+     "stop_p95": 249.30317,
+     "stop_p99": 274.86809,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     1
+    ],
+    "coap-resend against tcp": [
+     1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     -1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 35.8,
+    "lasts": 19.6,
+    "delay": 239.0,
+    "badloss": 0.0743,
+    "loss": 0.00029,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    5.8,
+    619.0,
+    1711.8
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.61831,
+     "stop_p95": 1153.87986,
+     "stop_p99": 2381.93958,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.80655,
+     "stop_p95": 779.2995,
+     "stop_p99": 1269.24219,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.6307,
+     "stop_p95": 4873.6593,
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.6223,
+     "stop_p95": 959.57134,
+     "stop_p99": 1385.89407,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     1,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     0,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 801.0,
+    "lasts": 90.8,
+    "delay": 1.05,
+    "badloss": 0.133,
+    "loss": 0.00046,
+    "queue": 398.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.8,
+    7.4,
+    11.2
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.70424,
+     "stop_p95": 455.51001,
+     "stop_p99": 951.34965,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.76619,
+     "stop_p95": 425.92226,
+     "stop_p99": 461.93751,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.51519,
+     "stop_p95": 2474.83981,
+     "stop_p99": 2765.27772,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.46882,
+     "stop_p95": 424.75567,
+     "stop_p99": 501.16613,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 169.0,
+    "lasts": 422.0,
+    "delay": 3.28,
+    "badloss": 0.239,
+    "loss": 0.00075,
+    "queue": 0.0
+   },
+   "group": "ordinary",
+   "round_trip_ms": [
+    7.6,
+    18.1,
+    33.5
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.51119,
+     "stop_p95": 435.20632,
+     "stop_p99": 1132.3766,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.02478,
+     "stop_p95": 72.51515,
+     "stop_p99": 152.10846,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.00959,
+     "stop_p95": "never",
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.00719,
+     "stop_p95": 3628.84701,
+     "stop_p99": 6400.54156,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 1,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     1,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     2,
+     2
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 3790.0,
+    "lasts": 5.29,
+    "delay": 10.2,
+    "badloss": 0.43,
+    "loss": 0.00121,
+    "queue": 26.6
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    6.9,
+    9.9
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 27.52503,
+     "stop_p99": 31.14802,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 27.2949,
+     "stop_p99": 29.30353,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 350.4116,
+     "stop_p99": 1999.72605,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 28.10528,
+     "stop_p99": 30.67438,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 77.9,
+    "lasts": 24.6,
+    "delay": 32.1,
+    "badloss": 0.014,
+    "loss": 0.00196,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    5.3,
+    61.7,
+    215.9
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 39.90991,
+     "stop_p99": 96.82508,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 56.6461,
+     "stop_p99": 97.30401,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 68.07392,
+     "stop_p99": 93.51708,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 57.11112,
+     "stop_p99": 95.70781,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     0
+    ],
+    "coap-resend against tcp": [
+     0,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 1740.0,
+    "lasts": 114.0,
+    "delay": 100.0,
+    "badloss": 0.0251,
+    "loss": 0.00318,
+    "queue": 43.7
+   },
+   "group": "poor, busy",
+   "round_trip_ms": [
+    4.8,
+    7.9,
+    388.8
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.03118,
+     "stop_p95": 118.71625,
+     "stop_p99": 286.72604,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.02238,
+     "stop_p95": 84.04141,
+     "stop_p99": 297.86937,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.02158,
+     "stop_p95": 369.49533,
+     "stop_p99": 1954.69597,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.02038,
+     "stop_p95": 121.32206,
+     "stop_p99": 325.98053,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     0
+    ],
+    "coap-resend against tcp": [
+     -1,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 368.0,
+    "lasts": 8.83,
+    "delay": 1.31,
+    "badloss": 0.045,
+    "loss": 0.00515,
+    "queue": 0.0
+   },
+   "group": "ordinary",
+   "round_trip_ms": [
+    4.7,
+    7.1,
+    10.2
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 5.93461,
+     "stop_p99": 7.10139,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 4.5147,
+     "stop_p99": 6.69172,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 4.90686,
+     "stop_p99": 6.92349,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 4.42945,
+     "stop_p99": 7.79093,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     0
+    ],
+    "coap-resend against tcp": [
+     0,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 8230.0,
+    "lasts": 41.0,
+    "delay": 4.11,
+    "badloss": 0.0808,
+    "loss": 0.00833,
+    "queue": 71.7
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.0,
+    10.2
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 75.49625,
+     "stop_p99": 80.74867,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0012,
+     "stop_p95": 72.53959,
+     "stop_p99": 195.26713,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 1759.95426,
+     "stop_p99": 2503.07611,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0004,
+     "stop_p95": 71.51444,
+     "stop_p99": 74.79933,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     0
+    ],
+    "coap-resend against tcp": [
+     -1,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 22.0,
+    "lasts": 190.0,
+    "delay": 12.9,
+    "badloss": 0.145,
+    "loss": 0.0135,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    20.2,
+    62.6,
+    121.2
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.23821,
+     "stop_p95": 266.07232,
+     "stop_p99": 355.44713,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.01599,
+     "stop_p95": 116.91437,
+     "stop_p99": 240.41534,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0024,
+     "stop_p95": "never",
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0052,
+     "stop_p95": 300.29766,
+     "stop_p99": 1428.39718,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 1,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     1,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     2,
+     2
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 493.0,
+    "lasts": 14.7,
+    "delay": 40.3,
+    "badloss": 0.26,
+    "loss": 0.00011,
+    "queue": 118.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.3,
+    100.7
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.01519,
+     "stop_p95": 123.26802,
+     "stop_p99": 146.50567,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.01679,
+     "stop_p95": 121.48461,
+     "stop_p99": 159.19454,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.00839,
+     "stop_p95": 540.40302,
+     "stop_p99": 2131.38714,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.00839,
+     "stop_p95": 127.10764,
+     "stop_p99": 223.38605,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     1,
+     -1
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     2
+    ],
+    "coap-resend against tcp": [
+     2,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 104.0,
+    "lasts": 68.4,
+    "delay": 126.0,
+    "badloss": 0.467,
+    "loss": 0.00018,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    6.2,
+    353.6,
+    911.4
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.38489,
+     "stop_p95": 473.77714,
+     "stop_p99": 760.40023,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.31095,
+     "stop_p95": 400.51375,
+     "stop_p99": 870.42406,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.19464,
+     "stop_p95": "never",
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.19145,
+     "stop_p95": 1087.89906,
+     "stop_p99": 2845.14542,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     2,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 2330.0,
+    "lasts": 317.0,
+    "delay": 1.65,
+    "badloss": 0.0152,
+    "loss": 0.0003,
+    "queue": 193.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.9,
+    7.8,
+    13.7
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.05316,
+     "stop_p95": 209.86315,
+     "stop_p99": 240.97605,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.07594,
+     "stop_p95": 196.29303,
+     "stop_p99": 205.94426,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.04516,
+     "stop_p95": 195.31861,
+     "stop_p99": 212.40906,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.05835,
+     "stop_p95": 188.36732,
+     "stop_p99": 200.71943,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     -1
+    ],
+    "coap-resend against tcp": [
+     0,
+     1
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 47.9,
+    "lasts": 6.28,
+    "delay": 5.17,
+    "badloss": 0.0273,
+    "loss": 0.00048,
+    "queue": 0.0
+   },
+   "group": "ordinary",
+   "round_trip_ms": [
+    4.9,
+    8.7,
+    30.2
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 6.37401,
+     "stop_p99": 11.37608,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 11.20543,
+     "stop_p99": 44.94248,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 10.14898,
+     "stop_p99": 1541.04781,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 9.41464,
+     "stop_p99": 13.03835,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     0
+    ],
+    "coap-resend against tcp": [
+     0,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 1070.0,
+    "lasts": 29.1,
+    "delay": 16.2,
+    "badloss": 0.0489,
+    "loss": 0.00078,
+    "queue": 317.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.3,
+    39.9
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.35931,
+     "stop_p95": 328.54131,
+     "stop_p99": 357.77014,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.32574,
+     "stop_p95": 313.09653,
+     "stop_p99": 349.63525,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.39688,
+     "stop_p95": 579.79348,
+     "stop_p99": 1751.59341,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.29856,
+     "stop_p95": 342.91629,
+     "stop_p99": 388.32727,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     0
+    ],
+    "coap-resend against tcp": [
+     -1,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 227.0,
+    "lasts": 135.0,
+    "delay": 50.6,
+    "badloss": 0.0878,
+    "loss": 0.00127,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    6.0,
+    138.2,
+    368.6
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.02598,
+     "stop_p95": 176.36324,
+     "stop_p99": 349.56007,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.02358,
+     "stop_p95": 120.62285,
+     "stop_p99": 175.99186,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.01319,
+     "stop_p95": 1306.3965,
+     "stop_p99": 2568.72586,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.01359,
+     "stop_p95": 121.00814,
+     "stop_p99": 212.34965,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     -1,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     2
+    ],
+    "coap-resend against tcp": [
+     -1,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 5070.0,
+    "lasts": 10.5,
+    "delay": 158.0,
+    "badloss": 0.158,
+    "loss": 0.00205,
+    "queue": 21.2
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    6.9,
+    10.0
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.00919,
+     "stop_p95": 23.76323,
+     "stop_p99": 255.95907,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.00759,
+     "stop_p95": 23.24519,
+     "stop_p99": 361.29739,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.00799,
+     "stop_p95": 744.98838,
+     "stop_p99": 2130.49279,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.00879,
+     "stop_p95": 23.33333,
+     "stop_p99": 387.77417,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 32.5,
+    "lasts": 48.6,
+    "delay": 2.08,
+    "badloss": 0.283,
+    "loss": 0.00332,
+    "queue": 0.0
+   },
+   "group": "ordinary",
+   "round_trip_ms": [
+    6.3,
+    12.8,
+    22.4
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.34492,
+     "stop_p95": 241.96162,
+     "stop_p99": 261.9603,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.00919,
+     "stop_p95": 58.92852,
+     "stop_p99": 132.95679,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.00679,
+     "stop_p95": "never",
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0048,
+     "stop_p95": "never",
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 1,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     1,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 727.0,
+    "lasts": 226.0,
+    "delay": 6.49,
+    "badloss": 0.508,
+    "loss": 0.00538,
+    "queue": 34.7
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    5.2,
+    16.4,
+    47.1
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.33693,
+     "stop_p95": 435.24714,
+     "stop_p99": 1158.90472,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.19265,
+     "stop_p95": 226.54267,
+     "stop_p99": 617.07547,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.05635,
+     "stop_p95": "never",
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.04836,
+     "stop_p95": 559.41635,
+     "stop_p99": 896.01504,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     1,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     2,
+     2
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 154.0,
+    "lasts": 17.5,
+    "delay": 20.3,
+    "badloss": 0.0165,
+    "loss": 0.0087,
+    "queue": 0.0
+   },
+   "group": "ordinary",
+   "round_trip_ms": [
+    4.9,
+    9.6,
+    99.9
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 25.55927,
+     "stop_p99": 65.6612,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 22.97808,
+     "stop_p99": 61.08949,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 25.88103,
+     "stop_p99": 357.33611,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 30.4063,
+     "stop_p99": 256.31389,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     0
+    ],
+    "coap-resend against tcp": [
+     0,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 3440.0,
+    "lasts": 81.1,
+    "delay": 63.6,
+    "badloss": 0.0296,
+    "loss": 0.0141,
+    "queue": 57.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.3,
+    125.7
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.01199,
+     "stop_p95": 63.82482,
+     "stop_p99": 291.73006,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0052,
+     "stop_p95": 61.52596,
+     "stop_p99": 188.60928,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.004,
+     "stop_p95": 1183.90459,
+     "stop_p99": 2065.69385,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.004,
+     "stop_p95": 62.14823,
+     "stop_p99": 289.99767,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 1,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 70.7,
+    "lasts": 376.0,
+    "delay": 199.0,
+    "badloss": 0.0532,
+    "loss": 0.00012,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    211.5,
+    856.7,
+    1765.6
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.6251,
+     "stop_p95": 764.57365,
+     "stop_p99": 1582.71506,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.7474,
+     "stop_p95": 686.68464,
+     "stop_p99": 952.02398,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.44564,
+     "stop_p95": "never",
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.46083,
+     "stop_p95": 990.5375,
+     "stop_p99": 1266.25416,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 1580.0,
+    "lasts": 7.44,
+    "delay": 2.61,
+    "badloss": 0.0955,
+    "loss": 0.00019,
+    "queue": 93.6
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.0,
+    10.0
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 96.2429,
+     "stop_p99": 98.98593,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 93.34494,
+     "stop_p99": 99.2068,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 99.47449,
+     "stop_p99": 1717.07831,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 97.68809,
+     "stop_p99": 101.37418,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     0
+    ],
+    "coap-resend against tcp": [
+     -1,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 334.0,
+    "lasts": 34.6,
+    "delay": 8.16,
+    "badloss": 0.171,
+    "loss": 0.00031,
+    "queue": 0.0
+   },
+   "group": "ordinary",
+   "round_trip_ms": [
+    4.9,
+    8.5,
+    42.4
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0024,
+     "stop_p95": 12.07959,
+     "stop_p99": 229.33182,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 13.28216,
+     "stop_p99": 86.93774,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 1631.28454,
+     "stop_p99": 2136.34168,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 15.01319,
+     "stop_p99": 267.95168,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 7470.0,
+    "lasts": 160.0,
+    "delay": 25.5,
+    "badloss": 0.307,
+    "loss": 0.00051,
+    "queue": 154.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.2,
+    50.7
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.01719,
+     "stop_p95": 159.65698,
+     "stop_p99": 167.72032,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.03038,
+     "stop_p95": 161.07206,
+     "stop_p99": 204.93945,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.00719,
+     "stop_p95": 218.99899,
+     "stop_p99": 2086.5986,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.00759,
+     "stop_p95": 162.99225,
+     "stop_p99": 257.39392,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": -1,
+    "coap-resend against tcp": 1,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     -1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 26.8,
+    "lasts": 12.4,
+    "delay": 79.9,
+    "badloss": 0.552,
+    "loss": 0.00082,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    5.6,
+    193.6,
+    562.1
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.24181,
+     "stop_p95": 427.97338,
+     "stop_p99": 583.49849,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.15468,
+     "stop_p95": 318.9033,
+     "stop_p99": 462.67322,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.07714,
+     "stop_p95": "never",
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.07394,
+     "stop_p95": 2219.3866,
+     "stop_p99": 5065.85164,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     2
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 598.0,
+    "lasts": 57.6,
+    "delay": 250.0,
+    "badloss": 0.0101,
+    "loss": 0.00132,
+    "queue": 252.0
+   },
+   "group": "poor, busy",
+   "round_trip_ms": [
+    4.8,
+    9.3,
+    1138.1
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.40368,
+     "stop_p95": 501.4613,
+     "stop_p99": 618.82835,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.39648,
+     "stop_p95": 527.78034,
+     "stop_p99": 748.307,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.3801,
+     "stop_p95": 1378.61491,
+     "stop_p99": 2333.61093,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.34013,
+     "stop_p95": 663.64172,
+     "stop_p99": 840.2479,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     0
+    ],
+    "coap-resend against tcp": [
+     -1,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 127.0,
+    "lasts": 268.0,
+    "delay": 1.1,
+    "badloss": 0.0182,
+    "loss": 0.00214,
+    "queue": 0.0
+   },
+   "group": "ordinary",
+   "round_trip_ms": [
+    5.9,
+    9.9,
+    15.1
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 6.75476,
+     "stop_p99": 228.44073,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 6.81256,
+     "stop_p99": 35.3664,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 8.18443,
+     "stop_p99": 2442.76914,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 5.93965,
+     "stop_p99": 218.59266,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     1,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     1
+    ],
+    "coap-resend against tcp": [
+     1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 2830.0,
+    "lasts": 20.7,
+    "delay": 3.43,
+    "badloss": 0.0326,
+    "loss": 0.00347,
+    "queue": 413.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.0,
+    10.2
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.54117,
+     "stop_p95": 410.46224,
+     "stop_p99": 452.19562,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.56115,
+     "stop_p95": 397.48565,
+     "stop_p99": 456.7666,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.4952,
+     "stop_p95": 430.20685,
+     "stop_p99": 552.98268,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.46603,
+     "stop_p95": 432.85514,
+     "stop_p99": 495.7309,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     0
+    ],
+    "coap-resend against tcp": [
+     0,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 58.2,
+    "lasts": 96.1,
+    "delay": 10.7,
+    "badloss": 0.0585,
+    "loss": 0.00562,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    9.9,
+    44.3,
+    95.2
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.00799,
+     "stop_p95": 33.51167,
+     "stop_p99": 249.83407,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0012,
+     "stop_p95": 29.76531,
+     "stop_p99": 92.74257,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 2710.95333,
+     "stop_p99": 3654.07239,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 36.45278,
+     "stop_p99": 252.49307,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 1,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     1,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 1300.0,
+    "lasts": 446.0,
+    "delay": 33.6,
+    "badloss": 0.105,
+    "loss": 0.00909,
+    "queue": 27.6
+   },
+   "group": "poor, busy",
+   "round_trip_ms": [
+    5.3,
+    67.8,
+    225.8
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.09073,
+     "stop_p95": 124.36985,
+     "stop_p99": 263.01776,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.07714,
+     "stop_p95": 58.85294,
+     "stop_p99": 129.53744,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0052,
+     "stop_p95": 2323.85352,
+     "stop_p99": 2936.56465,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0044,
+     "stop_p95": 290.29561,
+     "stop_p99": 1155.38825,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 1,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     1,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     2,
+     2
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 275.0,
+    "lasts": 5.6,
+    "delay": 105.0,
+    "badloss": 0.188,
+    "loss": 0.0147,
+    "queue": 0.0
+   },
+   "group": "ordinary",
+   "round_trip_ms": [
+    4.7,
+    7.2,
+    177.0
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.01119,
+     "stop_p95": 5.08222,
+     "stop_p99": 96.9734,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.01239,
+     "stop_p95": 50.88022,
+     "stop_p99": 168.12095,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.01159,
+     "stop_p95": 1039.62992,
+     "stop_p99": 1991.45029,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.00999,
+     "stop_p95": 6.02131,
+     "stop_p99": 207.77779,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     -1
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 6150.0,
+    "lasts": 26.0,
+    "delay": 1.38,
+    "badloss": 0.338,
+    "loss": 0.00012,
+    "queue": 45.4
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.0,
+    9.8
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0004,
+     "stop_p95": 44.59021,
+     "stop_p99": 47.30197,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 45.42353,
+     "stop_p99": 53.08657,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 45.7739,
+     "stop_p99": 47.62283,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0004,
+     "stop_p95": 45.97944,
+     "stop_p99": 48.01701,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     0
+    ],
+    "coap-resend against tcp": [
+     0,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 39.5,
+    "lasts": 121.0,
+    "delay": 4.31,
+    "badloss": 0.011,
+    "loss": 0.0002,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    8.7,
+    22.7,
+    43.0
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0004,
+     "stop_p95": 15.44992,
+     "stop_p99": 234.21424,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 19.94336,
+     "stop_p99": 72.67376,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 16.28545,
+     "stop_p99": 1925.30776,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 13.03529,
+     "stop_p99": 23.91817,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     1
+    ],
+    "coap-resend against tcp": [
+     0,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 883.0,
+    "lasts": 9.34,
+    "delay": 13.5,
+    "badloss": 0.0197,
+    "loss": 0.00033,
+    "queue": 74.4
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.1,
+    12.0
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 74.15927,
+     "stop_p99": 81.07489,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 77.4616,
+     "stop_p99": 80.79327,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 74.36142,
+     "stop_p99": 78.16851,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 73.69455,
+     "stop_p99": 78.34613,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     0
+    ],
+    "coap-resend against tcp": [
+     0,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 187.0,
+    "lasts": 43.4,
+    "delay": 42.2,
+    "badloss": 0.0354,
+    "loss": 0.00053,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    5.1,
+    60.0,
+    254.2
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0016,
+     "stop_p95": 60.58105,
+     "stop_p99": 120.46479,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0016,
+     "stop_p95": 80.45655,
+     "stop_p99": 96.59015,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0016,
+     "stop_p95": 1172.88639,
+     "stop_p99": 2608.16291,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0012,
+     "stop_p95": 69.73726,
+     "stop_p99": 132.16103,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 4170.0,
+    "lasts": 201.0,
+    "delay": 132.0,
+    "badloss": 0.0636,
+    "loss": 0.00085,
+    "queue": 122.0
+   },
+   "group": "poor, busy",
+   "round_trip_ms": [
+    4.8,
+    7.6,
+    414.1
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.05396,
+     "stop_p95": 180.09742,
+     "stop_p99": 763.34752,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.06835,
+     "stop_p95": 137.47893,
+     "stop_p99": 216.85994,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.02878,
+     "stop_p95": 1568.68064,
+     "stop_p99": 2767.75847,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.02998,
+     "stop_p95": 150.31938,
+     "stop_p99": 308.61514,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     2,
+     1
+    ],
+    "coap-resend against tcp": [
+     2,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 85.8,
+    "lasts": 15.6,
+    "delay": 1.73,
+    "badloss": 0.114,
+    "loss": 0.00138,
+    "queue": 0.0
+   },
+   "group": "ordinary",
+   "round_trip_ms": [
+    4.9,
+    8.1,
+    14.9
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.006,
+     "stop_p95": 6.47442,
+     "stop_p99": 237.16776,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 6.61273,
+     "stop_p99": 48.64176,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 1994.08111,
+     "stop_p99": 3016.75446,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 6.23358,
+     "stop_p99": 262.23466,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 1,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 1920.0,
+    "lasts": 72.4,
+    "delay": 5.41,
+    "badloss": 0.205,
+    "loss": 0.00224,
+    "queue": 200.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.3,
+    19.6
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.22702,
+     "stop_p95": 194.56562,
+     "stop_p99": 655.58042,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.17826,
+     "stop_p95": 209.40975,
+     "stop_p99": 440.17522,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.06275,
+     "stop_p95": 1257.21492,
+     "stop_p99": 2297.5522,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.09432,
+     "stop_p95": 211.36071,
+     "stop_p99": 431.33771,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     2,
+     1
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 406.0,
+    "lasts": 336.0,
+    "delay": 16.9,
+    "badloss": 0.368,
+    "loss": 0.00363,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    6.6,
+    55.8,
+    134.2
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.39968,
+     "stop_p95": 383.25252,
+     "stop_p99": 683.58902,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.18385,
+     "stop_p95": 191.98031,
+     "stop_p99": 311.53305,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.04556,
+     "stop_p95": "never",
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.04836,
+     "stop_p95": 3432.67038,
+     "stop_p99": 6069.28442,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 1,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     1,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     2,
+     2
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 9070.0,
+    "lasts": 6.64,
+    "delay": 53.0,
+    "badloss": 0.012,
+    "loss": 0.00587,
+    "queue": 329.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    6.9,
+    9.8
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.4984,
+     "stop_p95": 352.40589,
+     "stop_p99": 392.6492,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.54317,
+     "stop_p95": 339.10357,
+     "stop_p99": 394.18862,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.29337,
+     "stop_p95": 2066.72309,
+     "stop_p99": 3072.16505,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.3749,
+     "stop_p95": 291.30752,
+     "stop_p99": 357.30768,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     2,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 21.0,
+    "lasts": 30.8,
+    "delay": 166.0,
+    "badloss": 0.0215,
+    "loss": 0.0095,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    63.8,
+    601.0,
+    1378.8
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.61631,
+     "stop_p95": 553.19789,
+     "stop_p99": 933.58332,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.58793,
+     "stop_p95": 527.32112,
+     "stop_p99": 781.09679,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.54117,
+     "stop_p95": 2920.88025,
+     "stop_p99": 3868.25289,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.55715,
+     "stop_p95": 708.45251,
+     "stop_p99": 1002.51297,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 469.0,
+    "lasts": 143.0,
+    "delay": 2.17,
+    "badloss": 0.0385,
+    "loss": 0.0154,
+    "queue": 22.0
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    5.1,
+    9.4,
+    19.2
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.01119,
+     "stop_p95": 23.4808,
+     "stop_p99": 27.71307,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 22.96355,
+     "stop_p99": 80.13025,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 4041.40979,
+     "stop_p99": 7412.72936,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 24.82305,
+     "stop_p99": 276.0894,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 1,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     1
+    ],
+    "coap-resend against tcp": [
+     -1,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 99.3,
+    "lasts": 11.1,
+    "delay": 6.8,
+    "badloss": 0.0692,
+    "loss": 0.00013,
+    "queue": 0.0
+   },
+   "group": "ordinary",
+   "round_trip_ms": [
+    4.9,
+    8.6,
+    36.6
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0,
+     "stop_p95": 5.3554,
+     "stop_p99": 14.32208,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 12.73829,
+     "stop_p99": 25.45333,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0,
+     "stop_p95": 19.32986,
+     "stop_p99": 1755.90052,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 17.49873,
+     "stop_p99": 37.89037,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 0,
+    "coap-resend against tcp": 0,
+    "coap-resend-fast against coap-resend": 0
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     0,
+     1
+    ],
+    "coap-resend against tcp": [
+     0,
+     -1
+    ],
+    "coap-resend-fast against coap-resend": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 2220.0,
+    "lasts": 51.4,
+    "delay": 21.3,
+    "badloss": 0.124,
+    "loss": 0.00021,
+    "queue": 36.1
+   },
+   "group": "ordinary, busy",
+   "round_trip_ms": [
+    4.7,
+    7.2,
+    44.7
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.0012,
+     "stop_p95": 37.31463,
+     "stop_p99": 54.42163,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.0,
+     "stop_p95": 38.26134,
+     "stop_p99": 42.49082,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.0004,
+     "stop_p95": 911.67265,
+     "stop_p99": 2137.14627,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.0,
+     "stop_p95": 38.19283,
+     "stop_p99": 42.03132,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 0,
+    "quic-datagram against coap-resend": 1,
+    "coap-resend against tcp": -1,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     0
+    ],
+    "quic-datagram against coap-resend": [
+     1,
+     0
+    ],
+    "coap-resend against tcp": [
+     -1,
+     0
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "settings": {
+    "every": 45.7,
+    "lasts": 239.0,
+    "delay": 66.6,
+    "badloss": 0.223,
+    "loss": 0.00034,
+    "queue": 0.0
+   },
+   "group": "poor",
+   "round_trip_ms": [
+    73.9,
+    289.9,
+    593.7
+   ],
+   "measured": {
+    "tcp": {
+     "bad_audio": 0.6251,
+     "stop_p95": 1016.49738,
+     "stop_p99": 2422.63307,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "quic-datagram": {
+     "bad_audio": 0.57594,
+     "stop_p95": 398.20466,
+     "stop_p99": 703.93187,
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend": {
+     "bad_audio": 0.1259,
+     "stop_p95": "never",
+     "stop_p99": "never",
+     "stops": 120,
+     "chunks": 2502
+    },
+    "coap-resend-fast": {
+     "bad_audio": 0.1203,
+     "stop_p95": 737.90189,
+     "stop_p99": 1123.376,
+     "stops": 120,
+     "chunks": 2502
+    }
+   },
+   "verdicts": {
+    "quic-datagram against tcp": 1,
+    "quic-datagram against coap-resend": 2,
+    "coap-resend against tcp": 2,
+    "coap-resend-fast against coap-resend": 1
+   },
+   "each_repeat": {
+    "quic-datagram against tcp": [
+     0,
+     1
+    ],
+    "quic-datagram against coap-resend": [
+     2,
+     2
+    ],
+    "coap-resend against tcp": [
+     2,
+     2
+    ],
+    "coap-resend-fast against coap-resend": [
+     1,
+     1
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{"call": "Announce", "id": 1, "way": "in", "body": {"start": {"id": "pasta-1", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "urgent": true, "repeatUntilStopped": true, "usefulForS": 600}}}
+{"call": "Announce", "id": 1, "way": "in", "body": {"part": {"number": 1, "text": "Your pasta is ready."}}}
+{"call": "ShowState", "id": 2, "way": "in", "body": {"state": "speaking"}}
+{"call": "ShowState", "id": 2, "way": "out", "body": {}}
+{"call": "Synthesize", "id": 3, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "id": 3, "way": "in", "body": {"part": {"number": 1, "text": "Your pasta is ready."}}}
+{"call": "Speak", "id": 4, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 4}}}
+{"call": "Synthesize", "id": 3, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 200}
+{"call": "Speak", "id": 4, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 200}
+{"call": "Speak", "id": 4, "way": "out", "body": {"playedMs": 3400, "end": "button"}}
+{"call": "Announce", "id": 1, "way": "out", "body": {"end": "stopped", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUw==", "number": 1}}}

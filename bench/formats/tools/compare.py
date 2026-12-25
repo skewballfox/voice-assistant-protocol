@@ -223,6 +223,39 @@ CHANGES = [
 ]
 
 
+def newer():
+    """Does today's contract accept a message from a newer version, with something added that it does not know?"""
+    from protovalidate import ValidationError
+
+    p = Proto()
+    pb = p.pb
+    sound = pb.AudioFormat(codec=pb.CODEC_OPUS, sample_rate=16000)
+    start = lambda by, extra=b"": pb.ListenStart.FromString(pb.ListenStart(started_by=by, format=sound).SerializeToString() + extra)
+    # A field that this version does not know: its number, its type (2: bytes), its length and one byte.
+    unknown = lambda number: bytes([number << 3 | 2, 1]) + b"x"
+    cases = [
+        ("Nothing new", pb.ListenUp(start=start(pb.STARTED_BY_BUTTON))),
+        ("A new plain field", pb.ListenUp(start=start(pb.STARTED_BY_BUTTON, unknown(15)))),
+        ("A new enum value: a way to start listening", pb.ListenUp(start=start(9))),
+        ("A new enum value: an audio format", pb.AudioFormat(codec=9, sample_rate=16000)),
+        ("A new enum value: how a handler ends", pb.HandleOut(end=9)),
+        ("A new kind of message from a satellite", pb.ListenUp.FromString(unknown(9))),
+        ("A new kind of message from a handler", pb.HandleOut.FromString(unknown(9))),
+    ]
+    rows = []
+    for what, message in cases:
+        # Reading always works. Only the limits can refuse these messages.
+        message = type(message).FromString(message.SerializeToString())
+        try:
+            p.check(message)
+            rows.append({"case": what, "accepted": True})
+        except ValidationError as e:
+            rows.append({"case": what, "accepted": False, "says": [v.proto.message for v in e.violations]})
+    if not rows[0]["accepted"]:
+        sys.exit(f"a correct message was refused: {rows[0]}")
+    save("newer", rows)
+
+
 def edited(text, edit):
     old, new = edit
     assert text.count(old) == 1, (text.count(old), old)
@@ -434,7 +467,7 @@ def elf(d):
 
 
 if __name__ == "__main__":
-    parts = {f.__name__: f for f in (fields, sizes, messages, mistakes, generated, overhead, device)}
+    parts = {f.__name__: f for f in (fields, sizes, messages, newer, mistakes, generated, overhead, device)}
     for part in sys.argv[1:]:
         parts[part]()
         print("done:", part)

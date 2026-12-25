@@ -23,6 +23,8 @@ pub enum Workload {
     Both,
     /// `talk`, with stop messages from the satellite at random times
     Interrupt,
+    /// `talk`, with stop messages from the registry, so in the same direction as the audio
+    InterruptDown,
     /// Connect again and again
     Connect,
     /// Two satellites hear the same request, and the primary changes halfway
@@ -144,6 +146,19 @@ async fn play(audio: tokio::sync::mpsc::UnboundedSender<Bytes>, case: Case, log:
     }
 }
 
+/// Sends stop messages at random times.
+async fn stops(control: &tokio::sync::mpsc::UnboundedSender<Bytes>, case: &Case, log: &Log) {
+    let mut rng = Rng::new(case.repeat as u64);
+    let end = Instant::now() + Duration::from_secs_f64(case.seconds);
+    loop {
+        sleep(Duration::from_secs_f64(rng.range(0.3, 1.0))).await;
+        if Instant::now() > end {
+            break;
+        }
+        let _ = control.send(numbered(b's', log.sent()));
+    }
+}
+
 async fn hear(mut rx: tokio::sync::mpsc::UnboundedReceiver<In>, audio: Log, control: Log) {
     while let Some(m) = rx.recv().await {
         match m {
@@ -172,12 +187,14 @@ pub fn run(case: &Case) -> Result<Record> {
         return crate::satellites::run(case, profile);
     }
     let (up, down, stop, hello) = (Log::default(), Log::default(), Log::default(), Log::default());
+    let stop_down = case.workload == Workload::InterruptDown;
     let (l1, l2) = ((up.clone(), down.clone(), stop.clone(), hello.clone()), (up.clone(), down.clone(), stop.clone(), hello.clone()));
     let (ready, wait_ready) = tokio::sync::oneshot::channel::<()>();
     let (up_on, down_on, stop_on) = match case.workload {
         Workload::Listen => (true, false, false),
         Workload::Talk => (false, true, false),
         Workload::Both => (true, true, false),
+        Workload::InterruptDown => (false, true, false),
         _ => (false, true, true),
     };
     let connects = if case.workload == Workload::Connect { (case.seconds / 0.5).ceil() as u16 } else { 0 };
@@ -210,7 +227,7 @@ pub fn run(case: &Case) -> Result<Record> {
                     .await
                     .context("connecting took too long")??;
             let before = cpu_ms();
-            tokio::spawn(hear(rx, down, Log::default()));
+            tokio::spawn(hear(rx, down, stop.clone()));
             let play = async {
                 if up_on {
                     play(audio.clone(), case.clone(), up).await
@@ -219,17 +236,8 @@ pub fn run(case: &Case) -> Result<Record> {
                 }
             };
             let stops = async {
-                let mut rng = Rng::new(case.repeat as u64);
-                let end = Instant::now() + Duration::from_secs_f64(case.seconds);
-                if !stop_on {
-                    return;
-                }
-                loop {
-                    sleep(Duration::from_secs_f64(rng.range(0.3, 1.0))).await;
-                    if Instant::now() > end {
-                        break;
-                    }
-                    let _ = control.send(numbered(b's', stop.sent()));
+                if stop_on {
+                    stops(&control, case, &stop).await
                 }
             };
             tokio::join!(play, stops);
@@ -269,8 +277,10 @@ pub fn run(case: &Case) -> Result<Record> {
                 up.received(seq as usize);
             }
             let before = cpu_ms();
-            tokio::spawn(hear(link.rx, up, stop));
-            if down_on {
+            tokio::spawn(hear(link.rx, up, stop.clone()));
+            if stop_down {
+                tokio::join!(play(link.audio.clone(), case.clone(), down), stops(&link.control, case, &stop));
+            } else if down_on {
                 play(link.audio.clone(), case.clone(), down).await;
             } else {
                 sleep(Duration::from_secs_f64(case.seconds)).await;

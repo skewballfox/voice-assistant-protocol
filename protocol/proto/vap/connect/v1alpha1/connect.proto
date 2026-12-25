@@ -1,0 +1,161 @@
+// Pairing, and agreeing on versions. Every later version of VAP must still accept these calls.
+// So after v1, this package can only gain optional fields.
+syntax = "proto3";
+package vap.connect.v1alpha1;
+
+import "buf/validate/validate.proto";
+
+// Offered by the coordinator. The first call on every connection.
+service ConnectService {
+  rpc Connect(ConnectRequest) returns (ConnectResponse);
+}
+
+// Offered by the coordinator while the user is adding a component. Allowed without encryption.
+service PairingRequestService {
+  // The coordinator then calls PairingService, at the address that this came from.
+  rpc RequestPairing(RequestPairingRequest) returns (RequestPairingResponse);
+}
+
+// Offered by a component that is waiting to be paired. Allowed without encryption.
+service PairingService {
+  rpc GetPairing(GetPairingRequest) returns (GetPairingResponse);
+  rpc StartPairing(StartPairingRequest) returns (StartPairingResponse);
+  rpc FinishPairing(FinishPairingRequest) returns (FinishPairingResponse);
+}
+
+message ConnectRequest {
+  // The versions of the `vap` package that the component supports, newest first, such as `v1alpha1`.
+  repeated string versions = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 8
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 16
+      }
+    }
+  }];
+  // The longest time that the component may be silent while it is still there.
+  uint32 max_silence_s = 2 [(buf.validate.field).uint32 = {
+    gte: 5
+    lte: 86400
+  }];
+}
+
+// Unknown: the connection was refused.
+enum ConnectResult {
+  CONNECT_RESULT_UNSPECIFIED = 0;
+  CONNECT_RESULT_ACCEPTED = 1;
+  CONNECT_RESULT_NO_COMMON_VERSION = 2;
+  // The user or a rule does not allow this component.
+  CONNECT_RESULT_NOT_ALLOWED = 3;
+  CONNECT_RESULT_TRY_LATER = 4;
+}
+
+message ConnectResponse {
+  ConnectResult result = 1 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  // If accepted: the one version to use. If there is no common version: the versions that the coordinator supports.
+  repeated string versions = 2 [(buf.validate.field).repeated = {
+    max_items: 8
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 16
+      }
+    }
+  }];
+  // The agreed time. It is never longer than `max_silence_s`.
+  uint32 silence_s = 3 [(buf.validate.field).uint32.lte = 86400];
+  // What this coordinator calls the component. Usually the identity made from the component's key, but the coordinator can choose another.
+  string identity = 4 [(buf.validate.field).string.max_bytes = 64];
+  // The UDP port for CoAP over QUIC. Absent if the coordinator does not offer it.
+  uint32 quic_port = 5 [(buf.validate.field).uint32.lte = 65535];
+}
+
+// Unknown: ignore this key.
+enum KeyUse {
+  KEY_USE_UNSPECIFIED = 0;
+  // Every component has this key.
+  KEY_USE_EDHOC = 1;
+  // Only for a component that supports QUIC.
+  KEY_USE_TLS = 2;
+}
+
+message PublicKey {
+  KeyUse use = 1 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  // A P-256 public key in compressed form.
+  bytes key = 2 [(buf.validate.field).bytes.len = 33];
+}
+
+// What each side keeps about the other. The identity is made from the EDHOC key, so it is not here. Sent encrypted, with the key that comes from the pairing code.
+message PairingRecord {
+  // A suggestion for people, used only when pairing. The coordinator keeps the name that people see.
+  string name = 1 [(buf.validate.field).string.max_bytes = 64];
+  // The coordinator sends only the kinds in `key_uses`.
+  repeated PublicKey keys = 2 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 4
+  }];
+}
+
+message RequestPairingRequest {
+  // A name for the user to choose from. It proves nothing, and must not identify the device or its owner.
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 64
+  }];
+}
+
+message RequestPairingResponse {
+  // False if the user is not adding a component now.
+  bool accepted = 1;
+}
+
+message GetPairingRequest {}
+
+message GetPairingResponse {
+  // For making the SPAKE2+ values from the code.
+  bytes salt = 1 [(buf.validate.field).bytes = {
+    min_len: 16
+    max_len: 32
+  }];
+  uint32 iterations = 2 [(buf.validate.field).uint32.gte = 1000];
+  // The kinds of key that the component uses. The coordinator sends only these.
+  repeated KeyUse key_uses = 3 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 4
+  }];
+}
+
+message StartPairingRequest {
+  // SPAKE2+ shareP, from the coordinator.
+  bytes share = 1 [(buf.validate.field).bytes.len = 65];
+}
+
+message StartPairingResponse {
+  // SPAKE2+ shareV and confirmV, from the component.
+  bytes share = 1 [(buf.validate.field).bytes.len = 65];
+  bytes confirm = 2 [(buf.validate.field).bytes.len = 32];
+}
+
+message FinishPairingRequest {
+  // SPAKE2+ confirmP.
+  bytes confirm = 1 [(buf.validate.field).bytes.len = 32];
+  // The coordinator's PairingRecord, encrypted.
+  bytes record = 2 [(buf.validate.field).bytes = {
+    min_len: 1
+    max_len: 512
+  }];
+}
+
+message FinishPairingResponse {
+  // The component's PairingRecord, encrypted.
+  bytes record = 1 [(buf.validate.field).bytes = {
+    min_len: 1
+    max_len: 512
+  }];
+}

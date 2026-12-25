@@ -1,68 +1,139 @@
-Capabilities are meant to be used by all parts of a voice assistant:
+# General rules
 
-* Client: To send information and perform actions
-* Server:  To transform and limit ( in any direction) information, 
-            and answer to information requests and server-related actions
-* Skills: To receive information, ask for actions to be done and request information
+This document says what VAP covers, which roles exist, and the rules that apply to all of them. [README.MD](README.MD) explains the terms and how to read the rules.
 
+## What VAP covers
 
-## Confirmability
+VAP covers a spoken conversation: from someone speaking, to passing on the request, to playing the reply.
 
-CoAP calls messages that must have their arrival confirmed as confirmable,
-some paths have are "Confirmable: Mandatory", otherwise they'll have 
-"Confirmable: Optional".
+| Part | In VAP? |
+|---|---|
+| Audio, keywords, speech services and satellites | Yes |
+| Running the conversation: turns, interruptions, choosing a satellite | Yes |
+| Passing a request to a handler, and its reply | Yes, the exchange only |
+| Understanding a request, and acting on it | No |
+| Lights, sensors, rooms, timers, user accounts, music, firmware updates | No |
+| Showing something on a display, except the text of a reply on the satellite that answers | No. This is the handler's job |
 
-## Architecture
+VAP assumes nothing about the systems around it. It does not depend on any product, smart home system or language model.
 
-All parts of the structure (registries, clients, skills) send and receive messages
-and as so, all of them need to implement both a client and a server. Clients and skills can expect that the only one connecting to them is the server (though be aware of attackers if they are accesible by internet), in the case of skills, the server can send multiple concurrent requests, the skill is free to answer them in any order.
+## Roles
 
-### Grouping
+**Two main roles** take part in the whole conversation:
 
-If a server receives many notifications request from several skills, and they
-target the same client, the server is free to group them by clients and send one
-notification to the client with capabilities from multiple skills.
+| Role | What it does |
+|---|---|
+| **Satellite** | Captures speech and plays replies. It can lack a microphone or a speaker |
+| **Coordinator** | Runs conversations. It chooses which satellites and services to use |
 
-## Errors
+**Four services** each do one job when the coordinator asks:
 
-Error structure:
-* code: int -> Same CoAP code is in return, this might make things easier for the receiver.
-* type: String -> An string with an identifier of what happened.
-* object: Optional\<String> -> What cause the error, not every error has one.
-* docRef: Optional\<String> -> Some online documentation about the error.
+| Service | What it does |
+|---|---|
+| **Keyword detector** | Finds keywords in audio |
+| **Recognizer** | Turns speech into text |
+| **Synthesizer** | Turns text into speech |
+| **Handler** | Takes a request and gives a reply |
 
+- **Roles are not programs.** One program can have several roles. Only the coordinator is always needed.
+- **A service can be in the satellite, in the coordinator, or in a program of its own.** VAP defines messages for it only when it is reached over the network.
+- **The handler is the boundary of VAP.** VAP does not know what a handler does with a request.
+- **A component** is any program or device that connects to a coordinator.
 
-If a client/skill (or a server from them) requires something that is not found:
+Rules:
 
-**Answer** (Code: 404 Not found)
-* code = 404
-* type = "not found"
-* object -> Path that was not found
+- **G1.** Services MUST talk only to the coordinator, and never through VAP to each other or to a satellite. The coordinator MUST NOT tell one service which others exist.
+- **G2.** The coordinator chooses the satellite, the services and the handler. VAP does not say how.
 
+## Shared ideas
 
-If the received data is not valid MsgPack/CBOR:
+| Idea | Meaning |
+|---|---|
+| **Conversation** | One exchange with a person. It can have several turns, and can move between satellites of the same coordinator |
+| **Turn** | One request and its reply. The message `Turn` identifies it |
+| **Context** | Named data that VAP passes on without reading. The message is `ContextItem` |
 
-**Answer** (Code: 400 Bad request)
-* code = 400
-* type = "malformed content"
+- **G3.** The identity of a turn MUST NOT change, also when a request is sent again. `Turn.conversation` is a UUID, as 16 bytes. It MUST be unique everywhere, and not only within one coordinator.
+- **G4.** The name of a context item starts with a domain that its owner controls, such as `example.com/room`. The owner `vap` is reserved for this specification.
+- **G5.** The coordinator MUST set `ContextItem.attached_by` and `Speaker.guessed_by` itself, from the proved identity of the sender. It MUST replace any other value. A coordinator that passes on a request keeps the values from the coordinator before it.
+- **G6.** A component that does not know the name of a context item MUST ignore the item.
+- **G7.** A satellite's identity says which device it is, and not where it is. If the coordinator knows the location, it SHOULD attach it to the request as a context item. A handler can also keep its own list.
 
+## Things that a receiver does not know
 
-If the message lacks a mandatory field:
+These rules let old and new versions work together.
 
-**Answer** (Code: 408 Request Entity Incomplete)
-* code = 408
-* type = "missing field"
-* object -> The field that was lacking
+- **G8.** A sender MUST follow every limit in the contract.
+- **G9.** A receiver MUST check the sizes. It MUST ignore unknown fields, and any message in which no known kind is set.
+- **G10.** For an unknown value of an enum, a receiver MUST do what the comment that starts with "Unknown:" says in the contract. It MUST NOT treat the message as wrong for this reason.
+- **G11.** A component SHOULD use something newer or optional only if the other side has said that it supports it.
+- **G12.** If a handler needs something and nobody can provide it, the coordinator MUST say so. It MUST NOT ignore this.
 
+## Turns
 
-If the message uses a method not registered by the specification (using a put instead of a POST) an implementation CAN return a 405 "Method not allowed".
+- **G13.** A turn ends when its reply was played, was stopped, or could not be played, and not when the handler has finished writing it. The coordinator then MUST tell the handler what was played, with `Played`.
+- **G14.** Every turn MUST end in exactly one way. The person MUST see or hear something at the end, also if a component fails. There is one exception: speech that was not meant for the assistant (`OUTCOME_NOT_ADDRESSED`) ends silently.
+- **G15.** A handler MUST act at most once for each turn.
+- **G16.** An answer MUST go to the handler that asked, also when the handler spoke first.
+- **G17.** A turn that waits for something outside VAP MUST NOT block the satellite. The person can ask something else. The result is spoken later.
+- **G18.** The coordinator decides when a conversation ends. It MUST then tell the handlers that took part, with `EndConversation`.
+- **G19.** Any component that hears audio can report that speech started or ended. The coordinator decides what to do with this, and can choose to trust one source.
 
-If any content format other than "#!TODO: Choose content format code#!":
-**Answer** (Code: 415 Unsupported Content-Format)
+VAP does not set how long a silence ends the speech, how long a conversation stays open, or how to choose between satellites.
 
+## When a component fails or leaves
 
-If an exception/unrecoverable error arise while processing a petition the answer will be 500, if a skill sends a 500 as an answer, the client shall receive a 500 too along with some answer indicating of an error happening.
+- **G20.** If a recognizer, synthesizer or keyword detector disappears, the coordinator MAY use another one.
+- **G21.** If a handler disappears, the coordinator MUST follow this table:
 
-# IP Addresses
+| Situation | What the coordinator does |
+|---|---|
+| The request was never sent | It MAY try another handler |
+| The request was sent, but no ending arrived | It MUST NOT try another handler, because the first may have acted |
+| The same handler returns within the time limit | It sends the same turn again, with `HandleStart.sent_before` |
+| It does not return in time | The turn fails, and the coordinator tells the person that the result is not known |
 
-IP addresses should never be tracked, as they could change due to a network change, or in the case of registries a system might employ several registry nodes, and the one you send the connect request might not be the one the system assigned the skill/client to.
+[HANDLERS.MD](HANDLERS.MD) says what the handler must remember.
+
+## Several coordinators
+
+One coordinator is the recommended setup, but VAP does not require it.
+
+- **G22.** A coordinator that receives a request from another coordinator acts as its handler. The first coordinator still controls the satellite.
+- **G23.** A coordinator that passes on a request MUST keep the turn, and add its own identity, made from its key (P20), to the end of `HandleStart.passed_through`. It also keeps `HandleStart.sent_before`.
+- **G24.** A coordinator that finds itself in the list MUST answer `OUTCOME_NOT_MINE`. If the list is full (8), it MUST NOT pass the request on.
+- **G25.** `HandleStart.time_limit_ms` MUST get shorter at every step.
+- **G26.** A satellite MUST use only one coordinator at a time. It can know others. It MAY change if one fails, or by choice between turns. A conversation does not move with it: the new coordinator starts a new one.
+
+Version 1 does not solve one case: two satellites with different coordinators hear the same person, and both answer.
+
+## Adapters
+
+An adapter connects VAP to another system. It is an ordinary component. It can act as satellites, as a speech service, or as a handler. Nothing in VAP depends on an adapter.
+
+- **G27.** Each device behind an adapter MUST have its own identity and its own connection.
+- **G28.** An adapter MUST set `DescribeRequest.adapter`, and say whether the link behind it is encrypted.
+- **G29.** An adapter MUST claim only what the other side can do. For example, it MUST NOT invent playback reports.
+- **G30.** If an adapter cannot tell whether an action happened, it MUST answer `OUTCOME_FAILED`, and not `OUTCOME_NOT_MINE`.
+- **G31.** An adapter MUST keep the identity of a turn if the other system allows it. If not, it SHOULD refuse a request that matches one that it is still waiting for.
+
+Identifiers from the other system belong in the adapter, or in a context item.
+
+## Small and large devices
+
+The contract must fit a microcontroller, and must not hold back a speaker with a full operating system. So it has a small **core**, and optional **layers**.
+
+Code without a heap often reserves the largest size of every field, also for fields that are not used. So a limit in the core costs memory on every device.
+
+- **G32.** Within a version, no core message of a satellite may grow. Each layer sets its own limits.
+- **G33.** A layer MUST use calls and messages of its own. It MUST NOT add a field to a core message, except for one that says that a component has the layer. The core MUST NOT need a layer, and a layer MUST be used only if both sides have it.
+- **G34.** Without a layer, everything else MUST still work, perhaps less well.
+- **G35.** A component MAY reserve less than the limits for what it sends, and leave out calls for roles and layers that it does not have. For what it receives, it MUST accept the limits in the contract, unless a rule lets it state a smaller one (S30).
+
+A layer belongs to this specification, and each one adds a combination to test. So there should be few. Anyone can make an [extension](EXTENSIONS.MD).
+
+## Audio formats
+
+- **G36.** Every component that sends or takes audio, and every coordinator, MUST support 16 kHz mono `CODEC_PCM_S16LE`. A component MUST list it for each direction that it uses. All other formats are optional. So any two parts can always work together. There is one exception: a component whose only formats come from an extension (E8), such as a device that sends features and never sound. A coordinator without that extension cannot use its audio.
+- **G37.** The coordinator chooses the format of each stream, from those that the component listed. If two components use different formats, the coordinator converts, or uses 16 kHz mono PCM for both. A component does not need to know what another one uses.
+- **G38.** An Opus packet MUST NOT hold more than 60 ms, and SHOULD hold 20 ms. A receiver that lists Opus MUST accept every length up to 60 ms.

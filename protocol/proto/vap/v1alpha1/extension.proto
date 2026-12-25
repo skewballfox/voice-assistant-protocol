@@ -1,0 +1,19 @@
+// What an agreed extension needs to know about a component. Only for components with extensions.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "vap/v1alpha1/common.proto";
+
+// Offered by the coordinator.
+service ExtensionService {
+  // One call for each extension that needs it, after Describe.
+  rpc DescribeExtension(DescribeExtensionRequest) returns (DescribeExtensionResponse);
+}
+
+message DescribeExtensionRequest {
+  // Named after the extension.
+  ContextItem item = 1 [(buf.validate.field).required = true];
+}
+
+message DescribeExtensionResponse {}
