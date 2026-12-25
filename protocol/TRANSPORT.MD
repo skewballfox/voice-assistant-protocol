@@ -107,7 +107,7 @@ A lost packet then delays only the call that it belongs to.
 ### Rules for UDP
 
 - **X21.** At least one live message in every 32 MUST ask for a response. CoAP limits how fast a device may send to one that never answers.
-- **X22.** By default, one confirmable message waits for its answer at a time ([RFC 7252, section 4.7][coap]). A cancel, a stop or a status SHOULD go before other waiting messages. A call as in X33 does not wait at all.
+- **X22.** By default, one confirmable message waits for its answer at a time ([RFC 7252, section 4.7][coap]). A cancel, a stop or a status that ends a call early SHOULD go before other waiting messages. The status `OK` MUST NOT go before messages of its own call, because the call ends when it arrives. In a live direction, the callee sends it only when everything has arrived or was given up. A call as in X33 does not wait at all.
 
 ## Resending
 

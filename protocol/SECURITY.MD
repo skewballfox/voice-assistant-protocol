@@ -50,7 +50,7 @@ Rules:
 
 - **P8.** Pairing runs only over CoAP over UDP. The three pairing calls and `RequestPairing` are the only ones allowed without encryption. A component MUST refuse the pairing calls when it is not waiting to be paired, and a coordinator MUST refuse `RequestPairing` when the user is not adding a component.
 - **P9.** The coordinator MUST send only the kinds of key that are in `GetPairingResponse.key_uses`. Each side MUST check the other's SPAKE2+ confirmation before it sends or accepts a record.
-- **P10.** The code MUST have at least 8 random digits. It MUST NOT be the same for all devices of a model. After 5 wrong attempts, the component MUST stop waiting to be paired until a person starts it again.
+- **P10.** The code MUST have at least 8 random digits. It MUST NOT be the same for all devices of a model. The component MUST count every `StartPairing` that it answers as an attempt, and not only a wrong `FinishPairing`: its answer already shows the other side whether the code was right, so someone who guesses never makes the next call. After 5 attempts without success, it MUST stop waiting to be paired until a person starts it again.
 
 **Advice:** a device with a printed code should store only the SPAKE2+ verifier values, and not the code. Someone who reads its memory then does not learn the code.
 
