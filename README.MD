@@ -4,27 +4,13 @@ A protocol that connects the parts of a voice assistant: devices that listen and
 
 **Version 1 is a draft.** Start with [`protocol/README.MD`](protocol/README.MD).
 
-## What is here
+| Directory | What it has |
+|---|---|
+| [`protocol`](protocol/README.MD) | The draft specification, its protobuf contract, and example conversations |
+| [`bench`](bench/README.md) | Benchmarks for transports and message formats, with the results behind the design |
 
-| Directory | What it has | Follows |
-|---|---|---|
-| [`protocol`](protocol/README.MD) | The draft specification, its protobuf contract, and example conversations | Version 1 draft |
-| [`bench`](bench/README.md) | Benchmarks for transports and message formats, with the results behind the design | Version 1 draft |
-| `vap-*` | Rust and Python programs and libraries, described below | **The original protocol** |
-| `api` | An OpenAPI file for the client registry | **The original protocol** |
-| [`benchmarks`](benchmarks/README.MD) | Earlier benchmarks. `bench` replaces them | The original protocol |
+The Rust SDK, in [`vap-sdks`](https://github.com/skewballfox/vap-sdks), is being built against the draft. You do not need it to use VAP.
 
-**No program here implements the draft yet.** The original specification is in the git history, at commit `7b764ed`.
+## Where it comes from
 
-## Programs for the original protocol
-
-### Important
-* `vap-skill-register`: The Rust-based skill register itself.
-* `vap-skill-framework`: A library for writing Rust-based skills.
-* `vap-client-register`: The Rust-based client register itself.
-* `vap-python-skill`: An example Python skill. Python.
-
-### Auxiliary
-* `vap-common-client`: Structures and functions common for the clients themselves and the client registry.
-* `vap-common`: Structures and functions common to both clients and skills.
-* `vap-common-skill`: Structures and functions common for the skill themselves and the skill registry.
+This is a fork of the original [Voice Assistant Protocol](https://github.com/secretsauceai/voice-assistant-protocol) by Secret Sauce AI. Version 1 is a new design, and is not compatible with it. For the original specification and its programs, see that repository.

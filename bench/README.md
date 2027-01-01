@@ -2,8 +2,6 @@
 
 Compares ways to carry live voice between satellites and a registry on a local network, and four message formats.
 
-This replaces nothing yet: the older tests are still in `../benchmarks`.
-
 ## Before you start
 
 You need Linux, Rust, `protoc`, and the `ip`, `tc` and `unshare` commands. You do not need root.

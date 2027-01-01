@@ -1,6 +1,6 @@
 # VAP version 1: draft specification
 
-**Status: draft, 2026-12-24.** No program implements it yet. It replaces the original specification, which is in the git history.
+**Status: draft, 2026-12-24.** A [Rust SDK](https://github.com/skewballfox/vap-sdks) is being built against it. It is not compatible with the [original protocol](https://github.com/secretsauceai/voice-assistant-protocol).
 
 VAP, the Voice Assistant Protocol, connects the parts of a voice assistant: devices that listen and speak, speech services, and programs that answer. The parts can come from different makers, and be written in any language.
 
@@ -55,24 +55,6 @@ The specification covers only what the other side can observe. Timings, algorith
 | **CoAP** | A small request and response protocol. All VAP messages use it |
 | **QUIC** | An encrypted transport. It can carry CoAP instead of UDP |
 | **OSCORE** | Encryption for CoAP messages |
-
-## What changed from the original
-
-| Original | Now |
-|---|---|
-| Clients and skills | Satellites and handlers, and also speech services |
-| Separate registries for clients and skills | One coordinator |
-| Skills must register example sentences and intents | Optional. A handler can take plain text |
-| Capabilities hold both abilities and data | A description when connecting. Data has its own messages |
-| "MsgPack/CBOR", with no schema | Protobuf |
-| No encryption | Always encrypted, and both sides prove who they are |
-| Notifications of any kind | `Speak`, and `Announce` for handlers |
-| A second client that hears the same person gets an error | It gets a part: primary, supporting or released |
-| CoAP Observe for requests to skills | The coordinator calls the handler. Observe can skip values |
-| "canYouAnswer" | `CanHandle`, optional |
-| Images | Outside VAP. A handler can reach a display with another protocol |
-| "Wakeword sync" | After version 1. A device can say that it accepts new phrases as text |
-| "Log" | Outside VAP |
 
 ## Open items
 
