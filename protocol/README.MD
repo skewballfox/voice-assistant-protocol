@@ -2,7 +2,9 @@
 
 **Status: draft, 2026-12-24.** A [Rust SDK](https://github.com/skewballfox/vap-sdks) is being built against it. It is not compatible with the [original protocol](https://github.com/secretsauceai/voice-assistant-protocol).
 
-VAP, the Voice Assistant Protocol, connects the parts of a voice assistant: devices that listen and speak, speech services, and programs that answer. The parts can come from different makers, and be written in any language.
+VAP, the Voice Assistant Protocol, connects the parts of a voice assistant. **Satellites** listen and speak, **speech services** turn speech into text and back, and **handlers** answer. A **coordinator** runs the conversation between them. The parts can come from different makers, and be written in any language.
+
+Start with [GENERAL.MD](GENERAL.MD), which explains the roles and the terms.
 
 ## Documents
 
@@ -20,6 +22,7 @@ VAP, the Voice Assistant Protocol, connects the parts of a voice assistant: devi
 | [Handoff](extensions/HANDOFF.MD) | Optional: one handler gives a task to another | Draft |
 | [Live conversation](extensions/LIVE_CONVERSATION.MD) | Optional: models that listen while they talk | Experimental |
 | [CONFORMANCE.MD](CONFORMANCE.MD) | Examples and checks | Draft |
+| [ROADMAP.MD](ROADMAP.MD) | Open questions, and the steps to version 1 | |
 
 **The reasons and measurements behind the design are in [`research/`](../research/README.md).** They contain no rules.
 
@@ -39,53 +42,3 @@ VAP does not have its own code generator. What is missing, such as call code for
 - Each rule has a number, such as G15, so that tests can refer to it.
 
 The specification covers only what the other side can observe. Timings, algorithms and scores are the choice of each implementation, unless a rule says otherwise.
-
-## Terms
-
-| Term | Meaning |
-|---|---|
-| **Component** | Any program or device that connects to a coordinator |
-| **Coordinator** | The component that runs conversations |
-| **Satellite** | A device that listens or speaks for the assistant |
-| **Handler** | A program that answers requests |
-| **Keyword** | A word or phrase that a device detects by itself. A wake word is one kind |
-| **Layer** | An optional part of this specification for satellites, with calls of its own |
-| **Turn** | One request and its reply |
-| **Context** | Named data that VAP passes on without reading |
-| **Call** | One use of a protobuf service method, from start to end |
-| **CoAP** | A small request and response protocol. All VAP messages use it |
-| **QUIC** | An encrypted transport. It can carry CoAP instead of UDP |
-| **OSCORE** | Encryption for CoAP messages |
-
-## Open items
-
-Each has a default in the text. None of them stops a first implementation.
-
-| Question | Default in this draft |
-|---|---|
-| Is QUIC the right optional transport, or TCP? | QUIC. [What must be measured](TRANSPORT.MD#what-must-be-measured) |
-| Is the method for pairing and keys sound, and small enough? | As proposed in [SECURITY.MD](SECURITY.MD). It needs a review, and tests on an ESP32-C3 |
-| Is the ESP32-C3 without external RAM the right smallest target? | Yes |
-| How long must a handler remember finished turns? | At least the time limit of the request (H23) |
-| How long may a sleeping device be silent? | Up to an hour is suggested (C11 to C13) |
-| Is one confirmable CoAP message at a time enough? | Yes, but a stop does not wait (X33), and a lost message is sent again after 200 ms or more, and not 2 to 3 seconds (X34) |
-| Could the paths `/u` and `/d` clash with others, or should methods have short numbers? | Short paths, and full names |
-| Which registered names and numbers are needed? | Placeholders for the "live" option and the QUIC protocol name. CoAP messages have no content format, because none is registered for protobuf |
-| Can a sleeping device be called? | No special rule. It must be awake to answer |
-| Can the last message of a stream also end it, to save a packet? | No |
-| Who decides that someone has finished speaking? | The coordinator, from what any component reports (G19) |
-| Are "likely" and "strong" enough for identity? | Yes |
-| Can one approval cover similar actions for a short time? | No |
-| Are approval checks on if the user has not chosen? | Setup should ask once |
-| How do visitors and children fit in? | Not covered |
-| Two satellites with different coordinators hear the same person | Not solved in version 1 |
-
-## Before version 1 is final
-
-1. Decide whether version 1 needs QUIC as an optional transport, now that a stop over UDP is as quick (X33). Measure rule X32. [The transport document](TRANSPORT.MD#what-must-be-measured) has the results so far.
-2. Build two calls over CoAP: live speech to text, and a request to a handler. If either needs a rule for one method only, or a rule that only VAP could use, reconsider the design.
-3. Test pairing, encryption and audio together on an ESP32-C3.
-4. Get a security review.
-5. Test approval with one voice matcher, spoken confirmation, and two unrelated handlers.
-6. Build the conformance tester, and write one client by hand from this text alone.
-7. Connect existing speech services with an adapter, and test two very different handlers. One of them should not be a smart home system.

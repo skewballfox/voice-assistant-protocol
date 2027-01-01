@@ -1,6 +1,6 @@
 # General rules
 
-This document says what VAP covers, which roles exist, and the rules that apply to all of them. [README.MD](README.MD) explains the terms and how to read the rules.
+This document says what VAP covers, which roles exist, and the rules that apply to all of them. [README.MD](README.MD#how-to-read-the-rules) explains how to read the rules.
 
 ## What VAP covers
 
@@ -45,13 +45,24 @@ Rules:
 - **G1.** Services MUST talk only to the coordinator, and never through VAP to each other or to a satellite. The coordinator MUST NOT tell one service which others exist.
 - **G2.** The coordinator chooses the satellite, the services and the handler. VAP does not say how.
 
-## Shared ideas
+## Shared ideas and terms
 
 | Idea | Meaning |
 |---|---|
 | **Conversation** | One exchange with a person. It can have several turns, and can move between satellites of the same coordinator |
 | **Turn** | One request and its reply. The message `Turn` identifies it |
 | **Context** | Named data that VAP passes on without reading. The message is `ContextItem` |
+
+Other terms in this specification:
+
+| Term | Meaning |
+|---|---|
+| **Keyword** | A word or phrase that a device detects by itself. A wake word is one kind |
+| **Layer** | An optional part of this specification for satellites, with calls of its own |
+| **Call** | One use of a protobuf service method, from start to end |
+| **CoAP** | A small request and response protocol. All VAP messages use it |
+| **QUIC** | An encrypted transport. It can carry CoAP instead of UDP |
+| **OSCORE** | Encryption for CoAP messages |
 
 - **G3.** The identity of a turn MUST NOT change, also when a request is sent again. `Turn.conversation` is a UUID, as 16 bytes. It MUST be unique everywhere, and not only within one coordinator.
 - **G4.** The name of a context item starts with a domain that its owner controls, such as `example.com/room`. The owner `vap` is reserved for this specification.
