@@ -42,6 +42,10 @@ rows = load("messages")
 title("Wrong messages", "Does a validator that reads only the contract judge the message correctly? `protovalidate`, and JSON Schema.")
 table(["Message", "Should be", "Protobuf", "AsyncAPI"], [[r["case"], r["should be"], yes(r["protobuf"]), yes(r["asyncapi"])] for r in rows] + [["**Correct**", "", score(rows, "protobuf"), score(rows, "asyncapi")]])
 
+rows = load("newer")
+title("Messages from a newer version", "Does a receiver with today's contract accept a message with something added? Only protobuf was tested. Protobuf itself reads all of these. The limits, checked by `protovalidate`, refuse some.")
+table(["What is new", "Accepted", "Why not"], [[r["case"], yes(r["accepted"]), "; ".join(r.get("says", []))] for r in rows])
+
 s = load("sizes")
 title("Bytes for each conversation", "AsyncAPI does not choose an encoding, so CBOR and JSON are both shown. Packet headers are not included.")
 F = ("protobuf", "cbor", "json")

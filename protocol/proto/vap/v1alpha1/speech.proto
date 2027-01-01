@@ -1,0 +1,216 @@
+// The speech services. Each is offered by the service to the coordinator.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "calls/v1alpha1/delivery.proto";
+import "vap/v1alpha1/common.proto";
+import "vap/v1alpha1/keywords.proto";
+import "vap/v1alpha1/phrases.proto";
+
+// Offered by the coordinator.
+service SpeechRegistryService {
+  rpc DescribeDetector(DescribeDetectorRequest) returns (DescribeDetectorResponse);
+  rpc DescribeRecognizer(DescribeRecognizerRequest) returns (DescribeRecognizerResponse);
+  rpc DescribeSynthesizer(DescribeSynthesizerRequest) returns (DescribeSynthesizerResponse);
+}
+
+service DetectorService {
+  rpc Detect(stream DetectIn) returns (stream DetectOut) {
+    option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
+  }
+}
+
+service RecognizerService {
+  // Optional: what people may say. It replaces one set. The answer comes when the recognizer can use the set.
+  rpc SetPhrases(stream SetPhrasesIn) returns (SetPhrasesResponse);
+  rpc Recognize(stream RecognizeIn) returns (stream RecognizeOut) {
+    option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
+  }
+}
+
+service SynthesizerService {
+  rpc Synthesize(stream SynthesizeIn) returns (stream SynthesizeOut);
+}
+
+message DetectorAbilities {
+  repeated AudioFormat formats = 1 [(buf.validate.field).repeated.max_items = 8];
+  repeated Keyword keywords = 2 [(buf.validate.field).repeated.max_items = 32];
+}
+
+message RecognizerAbilities {
+  repeated AudioFormat formats = 1 [(buf.validate.field).repeated.max_items = 8];
+  // Language tags, such as `en-US`.
+  repeated string languages = 2 [(buf.validate.field).repeated = {
+    max_items: 128
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 35
+      }
+    }
+  }];
+  // It sends text while the person is still speaking.
+  bool partial = 3;
+  bool detects_speech = 4;
+  bool accepts_hints = 5;
+  // It offers RecognizerService.SetPhrases.
+  bool accepts_phrases = 6;
+  // It recognizes only the phrases that it was given.
+  bool only_phrases = 7;
+}
+
+message Voice {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 64
+  }];
+  string name = 2 [(buf.validate.field).string.max_bytes = 64];
+  repeated string languages = 3 [(buf.validate.field).repeated = {
+    max_items: 32
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 35
+      }
+    }
+  }];
+}
+
+message SynthesizerAbilities {
+  repeated AudioFormat formats = 1 [(buf.validate.field).repeated.max_items = 8];
+  repeated Voice voices = 2 [(buf.validate.field).repeated.max_items = 256];
+  // It says which text belongs to which audio.
+  bool reports_text_position = 3;
+}
+
+message DescribeDetectorRequest {
+  DetectorAbilities detector = 1 [(buf.validate.field).required = true];
+}
+
+message DescribeDetectorResponse {}
+
+message DescribeRecognizerRequest {
+  RecognizerAbilities recognizer = 1 [(buf.validate.field).required = true];
+}
+
+message DescribeRecognizerResponse {}
+
+message DescribeSynthesizerRequest {
+  SynthesizerAbilities synthesizer = 1 [(buf.validate.field).required = true];
+}
+
+message DescribeSynthesizerResponse {}
+
+message DetectStart {
+  AudioFormat format = 1 [(buf.validate.field).required = true];
+  // Empty means all.
+  repeated uint32 keyword_ids = 2 [(buf.validate.field).repeated.max_items = 32];
+}
+
+message DetectIn {
+  oneof kind {
+    DetectStart start = 1;
+    Audio audio = 2;
+  }
+}
+
+message DetectOut {
+  uint32 keyword_id = 1 [(buf.validate.field).uint32.gte = 1];
+  // From the start of the audio.
+  uint32 start_ms = 2;
+  uint32 end_ms = 3;
+}
+
+message SetPhrasesStart {
+  // Chosen by the coordinator. An earlier set with this number is replaced. A set with no phrases is removed.
+  uint32 set = 1 [(buf.validate.field).uint32.gte = 1];
+  string language = 2 [(buf.validate.field).string = {
+    min_len: 2
+    max_bytes: 35
+  }];
+}
+
+message SetPhrasesIn {
+  oneof kind {
+    SetPhrasesStart start = 1;
+    Phrases phrases = 2;
+  }
+}
+
+// Unknown: the set was refused.
+enum SetPhrasesResult {
+  SET_PHRASES_RESULT_UNSPECIFIED = 0;
+  SET_PHRASES_RESULT_READY = 1;
+  SET_PHRASES_RESULT_TOO_LARGE = 2;
+  SET_PHRASES_RESULT_NOT_SUPPORTED = 3;
+}
+
+message SetPhrasesResponse {
+  // If it is not ready, the earlier set stays.
+  SetPhrasesResult result = 1 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+}
+
+message RecognizeStart {
+  AudioFormat format = 1 [(buf.validate.field).required = true];
+  // Absent if it is not known.
+  string language = 2 [(buf.validate.field).string.max_bytes = 35];
+  // Do not keep or log the audio or the text.
+  bool private = 3;
+  // The sets from SetPhrases that fit now, such as the answers to a question. Empty means all in this language.
+  repeated uint32 phrase_sets = 5 [(buf.validate.field).repeated.max_items = 8];
+  // Names and words that the person may say.
+  repeated string hints = 4 [(buf.validate.field).repeated = {
+    max_items: 128
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 64
+      }
+    }
+  }];
+}
+
+message RecognizeIn {
+  oneof kind {
+    RecognizeStart start = 1;
+    Audio audio = 2;
+  }
+}
+
+message RecognizeOut {
+  oneof kind {
+    Transcript transcript = 1;
+    SpeechEvent speech = 2 [(buf.validate.field).enum = {
+      not_in: [0]
+    }];
+    ContextItem context = 3;
+  }
+}
+
+message SynthesizeStart {
+  AudioFormat format = 1 [(buf.validate.field).required = true];
+  string language = 2 [(buf.validate.field).string = {
+    min_len: 2
+    max_bytes: 35
+  }];
+  // Empty means that the synthesizer chooses.
+  string voice = 3 [(buf.validate.field).string.max_bytes = 64];
+}
+
+message SynthesizeIn {
+  oneof kind {
+    SynthesizeStart start = 1;
+    TextPart part = 2;
+  }
+}
+
+message SynthesizeOut {
+  // The text part that this audio belongs to.
+  uint32 part = 1 [(buf.validate.field).uint32.gte = 1];
+  Audio audio = 2 [(buf.validate.field).required = true];
+  // Optional: how much of the part's text has been spoken when this audio ends, in UTF-8 bytes.
+  optional uint32 text_bytes = 3;
+}

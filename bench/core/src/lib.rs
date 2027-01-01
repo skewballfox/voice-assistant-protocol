@@ -5,3 +5,4 @@
 pub mod coap;
 pub mod oscore;
 pub mod resend;
+pub mod timing;

@@ -1,0 +1,142 @@
+// The optional approval extension, `vap/approval`.
+// NeedApproval and Approval travel as the bytes of a core NeedItem and ItemResult.
+syntax = "proto3";
+package vap.approval.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "calls/v1alpha1/delivery.proto";
+import "vap/v1alpha1/common.proto";
+
+// Offered by a verifier to the coordinator.
+service VerifierService {
+  rpc Verify(stream VerifyIn) returns (stream Evidence) {
+    option (calls.v1alpha1.request_delivery) = DELIVERY_LIVE;
+  }
+}
+
+// How sure it is who the person is. Unknown, in a need: STRONG. Unknown, in a result: UNKNOWN.
+enum Identity {
+  IDENTITY_UNSPECIFIED = 0;
+  IDENTITY_UNKNOWN = 1;
+  IDENTITY_LIKELY = 2;
+  IDENTITY_STRONG = 3;
+}
+
+// What the handler asks for. Nothing has been done yet.
+message NeedApproval {
+  // Identifies this exact action.
+  string action = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 36
+  }];
+  // What will happen, such as "Buy 1 kg of coffee for 14 euros from Example Shop".
+  string description = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 256
+  }];
+  // Someone must confirm that they mean this action.
+  bool confirmed = 3;
+  Identity identity = 4 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  // How long the offer lasts.
+  uint32 valid_s = 5 [(buf.validate.field).uint32 = {
+    gte: 1
+    lte: 3600
+  }];
+}
+
+// What was proved. It is good for one action, once.
+message Approval {
+  string action = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 36
+  }];
+  bool confirmed = 2;
+  Identity identity = 3 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  string person = 4 [(buf.validate.field).string.max_bytes = 64];
+  // The names of the methods.
+  repeated string methods = 5 [(buf.validate.field).repeated = {
+    max_items: 8
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 64
+      }
+    }
+  }];
+}
+
+// Describes a verifier. It is the item in `DescribeExtensionRequest`.
+message VerifierAbilities {
+  // It uses what is already there, such as the audio of the request.
+  bool observes = 1;
+  // It asks the person to do something.
+  bool asks = 2;
+  bool takes_audio = 3;
+  repeated vap.v1alpha1.AudioFormat formats = 4 [(buf.validate.field).repeated.max_items = 8];
+  repeated string methods = 5 [(buf.validate.field).repeated = {
+    max_items: 8
+    items: {
+      string: {
+        min_len: 1
+        max_bytes: 64
+      }
+    }
+  }];
+}
+
+message VerifyStart {
+  vap.v1alpha1.Turn turn = 1 [(buf.validate.field).required = true];
+  string satellite = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_bytes: 64
+  }];
+  // Present if audio follows.
+  vap.v1alpha1.AudioFormat format = 3;
+  // Present if the person must be asked about this action.
+  NeedApproval ask = 4;
+  // For people: who wants to do this.
+  string handler_name = 5 [(buf.validate.field).string.max_bytes = 64];
+}
+
+message VerifyIn {
+  oneof kind {
+    VerifyStart start = 1;
+    vap.v1alpha1.Audio audio = 2;
+  }
+}
+
+// Unknown: treat as NONE.
+enum Intent {
+  INTENT_UNSPECIFIED = 0;
+  // It says nothing about what the person meant.
+  INTENT_NONE = 1;
+  INTENT_CONFIRMED = 2;
+  INTENT_REFUSED = 3;
+}
+
+message Evidence {
+  // The owner, then the name, such as `example.com/voice-match`.
+  string method = 1 [(buf.validate.field).string = {
+    pattern: "^[a-z0-9.-]+/[a-z0-9.-]+$"
+    max_bytes: 64
+  }];
+  Intent intent = 2 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  // Empty if it does not know the person.
+  string person = 3 [(buf.validate.field).string.max_bytes = 64];
+  // Per thousand, as the verifier measures it.
+  uint32 sureness = 4 [(buf.validate.field).uint32 = {
+    gte: 0
+    lte: 1000
+  }];
+  // How long ago it was observed.
+  uint32 age_ms = 5;
+  vap.v1alpha1.Turn turn = 6 [(buf.validate.field).required = true];
+  // The action that it belongs to, if the person was asked about one.
+  string action = 7 [(buf.validate.field).string.max_bytes = 36];
+}

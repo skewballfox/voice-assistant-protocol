@@ -1,0 +1,28 @@
+{"call": "Describe", "id": 1, "way": "in", "body": {"product": "example.com/simple-speaker/1.0", "roles": ["satellite"]}, "note": "the user allowed this"}
+{"call": "Describe", "id": 1, "way": "out", "body": {"allowed": ["listen_on_speech"]}}
+{"call": "DescribeSatellite", "id": 2, "way": "in", "body": {"satellite": {"sends": [{"codec": "opus", "sampleRate": 16000}, {"codec": "pcm_s16le", "sampleRate": 16000}], "plays": [{"codec": "opus", "sampleRate": 16000}, {"codec": "pcm_s16le", "sampleRate": 16000}], "playbackBufferBytes": 16384, "detectsSpeech": true, "stopControls": ["button"]}}}
+{"call": "DescribeSatellite", "id": 2, "way": "out", "body": {"listenFormat": {"codec": "opus", "sampleRate": 16000}}}
+{"call": "Listen", "id": 3, "way": "in", "body": {"start": {"listen": 3, "startedBy": "speech", "format": {"codec": "opus", "sampleRate": 16000}}}, "note": "two people talk to each other"}
+{"call": "Detect", "id": 4, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "keywordIds": [1]}}}
+{"call": "Listen", "id": 3, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 150}
+{"call": "Detect", "id": 4, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 150}
+{"call": "Listen", "id": 3, "way": "in", "body": {"speech": "ended"}}
+{"call": "Listen", "id": 3, "way": "out", "body": {"assigned": {"part": "released"}}, "note": "no keyword was found. The satellite showed nothing, and the audio is deleted"}
+{"call": "Listen", "id": 5, "way": "in", "body": {"start": {"listen": 5, "startedBy": "speech", "format": {"codec": "opus", "sampleRate": 16000}}}, "note": "someone says the wake word"}
+{"call": "Detect", "id": 6, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "keywordIds": [1]}}}
+{"call": "Listen", "id": 5, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 50}
+{"call": "Detect", "id": 6, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 50}
+{"call": "Detect", "id": 6, "way": "out", "body": {"keywordId": 1, "startMs": 200, "endMs": 840}}
+{"call": "Listen", "id": 5, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVw==", "number": 1}}}, "note": "only now does the satellite show that it is listening"}
+{"call": "Recognize", "id": 7, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Recognize", "id": 7, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 60, "note": "the audio after the keyword, from before and after this moment"}
+{"call": "Listen", "id": 5, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 52}
+{"call": "Recognize", "id": 7, "way": "out", "body": {"transcript": {"text": "turn off the lights", "final": true}}}
+{"call": "Listen", "id": 5, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 8, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 8, "way": "out", "body": {}}
+{"call": "Handle", "id": 9, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cVw==", "number": 1}, "text": "turn off the lights", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 9, "way": "out", "body": {"end": "done"}}
+{"call": "Handle", "id": 9, "way": "in", "body": {"played": {"end": "complete"}}}
+{"call": "ShowState", "id": 10, "way": "in", "body": {"state": "done"}}
+{"call": "ShowState", "id": 10, "way": "out", "body": {}}

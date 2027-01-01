@@ -1,18 +1,22 @@
 # VAP: Voice Assistant Protocol
 
-A protocol for communicating with voice assistant clients and voice assistant skills.
+A protocol that connects the parts of a voice assistant: devices that listen and speak, speech services, and programs that answer.
 
-Here you will find:
+**Version 1 is a draft.** Start with [`protocol/README.MD`](protocol/README.MD).
 
-* **Benchmarks:** Inside the `benchmarks`folder, comparing the technology behind the protocol and how it relates to other technologies and established protocols.
+## What is here
 
-* **Specification:** Inside the `protocol` folder, the specification itself and how it works.
+| Directory | What it has | Follows |
+|---|---|---|
+| [`protocol`](protocol/README.MD) | The draft specification, its protobuf contract, and example conversations | Version 1 draft |
+| [`bench`](bench/README.md) | Benchmarks for transports and message formats, with the results behind the design | Version 1 draft |
+| `vap-*` | Rust and Python programs and libraries, described below | **The original protocol** |
+| `api` | An OpenAPI file for the client registry | **The original protocol** |
+| [`benchmarks`](benchmarks/README.MD) | Earlier benchmarks. `bench` replaces them | The original protocol |
 
-* **Implementations:** Inside `vap-client-register`, `vap-common`, `vap-common-client`, `vap-common-skill`, `vap-skill-register`, `vap-skill-framework` and `vap-python-skill` folders are the reference implementations. The skill client code is in Python as well as Rust, for better accessibility while everything else is in Rust for running it even on devices with limited capabilities. Note: The skill client code in Python is meant as a simple example implementing directly VAP, do note that the implementation there does not cover every single error handling of the protocol.
+**No program here implements the draft yet.** The original specification is in the git history, at commit `7b764ed`.
 
-* **API**: Inside the `api` folder are OpenAPI specifications for the client and skill registry.
-## Implementations
-
+## Programs for the original protocol
 
 ### Important
 * `vap-skill-register`: The Rust-based skill register itself.

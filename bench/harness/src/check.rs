@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 pub fn network(name: &str, seconds: f64) -> Result<()> {
     net::enter()?;
     let p = Profile::load(name, seconds, 0)?;
-    let busy = p.busy;
+    let busy = p.queue_ms.is_some();
     let t = crate::profile::Track { slot_us: p.tracks[0].slot_us, slots: p.tracks[0].slots.clone() };
     let used = ((seconds * 1e6) as u64 / t.slot_us) as usize;
     let slots: Vec<_> = t.slots.iter().take(used).copied().collect();

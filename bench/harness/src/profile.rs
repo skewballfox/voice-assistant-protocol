@@ -1,7 +1,7 @@
 //! What the network does at each moment, decided before the run starts.
 //! Every candidate therefore meets the same conditions.
 
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, ensure, Context, Result};
 use std::path::Path;
 
 pub struct Rng(u64);
@@ -52,14 +52,83 @@ pub struct Track {
 pub struct Profile {
     /// 0: satellites to registry. 1: registry to satellites.
     pub tracks: [Track; 2],
-    /// Add a real queue with `tc`, and other traffic that fills it.
-    pub busy: bool,
+    /// Add a real queue with `tc` of this many milliseconds, and other traffic that fills it.
+    pub queue_ms: Option<u32>,
     /// Made up, not recorded.
     pub guess: bool,
 }
 
 pub const BUILT_IN: [&str; 6] = ["clean", "good", "far", "busy", "burst", "roam"];
 const SLOT_US: u64 = 4000;
+/// A guess at a modest home access point.
+const BUSY_QUEUE_MS: u32 = 100;
+
+/// A network with settings that can be varied. It is either good or bad at each moment, in both directions at once.
+/// Example: `sim:every=1500/lasts=60/delay=80/badloss=0.3/loss=0.001/queue=100`.
+#[derive(Clone, Copy, Debug)]
+pub struct Sim {
+    /// Mean time from the end of one bad period to the start of the next, in ms.
+    every: f64,
+    /// Mean length of a bad period, in ms.
+    lasts: f64,
+    /// Mean extra delay in a bad period, in ms.
+    delay: f64,
+    /// Chance that a packet is lost in a bad period.
+    badloss: f64,
+    /// The same, at other times.
+    loss: f64,
+    /// The access point's queue in ms, filled by other traffic. 0 means no other traffic.
+    queue: f64,
+}
+
+impl Sim {
+    fn parse(settings: &str) -> Result<Self> {
+        let mut s = Sim { every: 1000.0, lasts: 0.0, delay: 0.0, badloss: 0.0, loss: 0.0, queue: 0.0 };
+        for part in settings.split('/') {
+            let (key, v) = part.split_once('=').with_context(|| format!("{part:?} is not name=number"))?;
+            let v: f64 = v.parse().ok().filter(|v| *v >= 0.0 && *v < 1e6).with_context(|| format!("bad number in {part:?}"))?;
+            match key {
+                "every" => s.every = v,
+                "lasts" => s.lasts = v,
+                "delay" => s.delay = v,
+                "badloss" => s.badloss = v,
+                "loss" => s.loss = v,
+                "queue" => s.queue = v,
+                _ => bail!("unknown setting {key:?}"),
+            }
+        }
+        ensure!(s.loss <= 1.0 && s.badloss <= 1.0, "a loss is a chance from 0 to 1");
+        ensure!(s.every >= 1.0, "every must be at least 1 ms");
+        Ok(s)
+    }
+
+    fn profile(&self, seconds: f64, repeat: u32) -> Profile {
+        // Short, so that pulses of a few milliseconds are possible.
+        const US: u64 = 1000;
+        let n = ((seconds + 10.0) * 1e3) as usize;
+        let mut shared = Rng::new((repeat as u64) << 8 | 0x51);
+        // For each moment: the extra delay if it is bad.
+        let mut bad = vec![None; n];
+        let mut at = shared.exp(self.every);
+        while self.lasts > 0.0 && at < n as f64 {
+            let end = at + shared.exp(self.lasts).max(1.0);
+            let extra = shared.exp(self.delay);
+            for b in bad.iter_mut().take(end as usize).skip(at as usize) {
+                *b = Some(extra);
+            }
+            at = end + shared.exp(self.every);
+        }
+        let tracks = [1, 2].map(|d| {
+            let mut r = Rng::new((repeat as u64) << 16 | 0x5100 | d);
+            let slot = |b: &Option<f64>| Slot {
+                delay_us: ((1.5 + r.exp(1.0) + b.unwrap_or(0.0)) * 1e3) as u32,
+                loss: Loss::Chance(if b.is_some() { self.badloss } else { self.loss } as f32),
+            };
+            Track { slot_us: US, slots: bad.iter().map(slot).collect() }
+        });
+        Profile { tracks, queue_ms: (self.queue > 0.0).then_some(self.queue as u32), guess: true }
+    }
+}
 
 impl Profile {
     /// `name` is a built-in profile or `file:PATH`. `repeat` selects a different part of the pattern.
@@ -72,8 +141,11 @@ impl Profile {
             }
             return Ok(p);
         }
+        if let Some(settings) = name.strip_prefix("sim:") {
+            return Ok(Sim::parse(settings)?.profile(seconds, repeat));
+        }
         let Some(kind) = BUILT_IN.iter().position(|b| *b == name) else {
-            bail!("unknown network {name:?}: use {} or file:PATH", BUILT_IN.join(", "))
+            bail!("unknown network {name:?}: use {}, sim:SETTINGS or file:PATH", BUILT_IN.join(", "))
         };
         let n = ((seconds + 10.0) * 1e6) as usize / SLOT_US as usize;
         let mut shared = Rng::new((repeat as u64) << 8 | kind as u64);
@@ -115,7 +187,7 @@ impl Profile {
                 .collect();
             Track { slot_us: SLOT_US, slots }
         });
-        Ok(Profile { tracks, busy: name == "busy", guess: true })
+        Ok(Profile { tracks, queue_ms: (name == "busy").then_some(BUSY_QUEUE_MS), guess: true })
     }
 
     /// Reads a file written by `vap-bench record`.
@@ -142,7 +214,7 @@ impl Profile {
         if raw.iter().any(|t| t.iter().all(|v| v.is_none())) {
             bail!("{}: a direction has no received packets", path.display());
         }
-        Ok(Profile { tracks: raw.map(|t| Track { slot_us, slots: from_samples(&t) }), busy: false, guess: false })
+        Ok(Profile { tracks: raw.map(|t| Track { slot_us, slots: from_samples(&t) }), queue_ms: None, guess: false })
     }
 }
 
@@ -175,6 +247,26 @@ mod tests {
         let d = |r| Profile::load("far", 60.0, r).unwrap().tracks[0].slots.iter().map(|s| s.delay_us).collect::<Vec<_>>();
         assert_eq!(d(0), d(0));
         assert_ne!(d(0), d(1));
+    }
+
+    #[test]
+    fn a_simulated_network_follows_its_settings() {
+        let p = Profile::load("sim:every=900/lasts=100/delay=50/badloss=0.5/loss=0.01/queue=80", 2000.0, 0).unwrap();
+        assert_eq!(p.queue_ms, Some(80));
+        let bad = |t: &Track| t.slots.iter().map(|s| s.loss == Loss::Chance(0.5)).collect::<Vec<_>>();
+        assert_eq!(bad(&p.tracks[0]), bad(&p.tracks[1]), "both directions are bad at once");
+        let slots = &p.tracks[0].slots;
+        let share = bad(&p.tracks[0]).iter().filter(|b| **b).count() as f64 / slots.len() as f64;
+        assert!((0.08..0.12).contains(&share), "{share}");
+        let mean = |x: Loss| {
+            let v: Vec<f64> = slots.iter().filter(|s| s.loss == x).map(|s| s.delay_us as f64 / 1e3).collect();
+            v.iter().sum::<f64>() / v.len() as f64
+        };
+        let extra = mean(Loss::Chance(0.5)) - mean(Loss::Chance(0.01));
+        assert!((42.0..58.0).contains(&extra), "{extra}");
+        for wrong in ["sim:every", "sim:evry=5", "sim:loss=2", "sim:every=0", "sim:delay=-1"] {
+            assert!(Profile::load(wrong, 10.0, 0).is_err(), "{wrong}");
+        }
     }
 
     #[test]

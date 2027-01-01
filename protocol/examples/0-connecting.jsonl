@@ -1,0 +1,16 @@
+{"call": "Connect", "id": 1, "way": "in", "body": {"versions": ["v2", "v1alpha1"], "maxSilenceS": 60}}
+{"call": "Connect", "id": 1, "way": "out", "body": {"result": "accepted", "versions": ["v1alpha1"], "silenceS": 60, "identity": "5c1e9a0b7d3f2846", "quicPort": 7443}}
+{"call": "AgreeExtensions", "id": 2, "way": "in", "body": {"extensions": [{"name": "example.com/lip-sync", "versions": ["v3"]}]}, "note": "the coordinator does not have it, so it is not used"}
+{"call": "AgreeExtensions", "id": 2, "way": "out", "body": {}}
+{"call": "Describe", "id": 3, "way": "in", "body": {"product": "example.com/lamp-speaker/2.1", "roles": ["satellite"]}}
+{"call": "Describe", "id": 3, "way": "out", "body": {}}
+{"call": "DescribeSatellite", "id": 4, "way": "in", "body": {"satellite": {"sends": [{"codec": "opus", "sampleRate": 16000}, {"codec": "pcm_s16le", "sampleRate": 16000}], "plays": [{"codec": "opus", "sampleRate": 16000}, {"codec": "pcm_s16le", "sampleRate": 16000}], "playbackBufferBytes": 16384, "stopControls": ["button", "keyword"], "hasKeywords": true, "showsText": true}}}
+{"call": "DescribeSatellite", "id": 4, "way": "out", "body": {"listenFormat": {"codec": "opus", "sampleRate": 16000}}}
+{"call": "DescribeKeywords", "id": 5, "way": "in", "body": {"keywords": {"keywords": [{"id": 1, "phrase": "hey assistant", "language": "en-US", "behaviours": ["listen"]}, {"id": 2, "phrase": "stop", "language": "en-US", "behaviours": ["stop"]}, {"id": 3, "phrase": "next song", "language": "en-US", "behaviours": ["report"]}], "maxActive": 3, "duringPlaybackOnly": true, "hearsDuringPlayback": true}}}
+{"call": "DescribeKeywords", "id": 5, "way": "out", "body": {}}
+{"call": "DescribeText", "id": 6, "way": "in", "body": {"text": {"maxTextBytes": 512}}}
+{"call": "DescribeText", "id": 6, "way": "out", "body": {}}
+{"call": "SetKeywords", "id": 7, "way": "in", "body": {"keywords": [{"id": 1, "behaviour": "listen", "active": "always"}, {"id": 2, "behaviour": "stop", "active": "during_playback"}, {"id": 3, "behaviour": "report", "active": "always"}]}}
+{"call": "SetKeywords", "id": 7, "way": "out", "body": {"result": "accepted"}}
+{"call": "Leave", "id": 8, "way": "in", "body": {}, "note": "later, before the device restarts"}
+{"call": "Leave", "id": 8, "way": "out", "body": {}}

@@ -1,0 +1,108 @@
+// Optional layer for satellites: choosing the active keywords, and reporting one without audio.
+// A keyword detector also describes its keywords with `Keyword`.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+
+// Offered by the coordinator.
+service KeywordService {
+  // After DescribeSatellite, if `has_keywords` is set.
+  rpc DescribeKeywords(DescribeKeywordsRequest) returns (DescribeKeywordsResponse);
+  // A keyword was detected, and no audio follows.
+  rpc ReportKeyword(ReportKeywordRequest) returns (ReportKeywordResponse);
+}
+
+// Offered by the satellite.
+service KeywordSettingService {
+  rpc SetKeywords(SetKeywordsRequest) returns (SetKeywordsResponse);
+}
+
+message Keyword {
+  // Chosen by the component, and unique within it. Two models can detect the same phrase.
+  uint32 id = 1 [(buf.validate.field).uint32.gte = 1];
+  string phrase = 2 [(buf.validate.field).string.max_bytes = 64];
+  string language = 3 [(buf.validate.field).string.max_bytes = 35];
+  repeated KeywordBehaviour behaviours = 4 [(buf.validate.field).repeated.max_items = 8];
+  // It is always active, and its behaviour cannot be changed.
+  bool fixed = 5;
+}
+
+message KeywordAbilities {
+  repeated Keyword keywords = 1 [(buf.validate.field).repeated.max_items = 32];
+  // SetKeywords never has more than this, so a device needs no memory for more.
+  uint32 max_active = 2;
+  // It can be told to stay active only during playback.
+  bool during_playback_only = 3;
+  // It can detect new phrases that it gets as text.
+  bool accepts_new_phrases = 4;
+  // It can detect keywords while it plays sound.
+  bool hears_during_playback = 5;
+}
+
+// What a device does when it detects a keyword. Unknown: this keyword setting is refused.
+enum KeywordBehaviour {
+  KEYWORD_BEHAVIOUR_UNSPECIFIED = 0;
+  // Start sending audio.
+  KEYWORD_BEHAVIOUR_LISTEN = 1;
+  // Tell the coordinator, and send no audio.
+  KEYWORD_BEHAVIOUR_REPORT = 2;
+  // Stop its own sound at once, then tell the coordinator.
+  KEYWORD_BEHAVIOUR_STOP = 3;
+}
+
+message DescribeKeywordsRequest {
+  KeywordAbilities keywords = 1 [(buf.validate.field).required = true];
+}
+
+message DescribeKeywordsResponse {}
+
+message ReportKeywordRequest {
+  uint32 keyword_id = 1 [(buf.validate.field).uint32.gte = 1];
+}
+
+message ReportKeywordResponse {}
+
+// When a keyword is active. Unknown: this keyword setting is refused.
+enum KeywordActive {
+  // Means always.
+  KEYWORD_ACTIVE_UNSPECIFIED = 0;
+  KEYWORD_ACTIVE_ALWAYS = 1;
+  KEYWORD_ACTIVE_DURING_PLAYBACK = 2;
+}
+
+message KeywordSetting {
+  // For a new phrase, the coordinator chooses a number that the satellite does not use.
+  uint32 id = 1 [(buf.validate.field).uint32.gte = 1];
+  KeywordBehaviour behaviour = 2 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  KeywordActive active = 3;
+  // Only for a new phrase. The satellite must have said that it accepts these.
+  string new_phrase = 4 [(buf.validate.field).string.max_bytes = 64];
+  string language = 5 [(buf.validate.field).string.max_bytes = 35];
+}
+
+message SetKeywordsRequest {
+  // The complete set. Keywords that are not here become inactive, except fixed ones.
+  repeated KeywordSetting keywords = 1 [(buf.validate.field).repeated.max_items = 32];
+}
+
+// Unknown: the set was refused.
+enum SetKeywordsResult {
+  SET_KEYWORDS_RESULT_UNSPECIFIED = 0;
+  SET_KEYWORDS_RESULT_ACCEPTED = 1;
+  SET_KEYWORDS_RESULT_TOO_MANY = 2;
+  SET_KEYWORDS_RESULT_UNKNOWN_KEYWORD = 3;
+  // The behaviour, the time when it is active, or a new phrase.
+  SET_KEYWORDS_RESULT_NOT_SUPPORTED = 4;
+}
+
+message SetKeywordsResponse {
+  // If it is not accepted, the earlier set stays active.
+  SetKeywordsResult result = 1 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  // The first keyword with a problem.
+  uint32 keyword_id = 2;
+}

@@ -1,0 +1,26 @@
+{"call": "Listen", "id": 1, "way": "in", "body": {"start": {"listen": 1, "startedBy": "keyword", "format": {"codec": "opus", "sampleRate": 16000}, "keywordId": 1, "keywordEndMs": 640}}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"assigned": {"part": "primary", "turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUg==", "number": 1}}}}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US"}}}
+{"call": "Listen", "id": 1, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 75}
+{"call": "Recognize", "id": 2, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 75}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"speech": "ended"}}
+{"call": "Recognize", "id": 2, "way": "out", "body": {"transcript": {"text": "order more coffee", "final": true}}}
+{"call": "ShowText", "id": 3, "way": "in", "body": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUg==", "number": 1}, "text": "order more coffee", "source": "transcript"}}
+{"call": "ShowText", "id": 3, "way": "out", "body": {}}
+{"call": "Listen", "id": 1, "way": "out", "body": {"stop": {}}}
+{"call": "ShowState", "id": 4, "way": "in", "body": {"state": "thinking"}}
+{"call": "ShowState", "id": 4, "way": "out", "body": {}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUg==", "number": 1}, "text": "order more coffee", "language": "en-US", "satellite": "5c1e9a0b7d3f2846", "timeLimitMs": 30000}}}
+{"call": "Handle", "id": 5, "way": "out", "body": {"stillWorking": {}}}
+{"call": "CancelTurn", "id": 6, "way": "in", "body": {"listen": 1}, "note": "the person presses the button before the reply"}
+{"call": "CancelTurn", "id": 6, "way": "out", "body": {}}
+{"call": "Handle", "id": 5, "way": "in", "body": {"cancel": {}}}
+{"call": "Handle", "id": 5, "way": "out", "body": {"end": "cancelled"}, "note": "nothing was ordered"}
+{"call": "Synthesize", "id": 7, "way": "in", "body": {"start": {"format": {"codec": "opus", "sampleRate": 16000}, "language": "en-US", "voice": "amy"}}}
+{"call": "Synthesize", "id": 7, "way": "in", "body": {"part": {"number": 1, "text": "Cancelled."}}}
+{"call": "Speak", "id": 8, "way": "in", "body": {"start": {"turn": {"conversation": "AZLxxFt+fDqdEC9rik4cUg==", "number": 1}, "format": {"codec": "opus", "sampleRate": 16000}, "speak": 8}}}
+{"call": "Synthesize", "id": 7, "way": "out", "body": {"part": 1, "audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 40}
+{"call": "Speak", "id": 8, "way": "in", "body": {"audio": {"data": "DbRbAqlQ955F7JM64Ygv1n0ky3IZwGcOtVwDqlH4n0btlDviiTDXfiXMcxrBaA+2XQSrUvmgR+6VPOOK"}}, "times": 40}
+{"call": "Speak", "id": 8, "way": "out", "body": {"playedMs": 800, "end": "complete"}}
+{"call": "ShowState", "id": 9, "way": "in", "body": {"state": "idle"}}
+{"call": "ShowState", "id": 9, "way": "out", "body": {}}

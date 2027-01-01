@@ -153,7 +153,7 @@ fn marks(records: &[Record], guess: bool) -> String {
         let v: Vec<&Record> = records
             .iter()
             .filter(|r| r.case.candidate == c && nets.contains(&short(&r.case.net)) && r.case.chunk_bytes == 1024)
-            .filter(|r| matches!(r.case.workload, Workload::Listen | Workload::Talk | Workload::Both | Workload::Interrupt))
+            .filter(|r| matches!(r.case.workload, Workload::Listen | Workload::Talk | Workload::Both | Workload::Interrupt | Workload::InterruptDown))
             .collect();
         let complete = nets.iter().all(|n| v.iter().any(|r| short(&r.case.net) == *n));
         complete.then(|| {

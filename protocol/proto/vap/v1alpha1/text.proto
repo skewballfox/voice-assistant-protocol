@@ -1,0 +1,49 @@
+// Optional layer for satellites: showing the text of the current turn.
+syntax = "proto3";
+package vap.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "vap/v1alpha1/common.proto";
+
+// Offered by the coordinator.
+service TextRegistryService {
+  // After DescribeSatellite, if `shows_text` is set.
+  rpc DescribeText(DescribeTextRequest) returns (DescribeTextResponse);
+}
+
+// Offered by the satellite.
+service TextService {
+  rpc ShowText(ShowTextRequest) returns (ShowTextResponse);
+}
+
+message TextAbilities {
+  // The longest text that it can receive, in UTF-8 bytes.
+  uint32 max_text_bytes = 1 [(buf.validate.field).uint32 = {
+    gte: 1
+    lte: 4096
+  }];
+}
+
+message DescribeTextRequest {
+  TextAbilities text = 1 [(buf.validate.field).required = true];
+}
+
+message DescribeTextResponse {}
+
+// Whose words the text has. Unknown: show it like a reply.
+enum TextSource {
+  // Means a reply.
+  TEXT_SOURCE_UNSPECIFIED = 0;
+  TEXT_SOURCE_REPLY = 1;
+  // What the person has said so far.
+  TEXT_SOURCE_TRANSCRIPT = 2;
+}
+
+message ShowTextRequest {
+  Turn turn = 1 [(buf.validate.field).required = true];
+  // Replaces the text that is shown now. Empty clears it. Never longer than `max_text_bytes`.
+  string text = 2 [(buf.validate.field).string.max_bytes = 4096];
+  TextSource source = 3;
+}
+
+message ShowTextResponse {}
