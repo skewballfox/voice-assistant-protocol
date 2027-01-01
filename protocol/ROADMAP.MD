@@ -11,7 +11,7 @@ The first three can change messages or keys, which is hard after version 1. None
 | **How can a reply be private?** | Only what the person says can be marked as private (P18). What the assistant says cannot, so the coordinator may log it, and a synthesizer may keep it |
 | **What does a satellite do with no coordinator?** | There is no rule. If the coordinator is down, a person who speaks may see and hear nothing, although G14 says that every turn has a sign at the end |
 | **Which encryption and pairing method?** | The method in [SECURITY.MD](SECURITY.MD) uses P-256, which must be replaced. [The options are compared](../research/encryption-options.md). The choice needs a security review, and tests on an ESP32-C3 |
-| **Does version 1 need QUIC?** | It is optional in the draft. With rule X33, a stop over UDP is as quick, so the reason for QUIC must come from elsewhere, such as links over the internet. [What was measured](TRANSPORT.MD#what-must-be-measured) |
+| **Does version 1 need QUIC?** | It is optional in the draft. With rule X33, a stop over UDP is as quick, so the reason for QUIC must come from elsewhere, such as links over the internet. [What was measured](../research/transport.md) |
 
 ## Questions with a default
 
@@ -38,7 +38,7 @@ The draft already has an answer to each of these. They can change if someone fin
 
 ## Before version 1 is final
 
-1. Settle the four decisions above, and measure rule X32. [The transport document](TRANSPORT.MD#what-must-be-measured) has the results so far.
+1. Settle the four decisions above, and measure rule X32. [Transport measurements](../research/transport.md) has the results so far.
 2. Build two calls over CoAP: live speech to text, and a request to a handler. If either needs a rule for one method only, or a rule that only VAP could use, reconsider the design.
 3. Test pairing, encryption and audio together on an ESP32-C3.
 4. Get a security review.

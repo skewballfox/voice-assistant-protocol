@@ -14,6 +14,6 @@ The specification says what VAP does. This directory says why, with the evidence
 | Does it fit current research? | The roles do. Requests with images are not covered | [Current research](current-research.md) |
 | What replaces P-256? | **Not decided** | [Options for encryption](encryption-options.md) |
 
-No benchmark has run on a small device yet.
+[Transport measurements](transport.md) says what is still to be measured. No benchmark has run on a small device yet.
 
 [`bench`](bench/README.md) has the benchmarks, and the commands to run them again.

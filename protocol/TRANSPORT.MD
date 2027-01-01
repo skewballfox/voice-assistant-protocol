@@ -1,8 +1,8 @@
 # Protobuf calls over CoAP
 
-**Status: provisional.** The design has been checked on paper. Only the resending, the reports and the send limit have been built, in `research/bench/core`. See [What must be measured](#what-must-be-measured).
+**Status: provisional.** The [Rust SDK](https://github.com/skewballfox/vap-sdks) has built the part over UDP, and tested it without a real device. Nobody has built the part over QUIC. [Transport measurements](../research/transport.md) has the results so far, and what is still to be measured.
 
-This document says how a protobuf service call becomes CoAP messages, and how those travel over UDP or QUIC. **It has no rules about voice.** Anyone with small devices could use it, so it may become its own project.
+This document says how a protobuf service call becomes CoAP messages, and how those travel over UDP or QUIC. **It is general.** Only a few rules mention VAP's own calls, such as X31. Anyone with small devices could use the rest, so it may become its own project.
 
 ## Layers
 
@@ -17,6 +17,8 @@ This document says how a protobuf service call becomes CoAP messages, and how th
 - **X2.** An implementation MAY also support CoAP over QUIC. The calls, paths and packets are the same.
 
 There is no gRPC, and no gRPC network stack.
+
+Version 1 does not support Thread, because [its packets are too small](../research/transport.md#size).
 
 ## Calls
 
@@ -115,7 +117,7 @@ A lost packet then delays only the call that it belongs to.
 - **X24.** The sender resends a missing message if it still has it. If not, both go on without it. It SHOULD NOT resend the same message within 40 ms.
 - **X25.** If no report arrives for 500 ms, the sender MUST stop sending new messages, except for one that asks for a report (X29).
 
-The times are the ones in `research/bench/core`. They can change after measurements.
+These times can change after measurements.
 
 ## Slowing down the sender
 
@@ -135,7 +137,7 @@ A receiver with little memory can set a limit in its reports: "you may send up t
 - **X32.** If a side gets a live message for a call that it has ended, it MUST send the status again, at most once every 40 ms. While messages keep arriving, each one is another chance to stop them. This helps the side that **receives** live messages. The side that sends them needs the next rule.
 - **X33.** Over UDP, a single call whose method has protobuf's standard option `idempotency_level = IDEMPOTENT` is sent as a non-confirmable request, at once, and without waiting for other messages. Until a response arrives, the caller sends it again as a new request: four times with 40 ms between them, and then with waits that double, up to 1 second. It stops after 10 seconds, or when the connection is gone. The callee MUST answer each one. The contract MUST use the option only if several calls have the same effect as one, and only for small messages.
 
-X33 goes beyond CoAP's default limits ([RFC 7252, section 4.7][coap]), which allow one open request at a time. It is for a few small packets. On the 48 made-up networks of the benchmark, it was [never clearly worse than QUIC](../research/bench/sweep/README.md#stops-with-rule-x33). It has not been tried on a real network or a small device.
+X33 goes beyond CoAP's default limits ([RFC 7252, section 4.7][coap]), which allow one open request at a time. So it is only for a few small packets.
 
 ## Sending other messages again
 
@@ -151,19 +153,7 @@ This is for confirmable messages over UDP, such as starts, ends and transcripts.
 - **X37.** If the callee cannot answer a confirmable request within 100 ms, it MUST confirm it by then with an empty confirmation, and send the answer later. The caller can then send its next message. The description of a method can say how long the caller waits for the answer. Otherwise the caller chooses. If it gives up, the call fails with the status `DEADLINE_EXCEEDED`.
 - **X38.** OSCORE cannot protect resets and empty confirmations, so anyone can forge them. A side MUST ignore a reset. An empty confirmation lets the next message go, but the sender SHOULD go on sending copies, with the times of X34 and X35, until a protected answer arrives.
 
-CoAP's normal wait is 2 to 3 seconds, for networks that are much slower than a home. [RFC 7252, section 4.8.1][coap-timing] allows less only if the sender avoids congestion in another way. Here, that is the measuring, the doubling and one open message at a time. A library that only has CoAP's normal times still works, but one lost packet then delays everything behind it by seconds. [`research/bench/sweep`](../research/bench/sweep/README.md#when-to-send-an-ordinary-message-again) has the measurements, and [`research/bench/core/src/timing.rs`](../research/bench/core/src/timing.rs) an example without division.
-
-## Size
-
-Measured with the CoAP and OSCORE code in `research/bench/core`, without UDP and IP headers:
-
-| Sent | Total |
-|---|---|
-| 60 bytes of audio, as a field of the streamed message | 92 bytes |
-| The same, in a message inside another message, as in VAP | 94 bytes |
-| 1,024 bytes of audio | 1,057 bytes |
-
-A Thread radio frame has 102 bytes left after its largest header, so Thread is very tight. Version 1 does not support it.
+CoAP's normal wait is 2 to 3 seconds. [RFC 7252, section 4.8.1][coap-timing] allows less only if the sender avoids congestion in another way. Here, that is the measuring, the doubling and one open message at a time. A library that only has CoAP's normal times still works, but one lost packet then delays everything behind it by seconds. There is [an example without division](../research/bench/core/src/timing.rs).
 
 ## Messages longer than one packet
 
@@ -173,24 +163,6 @@ This is for UDP only. Over QUIC, a message can have any length.
 - **X40.** Blocks are sent in order, and each is a confirmable message as in X22. A side MUST NOT have more than one unfinished transfer that it sends. Until it is finished, the sender MUST NOT send later reliable messages of the same call. Cancels, stops, live messages, reports and messages of other calls MAY go between the blocks. If the call ends, the transfer ends too.
 - **X41.** The receiver gives the application a message only when all its blocks have arrived. It MAY refuse a message that is longer than the contract allows, with the response 4.13. The call then fails with the status `RESOURCE_EXHAUSTED`. It MAY forget an unfinished transfer when no block has arrived for 30 seconds, and answers later blocks with 4.08. For a response, the callee MUST carry out the call only once, and keep the response until the caller has the last block, or has asked for no block for 30 seconds.
 - **X42.** An implementation that never sends or receives a payload of more than 1,100 bytes does not need block-wise transfer. In VAP, this is so for a satellite without layers and extensions, as long as it uses only P-256 keys.
-
-## What must be measured
-
-The transports were compared on [48 made-up networks](../research/bench/sweep/README.md), with different delays, losses and queues. Nobody needs to record a real network first.
-
-| Question | Answer so far | What is left |
-|---|---|---|
-| Is QUIC clearly better than TCP as the optional transport? | Never clearly worse. Clearly better on 10 of 48 networks, all with more than 1% loss. No clear difference on the others | QUIC stays the proposal, if there is an optional transport. With X33, CoAP over UDP was never clearly worse than QUIC, so the reason for one must come from elsewhere, such as links over the internet |
-| Does resending work well enough over UDP? | For audio, yes: never clearly worse than QUIC or TCP | Nothing |
-| Can a stop be quick enough over UDP? | **Yes, with X33.** It was clearly faster than QUIC on 4 of 48 networks and never clearly slower. CoAP's normal timing was clearly slower than QUIC on 33 | X32, for a stop by the receiver of audio |
-| How large should the lead for playback be? | Not answered | The delays in the same results |
-| Does it fit on an ESP32-C3? | Not answered | Tests on the chip |
-
-**About the stop:** X33 covers `StopSpeaking` and `CancelTurn`. Other confirmable messages follow X34, which was clearly faster than CoAP's normal timing on 32 networks and never clearly slower. X34 has not been tried on a real network or a small device.
-
-**A recording is a check, and not a requirement.** It saves the timing of a network, and not sound. [`research/bench/README.md`](../research/bench/README.md) has the commands. One of 5 minutes with a weak signal is the most useful, because loss made the difference.
-
-The benchmark's QUIC candidates send their own simple messages, and not CoAP. So the results compare the transports, and leave out the few bytes that CoAP adds.
 
 [status]: https://github.com/grpc/grpc/blob/master/doc/statuscodes.md
 [coap]: https://www.rfc-editor.org/rfc/rfc7252
