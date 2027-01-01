@@ -96,7 +96,7 @@ The content of a report is 8 or 12 bytes, with the highest byte first:
 | Start, and reliable messages, ends and statuses of a streaming call | Confirmable | One two-way stream for the call, opened by the caller. Both sides send their requests on it |
 | Live messages and reports | Non-confirmable, usually with the No-Response option ([RFC 7967][no-response]) | One QUIC datagram each ([RFC 9221][datagram]) |
 | Large reliable messages | Block-wise transfer ([RFC 7959][block]) | No limit is needed |
-| Speed limits | CoAP's own rules, and X21 | QUIC's congestion control |
+| Speed limits | CoAP's own rules, with the times of X34 and X35, and X21 | QUIC's congestion control |
 
 No standard for CoAP over QUIC turned up in a search of the IETF's drafts and RFCs on 2026-12-24, so the right column is our own. It reuses the CoAP format for TCP:
 
@@ -126,16 +126,29 @@ A receiver with little memory can set a limit in its reports: "you may send up t
 - **X28.** When the receiver raises N for a sender that had stopped, it MUST report this at once. It MAY leave 20 ms between two reports.
 - **X29.** Any report can be lost. So while messages wait for a report, a sender that sends nothing else MUST ask for one, at least once a second. It asks by sending the newest message that it still has and that N allows, also if it was sent before. If it has none, it sends the oldest one that it has, although that is above N. This happens if N is 0, or if the first limit arrives late. The receiver answers a message that it already had with a report too.
 - **X30.** With a limit, the sender MUST keep each message until it is confirmed or given up. New messages wait for room.
-- **X31.** A receiver that never sets a limit accepts any speed.
+- **X31.** A receiver that never sets a limit accepts any speed. A microphone cannot wait, so in `Listen` the coordinator MUST NOT set a limit for the satellite, and the satellite MUST ignore one. This is not about the satellite's memory: it chooses the size of its own microphone buffer, and replaces the oldest audio when that is full. If the coordinator is too slow, it drops audio itself (S12). In `Speak`, the satellite is the receiver, and sets a limit as in X26 if it needs one.
 
 ## Stopping quickly
 
-"Stop" must not wait for a lost packet. By default, CoAP waits 2 to 3 seconds before it sends a confirmable message again.
+"Stop" must not wait for a lost packet, or for the messages before it. Even with X34, a confirmable message waits at least 200 ms before it is sent again.
 
 - **X32.** If a side gets a live message for a call that it has ended, it MUST send the status again, at most once every 40 ms. While messages keep arriving, each one is another chance to stop them. This helps the side that **receives** live messages. The side that sends them needs the next rule.
 - **X33.** Over UDP, a single call whose method has protobuf's standard option `idempotency_level = IDEMPOTENT` is sent as a non-confirmable request, at once, and without waiting for other messages. Until a response arrives, the caller sends it again as a new request: four times with 40 ms between them, and then with waits that double, up to 1 second. It stops after 10 seconds, or when the connection is gone. The callee MUST answer each one. The contract MUST use the option only if several calls have the same effect as one, and only for small messages.
 
 X33 goes beyond CoAP's default limits ([RFC 7252, section 4.7][coap]), which allow one open request at a time. It is for a few small packets. On the 48 made-up networks of the benchmark, it was [never clearly worse than QUIC](../bench/sweep/README.md#stops-with-rule-x33). It has not been tried on a real network or a small device.
+
+## Sending other messages again
+
+This is for confirmable messages over UDP, such as starts, ends and transcripts.
+
+- **X34.** A confirmable message without an answer is sent again after a wait. A sender MUST NOT wait less than this, and SHOULD NOT wait longer:
+    1. The first wait is the mean round trip, plus 4 times its mean variation ([RFC 6298][rto], section 2), plus 100 ms for a slow answer. It is at least 200 ms. Before anything was measured, it is 1 second.
+    2. Each later wait is twice the one before, up to 1 second, or up to the wait of step 1 if that is longer.
+    3. Each wait gets a random extra of up to a quarter. Devices MUST NOT share the same random numbers, for example because they all start with the same seed.
+    4. A message that was sent more than once MUST NOT be used to measure, because nobody knows which copy was answered. After one, the next message starts with the last wait, until there is a new measurement. Responses to live messages (X21) SHOULD be measured too.
+- **X35.** A sender SHOULD NOT send copies of a confirmable message more than 10 seconds after the first one. During pairing, the key exchange and `Connect`, this is 60 seconds, because many devices may want a busy coordinator at once.
+
+CoAP's normal wait is 2 to 3 seconds, for networks that are much slower than a home. [RFC 7252, section 4.8.1][coap-timing] allows less only if the sender avoids congestion in another way. Here, that is the measuring, the doubling and one open message at a time. A library that only has CoAP's normal times still works, but one lost packet then delays everything behind it by seconds. [`bench/sweep`](../bench/sweep/README.md#when-to-send-an-ordinary-message-again) has the measurements, and [`bench/core/src/timing.rs`](../bench/core/src/timing.rs) an example without division.
 
 ## Size
 
@@ -161,7 +174,7 @@ The transports were compared on [48 made-up networks](../bench/sweep/README.md),
 | How large should the lead for playback be? | Not answered | The delays in the same results |
 | Does it fit on an ESP32-C3? | Not answered | Tests on the chip |
 
-**About the stop:** X33 covers `StopSpeaking` and `CancelTurn`. For other confirmable messages, resending after 200 ms instead of 2 to 3 seconds was clearly better on 32 networks. But [RFC 7252, section 4.8.1][coap-timing] allows less than 1 second only if the sender measures the round trip, or controls congestion in another way. The reports could give that measurement. This draft does not decide it yet.
+**About the stop:** X33 covers `StopSpeaking` and `CancelTurn`. Other confirmable messages follow X34, which was clearly faster than CoAP's normal timing on 32 networks and never clearly slower. X34 has not been tried on a real network or a small device.
 
 **A recording is a check, and not a requirement.** It saves the timing of a network, and not sound. [`bench/README.md`](../bench/README.md) has the commands. One of 5 minutes with a weak signal is the most useful, because loss made the difference.
 
@@ -170,6 +183,7 @@ The benchmark's QUIC candidates send their own simple messages, and not CoAP. So
 [status]: https://github.com/grpc/grpc/blob/master/doc/statuscodes.md
 [coap]: https://www.rfc-editor.org/rfc/rfc7252
 [coap-timing]: https://www.rfc-editor.org/rfc/rfc7252#section-4.8.1
+[rto]: https://www.rfc-editor.org/rfc/rfc6298#section-2
 [coap-tcp]: https://www.rfc-editor.org/rfc/rfc8323
 [no-response]: https://www.rfc-editor.org/rfc/rfc7967
 [datagram]: https://www.rfc-editor.org/rfc/rfc9221

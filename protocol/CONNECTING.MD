@@ -70,3 +70,7 @@ A handler can take plain text. If it prefers a structured meaning, it can regist
 - **C24.** A component MUST NOT be able to change that name after pairing. Otherwise a handler could pretend to be another one when the person is asked to approve something.
 
 A device does not know what people call it. Two coordinators can have different names for it.
+
+## Many at once
+
+- **C25.** After a component starts, or when it loses its connection, it SHOULD wait a random time of up to 2 seconds before it connects. Otherwise, all of them reach the coordinator together after a power cut. A component that a person is waiting for SHOULD NOT wait.

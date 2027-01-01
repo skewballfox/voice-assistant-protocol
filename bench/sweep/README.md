@@ -53,6 +53,38 @@ Rule X33 of [`TRANSPORT.MD`](../../protocol/TRANSPORT.MD) sends a stop as an una
 - **The stops from the satellite are compared with the raw data of the first sweep,** from the same day and the same networks, but not the same minutes.
 - **48 runs at a time, and not 24.** The relay was still never more than 10 ms late.
 
+## When to send an ordinary message again
+
+Run on 2026-12-28. The numbers are in [`timing.md`](timing.md).
+
+Rule X33 is only for stops. Other reliable messages, such as starts, ends and transcripts, use CoAP's normal 2 to 3 seconds. This test looks for something better that a microcontroller can run. A simulation in virtual time compared 45 rules. The chosen one was then measured with real sockets, like the others.
+
+**The chosen rule** is in [`core/src/timing.rs`](../core/src/timing.rs):
+
+1. Wait for the mean round trip, plus 4 times its variation, plus 100 ms for a slow answer. Wait at least 200 ms, and 1 s before anything was measured.
+2. Double the wait after each copy, up to 1 s, or up to the wait of step 1 if that is longer.
+3. Add up to a quarter at random to each wait.
+4. Send no more copies after 10 s.
+
+It needs no division, 20 bytes for each connection, and 246 bytes of code on a Cortex-M4.
+
+| Measured, from the satellite | 95th percentile | 99th | Never arrived |
+|---|---|---|---|
+| CoAP's normal timing | never | never | 622 of 5760 |
+| The chosen rule | 630 ms | 2.1 s | 3 |
+| Resending after a fixed 200 ms | 382 ms | 1.9 s | 7 |
+
+- **It was clearly faster than CoAP's normal timing on 32 of 48 networks,** and never clearly slower.
+- **A fixed 200 ms was a little faster:** clearly on 5 networks in each direction, and clearly slower on 3 in one of them. But in the simulation, with 300 ms of internet in between, it sent about one needless copy of every message. The chosen rule sent 0.03 or fewer.
+- **It is not a replacement for X33,** which was clearly faster on 13 networks.
+- **The longest wait matters more than how fast it grows.** Without one, the 99th percentile was worse everywhere.
+- **Other growth than doubling makes no difference with that longest wait.** "Log" and "loglog" backoff let a crowd finish sooner [in theory][backoff], and they did without a longest wait: with 200 devices and a quick coordinator, 95% were ready after 7.6 and 11 s, against 17.5 s with doubling. With 1 s as the longest wait, all three took 6.9 s, because doubling from 200 ms gets there in three steps. Doubling is one shift, without a logarithm.
+- **Random waits matter for a crowd,** and hardly for one device. With 50 devices at once, 95% were ready after 2.4 s, and after 5.1 s without them. If all devices have the same random numbers, it takes 5.6 s.
+- **Starting at a random time within 2 s is better still.** A quick coordinator then lost no packets.
+- **10 s is too short for connecting.** With 50 devices and 100 ms of work for each message, 22% gave up.
+
+**Limits:** the messages come every 0.3 to 1 s, one at a time, so on a very bad network one lost message delays many others. From the coordinator, the 99th percentile was 7.1 s for this reason, against 2.1 s with a fixed 200 ms. The rule was chosen from the simulation, on the same networks that then measured it. The crowd was only simulated, and its coordinator is a guess. With a longest wait of 1 s, a congested network gets more packets than with CoAP's normal timing.
+
 ## Run it
 
 From `bench`:
@@ -62,6 +94,7 @@ just sweep         # about 12 minutes
 just sweep-report  # writes results.json and tables.md again from the raw data
 just stop          # X33, about 6 minutes. It needs the raw data of the sweep
 just stop-report   # writes stop.json and stop.md again
+just timing        # when to send other messages again, about 4 minutes. It needs the raw data of both
 ```
 
 The raw data goes to `results/sweep`, which git ignores. The networks are the same every time, but the times vary a little between runs.
@@ -112,6 +145,7 @@ None of the data found had what a replay needs: the delay and the loss of each p
 - **Two repeats are few.** Networks near the limits of the rule can change sides if the test runs again.
 - **This says nothing about an ESP32:** its radio, its antenna or its memory.
 
+[backoff]: https://www3.cs.stonybrook.edu/~bender/pub/SPAA05-backoff.pdf
 [coap]: https://www.rfc-editor.org/rfc/rfc7252#section-4.8.1
 [pulses]: https://arxiv.org/pdf/1107.5468
 [campus]: https://microsoft.com/en-us/research/wp-content/uploads/2017/01/mobisys_2016b.pdf

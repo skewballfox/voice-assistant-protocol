@@ -61,8 +61,16 @@ stop:
 stop-report:
     python3 sweep/stop.py report
 
+# Compare rules for sending a message again. Takes about 4 minutes, and needs the raw data of `sweep` and `stop`.
+timing:
+    cargo build --release -q -j4 -p vap-bench --bin vap-bench --example timing
+    python3 sweep/timing.py simulate
+    python3 sweep/timing.py run
+    python3 sweep/timing.py report
+
 # Run all tests
 test:
     cargo test -q -j4
+    cargo test -q -j4 --examples
     cd formats/device && cargo test -q -j4 --features protobuf,json,cbor
     cd formats/go && go vet ./call ./check

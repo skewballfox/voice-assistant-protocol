@@ -15,6 +15,7 @@ use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 use vap_bench_core::coap::{self, Body, Message, ACK, CON, NON, POST};
 use vap_bench_core::oscore::{Context, RequestId};
 use vap_bench_core::resend::{Receiver, Report, Sender, REPORT_MAX};
+use vap_bench_core::timing::{self, Timing};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, ValueEnum, Serialize, Deserialize, Hash)]
 #[serde(rename_all = "kebab-case")]
@@ -33,6 +34,8 @@ pub enum Candidate {
     CoapResendFast,
     /// As coap-resend, but control messages are unacknowledged requests, sent again until a response arrives (rule X33)
     CoapRepeat,
+    /// As coap-resend, but the wait follows the measured round trip
+    CoapTimed,
 }
 
 impl Candidate {
@@ -452,6 +455,7 @@ impl Coap {
 struct Waiting {
     req: Request,
     timeout: Duration,
+    started: Instant,
     deadline: Instant,
     retries: u8,
 }
@@ -478,6 +482,7 @@ async fn run_coap(sock: UdpSocket, c: Candidate, client: bool, i: Inner) -> Resu
     let Inner { mut audio, mut control, tx } = i;
     let ack_timeout = if c == Candidate::CoapResendFast { 0.2 } else { 2.0 };
     let mut rng = crate::profile::Rng::new(client as u64);
+    let mut timing = Timing::new(rng.next() as u32);
     let mut coap = Coap::new(client);
     let mut resend = Resend::new();
     // Confirmable messages, one at a time (NSTART is 1). Control goes first.
@@ -512,6 +517,9 @@ async fn run_coap(sock: UdpSocket, c: Candidate, client: bool, i: Inner) -> Resu
                     let mut p = [0; 64];
                     let ok = |w: &Waiting| m.typ == ACK && m.mid == w.req.mid && coap.osc.open_response(&m, w.req.id, &mut p).is_ok();
                     if waiting.as_ref().is_some_and(ok) {
+                        if let Some(w) = waiting.as_ref().filter(|w| w.retries == 0) {
+                            timing.measured(w.started.elapsed().as_millis() as u32);
+                        }
                         waiting = None;
                     }
                     repeated.retain(|r| !r.copies.iter().any(|(t, id)| m.token == t && coap.osc.open_response(&m, *id, &mut p).is_ok()));
@@ -544,11 +552,13 @@ async fn run_coap(sock: UdpSocket, c: Candidate, client: bool, i: Inner) -> Resu
             _ = async { tokio::time::sleep_until(deadline.unwrap()).await }, if deadline.is_some() => {
                 let w = waiting.as_mut().unwrap();
                 w.retries += 1;
-                if w.retries > 4 {
-                    waiting = None; // MAX_RETRANSMIT: give up on this message
+                let timed = c == Candidate::CoapTimed;
+                // Otherwise MAX_RETRANSMIT.
+                if if timed { w.started.elapsed().as_millis() as u32 >= timing::LIMIT_MS } else { w.retries > 4 } {
+                    waiting = None; // give up on this message
                 } else {
                     let _ = sock.send(&w.req.bytes).await;
-                    w.timeout *= 2;
+                    w.timeout = if timed { Duration::from_millis(timing.again() as u64) } else { w.timeout * 2 };
                     w.deadline = Instant::now() + w.timeout;
                 }
             }
@@ -571,8 +581,12 @@ async fn run_coap(sock: UdpSocket, c: Candidate, client: bool, i: Inner) -> Resu
             if let Some((k, body)) = next {
                 let req = coap.request(CON, k, &body)?;
                 let _ = sock.send(&req.bytes).await;
-                let timeout = Duration::from_secs_f64(ack_timeout * rng.range(1.0, 1.5));
-                waiting = Some(Waiting { req, timeout, deadline: Instant::now() + timeout, retries: 0 });
+                let timeout = if c == Candidate::CoapTimed {
+                    Duration::from_millis(timing.first() as u64)
+                } else {
+                    Duration::from_secs_f64(ack_timeout * rng.range(1.0, 1.5))
+                };
+                waiting = Some(Waiting { req, timeout, started: Instant::now(), deadline: Instant::now() + timeout, retries: 0 });
             }
         }
     }

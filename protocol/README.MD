@@ -84,7 +84,7 @@ Each has a default in the text. None of them stops a first implementation.
 | Is the ESP32-C3 without external RAM the right smallest target? | Yes |
 | How long must a handler remember finished turns? | At least the time limit of the request (H23) |
 | How long may a sleeping device be silent? | Up to an hour is suggested (C11 to C13) |
-| Is one confirmable CoAP message at a time enough? | Yes, but a stop does not wait (X33) |
+| Is one confirmable CoAP message at a time enough? | Yes, but a stop does not wait (X33), and a lost message is sent again after 200 ms or more, and not 2 to 3 seconds (X34) |
 | Could the paths `/u` and `/d` clash with others, or should methods have short numbers? | Short paths, and full names |
 | Which registered names and numbers are needed? | Placeholders for the "live" option and the QUIC protocol name. CoAP messages have no content format, because none is registered for protobuf |
 | Can a sleeping device be called? | No special rule. It must be awake to answer |
