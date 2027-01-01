@@ -1,8 +1,7 @@
-# Checks for the specification. The tools and their versions are those of ../bench. For the pinned ones, run `just -f ../bench/justfile shell` first.
+# Checks for the specification. They need `just`, `uv` and Node. `setup` installs the rest in `tools`, with pinned versions.
 
-bench := "../bench/formats"
-python := bench / ".venv/bin/python"
-buf := justfile_directory() / bench / "node_modules/.bin/buf"
+python := "tools/.venv/bin/python"
+buf := justfile_directory() / "tools/node_modules/.bin/buf"
 
 _default:
     @just --list --unsorted
@@ -11,9 +10,14 @@ _default:
 check: generate
     {{ python }} tools/check.py
 
+# Install the pinned tools
+[working-directory: 'tools']
+setup:
+    npm ci --no-fund --no-audit --silent
+    uv sync -q --locked
+
 # Lint the contract, and generate Python code and the examples
-generate:
-    just -f ../bench/justfile setup
+generate: setup
     cd proto && {{ buf }} lint && {{ buf }} format -d --exit-code
     rm -rf gen && mkdir -p gen/python
     cd proto && {{ buf }} export . -o ../gen/include

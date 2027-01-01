@@ -460,7 +460,7 @@ OTHER = {"UNIMPLEMENTED", "CANCELLED", "INVALID_ARGUMENT", "UNAUTHENTICATED", "P
 
 
 def documents():
-    docs = [p for p in ROOT.rglob("*.MD") if "gen" not in p.parts]
+    docs = [p for p in ROOT.rglob("*.MD") if not {"gen", "tools"} & set(p.relative_to(ROOT).parts)]
     fields = {f.name for d in MESSAGES.values() for f in d.fields}
     known = {*MESSAGES, *ENUMS, *METHODS, *fields, *OTHER}
     known |= {v.name for e in ENUMS.values() for v in e.values} | {s for f in FILES for s in f.services_by_name}

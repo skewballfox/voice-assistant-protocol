@@ -1,0 +1,5 @@
+[project]
+name = "vap-spec-tools"
+version = "0"
+requires-python = "==3.13.*"
+dependencies = ["grpcio-tools==1.86.1", "protobuf==7.37.1", "protovalidate==2.2.0"]
