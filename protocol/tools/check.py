@@ -467,7 +467,8 @@ def documents():
     names = 0
     for p in docs:
         text = p.read_text()
-        for x in re.findall(r"(?<!`)`([^`\n]+)`(?!`)", text):
+        # The research also names things from other projects.
+        for x in re.findall(r"(?<!`)`([^`\n]+)`(?!`)", text) if ROOT in p.parents else ():
             if m := re.fullmatch(r"([A-Z][A-Za-z]+)\.([A-Za-z_]+)", x):
                 names += 1
                 owner = MESSAGES.get(m[1])

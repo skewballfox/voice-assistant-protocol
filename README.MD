@@ -7,7 +7,7 @@ A protocol that connects the parts of a voice assistant: devices that listen and
 | Directory | What it has |
 |---|---|
 | [`protocol`](protocol/README.MD) | The draft specification, its protobuf contract, and example conversations |
-| [`research`](research/README.md) | Why the design looks like this: benchmarks of transports and message formats, and the open choice of encryption |
+| [`research`](research/README.md) | Why the design looks like this: benchmarks, existing smart home systems, current research, and the open choice of encryption |
 
 The Rust SDK, in [`vap-sdks`](https://github.com/skewballfox/vap-sdks), is being built against the draft. You do not need it to use VAP.
 
