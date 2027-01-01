@@ -14,3 +14,7 @@ The Rust SDK, in [`vap-sdks`](https://github.com/skewballfox/vap-sdks), is being
 ## Where it comes from
 
 This is a fork of the original [Voice Assistant Protocol](https://github.com/secretsauceai/voice-assistant-protocol) by Secret Sauce AI. Version 1 is a new design, and is not compatible with it. For the original specification and its programs, see that repository.
+
+## License
+
+[BSD 3-Clause](LICENSE)
