@@ -11,6 +11,7 @@ VAP, the Voice Assistant Protocol, connects the parts of a voice assistant: devi
 | [GENERAL.MD](GENERAL.MD) | What VAP covers, the roles, and the rules for turns | Draft |
 | [CONNECTING.MD](CONNECTING.MD) | Finding a coordinator, versions, abilities, leaving | Draft |
 | [SECURITY.MD](SECURITY.MD) | Encryption, pairing, permissions, private data | Requirements: draft. Method: proposal, not reviewed |
+| [KEY_OPTIONS.MD](KEY_OPTIONS.MD) | Why P-256 must go, and the options for encryption and pairing | Open decision |
 | [SATELLITES.MD](SATELLITES.MD) | Listening and speaking, and the optional layers: keywords, text, own recognizer | Draft |
 | [SPEECH_SERVICES.MD](SPEECH_SERVICES.MD) | Keyword detector, recognizer, synthesizer | Draft |
 | [HANDLERS.MD](HANDLERS.MD) | Requests, replies, questions, announcements | Draft |

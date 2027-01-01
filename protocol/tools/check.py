@@ -393,11 +393,12 @@ CORE_SIZES = {
     "ConnectResponse": 228,
     "RequestPairingRequest": 66,
     "RequestPairingResponse": 2,
-    "GetPairingResponse": 64,
+    "GetPairingResponse": 88,
     "StartPairingRequest": 67,
     "StartPairingResponse": 101,
-    "FinishPairingRequest": 549,
-    "FinishPairingResponse": 515,
+    # Room for larger kinds of key. A device reserves only what its own kinds need (P9).
+    "FinishPairingRequest": 2789,
+    "FinishPairingResponse": 2755,
 }
 
 

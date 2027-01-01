@@ -74,31 +74,34 @@ message ConnectResponse {
   uint32 quic_port = 5 [(buf.validate.field).uint32.lte = 65535];
 }
 
-// Unknown: ignore this key.
-enum KeyUse {
-  KEY_USE_UNSPECIFIED = 0;
-  // Every component has this key.
-  KEY_USE_EDHOC = 1;
-  // Only for a component that supports QUIC.
-  KEY_USE_TLS = 2;
+// What a key is used for, and its type. A new type of key gets a new value. Unknown: ignore this key.
+enum KeyKind {
+  KEY_KIND_UNSPECIFIED = 0;
+  // For EDHOC: a P-256 public key in compressed form, 33 bytes. Provisional, because P-256 is deprecated.
+  KEY_KIND_EDHOC_P256 = 1;
+  // For TLS, only if the component supports QUIC: the same form. Provisional too.
+  KEY_KIND_TLS_P256 = 2;
 }
 
 message PublicKey {
-  KeyUse use = 1 [(buf.validate.field).enum = {
+  KeyKind kind = 1 [(buf.validate.field).enum = {
     not_in: [0]
   }];
-  // A P-256 public key in compressed form.
-  bytes key = 2 [(buf.validate.field).bytes.len = 33];
+  // The kind sets the form and the exact length. The limit leaves room for larger kinds.
+  bytes key = 2 [(buf.validate.field).bytes = {
+    min_len: 1
+    max_len: 1312
+  }];
 }
 
 // What each side keeps about the other. The identity is made from the EDHOC key, so it is not here. Sent encrypted, with the key that comes from the pairing code.
 message PairingRecord {
   // A suggestion for people, used only when pairing. The coordinator keeps the name that people see.
   string name = 1 [(buf.validate.field).string.max_bytes = 64];
-  // The coordinator sends only the kinds in `key_uses`.
+  // One key for each use. The coordinator chooses the kinds from `key_kinds`, and the component answers with the same kinds.
   repeated PublicKey keys = 2 [(buf.validate.field).repeated = {
     min_items: 1
-    max_items: 4
+    max_items: 2
   }];
 }
 
@@ -124,10 +127,10 @@ message GetPairingResponse {
     max_len: 32
   }];
   uint32 iterations = 2 [(buf.validate.field).uint32.gte = 1000];
-  // The kinds of key that the component uses. The coordinator sends only these.
-  repeated KeyUse key_uses = 3 [(buf.validate.field).repeated = {
+  // The kinds of key that the component supports, the preferred ones first.
+  repeated KeyKind key_kinds = 3 [(buf.validate.field).repeated = {
     min_items: 1
-    max_items: 4
+    max_items: 8
   }];
 }
 
@@ -148,7 +151,7 @@ message FinishPairingRequest {
   // The coordinator's PairingRecord, encrypted.
   bytes record = 2 [(buf.validate.field).bytes = {
     min_len: 1
-    max_len: 512
+    max_len: 2752
   }];
 }
 
@@ -156,6 +159,6 @@ message FinishPairingResponse {
   // The component's PairingRecord, encrypted.
   bytes record = 1 [(buf.validate.field).bytes = {
     min_len: 1
-    max_len: 512
+    max_len: 2752
   }];
 }

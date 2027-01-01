@@ -4,6 +4,8 @@ This document covers encryption, identity, pairing, permissions and private data
 
 **Status:** the requirements are firm. The method for pairing and keys is a **proposal**. No security expert has reviewed it, and it has not been measured on the smallest target, an ESP32-C3.
 
+**P-256 is provisional.** NIST deprecated it on 2026-12-30, so every use of it below is for development only, and must be replaced or joined by a newer method before version 1 is final. OSCORE is used for now, and DTLS may replace it. [KEY_OPTIONS.MD](KEY_OPTIONS.MD) compares the options.
+
 There are three separate questions:
 
 | Question | When | Can it be turned off? |
@@ -33,9 +35,9 @@ A device that cannot do this can connect through an adapter. The link behind the
 | EDHOC key | Every component and coordinator | Setting up OSCORE, for CoAP over UDP |
 | TLS key | Only those that support QUIC | TLS 1.3, inside QUIC |
 
-Both are P-256 keys for ES256 signatures. The EDHOC standard requires its implementations to support cipher suites with this ([RFC 9528, section 8][edhoc]), and TLS 1.3 requires it too ([RFC 8446, section 9.1][tls]).
+`KeyKind` names the use and the type of each key, so that new types can be added. The only type so far is P-256, for ES256 signatures. The EDHOC standard requires its implementations to support cipher suites with this ([RFC 9528, section 8][edhoc]), and TLS 1.3 requires it too ([RFC 8446, section 9.1][tls]).
 
-**The two keys are separate** because neither standard says that sharing one key between them is safe. The second key costs 33 bytes in the pairing, and only for a component that supports QUIC.
+**The two keys are separate** because neither standard says that sharing one key between them is safe. The second key makes the pairing larger, but only for a component that supports QUIC.
 
 ### Pairing
 
@@ -49,7 +51,7 @@ The component has a **pairing code**, for example printed on the device or shown
 Rules:
 
 - **P8.** Pairing runs only over CoAP over UDP. The three pairing calls and `RequestPairing` are the only ones allowed without encryption. A component MUST refuse the pairing calls when it is not waiting to be paired, and a coordinator MUST refuse `RequestPairing` when the user is not adding a component.
-- **P9.** The coordinator MUST send only the kinds of key that are in `GetPairingResponse.key_uses`. Each side MUST check the other's SPAKE2+ confirmation before it sends or accepts a record.
+- **P9.** The component lists the kinds of key that it supports in `GetPairingResponse.key_kinds`, the preferred ones first. For each use, the coordinator MUST choose the first kind that it also supports, and send one key of that kind. The component MUST answer with its keys of the same kinds. If they share no kind for EDHOC, the coordinator MUST stop the pairing, and SHOULD tell the user why. Each side MUST refuse a key that does not have the form and length of its kind. For received keys and records, a side MAY reserve only what the kinds that it supports need. Each side MUST check the other's SPAKE2+ confirmation before it sends or accepts a record.
 - **P10.** The code MUST have at least 8 random digits. It MUST NOT be the same for all devices of a model. The component MUST count every `StartPairing` that it answers as an attempt, and not only a wrong `FinishPairing`: its answer already shows the other side whether the code was right, so someone who guesses never makes the next call. After 5 attempts without success, it MUST stop waiting to be paired until a person starts it again.
 
 **Advice:** a device with a printed code should store only the SPAKE2+ verifier values, and not the code. Someone who reads its memory then does not learn the code.
@@ -69,7 +71,7 @@ Details:
 **CoAP over UDP:**
 
 - **P11.** The component runs EDHOC as the initiator, over CoAP ([RFC 9668][edhoc-oscore]), with method 0 (signatures on both sides) and cipher suite 2 or 3. The result sets up OSCORE ([RFC 8613][oscore]). Every other CoAP message MUST be protected with OSCORE.
-- **P12.** Each side is named only by a key identifier (`kid`): the first 8 bytes of the SHA-256 of its public key, in the form of `PublicKey.key`. It never changes, also if the coordinator uses another identity (P21). If two known keys have the same `kid`, the receiver MUST try both.
+- **P12.** Each side is named only by a key identifier (`kid`): the first 8 bytes of the SHA-256 of its public key, in the form of `PublicKey.key`. This works for every kind of key. The `kid` never changes, also if the coordinator uses another identity (P21). If two known keys have the same `kid`, the receiver MUST try both.
 - **P13.** OSCORE counters MUST NOT be used twice with the same key. A device that has not saved them MUST run EDHOC again after a restart.
 
 **CoAP over QUIC:**
@@ -109,7 +111,7 @@ A role also needs permission: a component can say that it is a recognizer, but t
 
 ## Identity, and pairing again
 
-- **P20.** The identity of a component or coordinator is made from its EDHOC key: the `kid` of P12, as 16 lowercase hexadecimal digits. So nobody can choose the identity of another component.
+- **P20.** The identity of a component or coordinator is made from its EDHOC key: the `kid` of P12, as 16 lowercase hexadecimal digits. A component with EDHOC keys of several kinds uses the one from the pairing with that coordinator. So nobody can choose the identity of another component.
 - **P21.** The coordinator uses this identity for the component, unless another key already has it, or P24 applies. If another key has it, the coordinator MUST choose a random one of the same form that is free. It MUST send the identity that it uses in every `ConnectResponse.identity`. The component uses that one with this coordinator only, and MUST NOT treat a different value as an error.
 - **P22.** An identity belongs to one key at a time. The coordinator MUST NOT give it to another key, except as in P24, because handlers may remember it.
 - **P23.** If a key that is already paired is paired again, it is the same component. The coordinator MUST keep its identity, name and permissions, and MUST NOT add a second one.

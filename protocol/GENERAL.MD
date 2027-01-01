@@ -128,7 +128,7 @@ Code without a heap often reserves the largest size of every field, also for fie
 - **G32.** Within a version, no core message of a satellite may grow. Each layer sets its own limits.
 - **G33.** A layer MUST use calls and messages of its own. It MUST NOT add a field to a core message, except for one that says that a component has the layer. The core MUST NOT need a layer, and a layer MUST be used only if both sides have it.
 - **G34.** Without a layer, everything else MUST still work, perhaps less well.
-- **G35.** A component MAY reserve less than the limits for what it sends, and leave out calls for roles and layers that it does not have. For what it receives, it MUST accept the limits in the contract, unless a rule lets it state a smaller one (S30).
+- **G35.** A component MAY reserve less than the limits for what it sends, and leave out calls for roles and layers that it does not have. For what it receives, it MUST accept the limits in the contract, unless a rule lets it state a smaller one (S30, P9).
 
 A layer belongs to this specification, and each one adds a combination to test. So there should be few. Anyone can make an [extension](EXTENSIONS.MD).
 
