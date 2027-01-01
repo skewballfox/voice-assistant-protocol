@@ -1,6 +1,6 @@
 # vap-proto
 
-Protobuf contract for VAP, the [Voice Assistant Protocol](https://github.com/skewballfox/voice-assistant-protocol/tree/v1-draft-spec/protocol).
+Protobuf contract for VAP, the [Voice Assistant Protocol](https://github.com/skewballfox/voice-assistant-protocol/tree/main/protocol).
 
 **Status:** draft. Expect breaking changes until version 1.
 
@@ -22,7 +22,7 @@ The files import [Protovalidate](https://github.com/bufbuild/protovalidate). `bu
 
 ## Contributing
 
-This repository is a mirror. Change the files in the [specification](https://github.com/skewballfox/voice-assistant-protocol/tree/v1-draft-spec/protocol/proto) instead.
+This repository is a mirror. Change the files in the [specification](https://github.com/skewballfox/voice-assistant-protocol/tree/main/protocol/proto) instead.
 
 ## License
 

@@ -5,7 +5,7 @@
 ## Summary
 
 - **Version 1 should not be final while P-256 is its only kind of key.** NIST deprecated P-256 on 2026-12-30, and disallows it for new keys and signatures after 2027-12-31 ([1], [2]).
-- **The preferred replacement is EDHOC with ML-KEM keys (option C).** On paper, it is the only option that keeps every rule in [SECURITY.MD](SECURITY.MD), avoids large signatures and contains no P-256. But it is an early draft, and we found no library for it.
+- **The preferred replacement is EDHOC with ML-KEM keys (option C).** On paper, it is the only option that keeps every rule in [SECURITY.MD](../protocol/SECURITY.MD), avoids large signatures and contains no P-256. But it is an early draft, and we found no library for it.
 - **The fallback is DTLS 1.3 (option E).** Its library is further along, but it still signs with P-256 or P-384.
 - **Until then, we keep building with OSCORE and the present P-256 method.** OSCORE itself is not affected.
 
@@ -154,7 +154,7 @@ The C library wolfSSL has ML-KEM and ML-DSA, and supports ML-KEM in DTLS 1.3 ([1
 This choice is older than the news about P-256. We decided on 2026-12-28 to build with OSCORE, and to allow a change to DTLS before version 1 is final.
 
 **For OSCORE**
-- It is small. Our test code adds about 18 KB of flash, and needs 752 bytes of RAM for each connection. It was built for the ESP32-C3's processor type, but not run there. See [SECURITY.MD](SECURITY.MD#what-is-known-about-small-devices).
+- It is small. Our test code adds about 18 KB of flash, and needs 752 bytes of RAM for each connection. It was built for the ESP32-C3's processor type, but not run there. See [SECURITY.MD](../protocol/SECURITY.MD#what-is-known-about-small-devices).
 - It can protect a message through a CoAP proxy, from end to end ([19]).
 - It works with any key exchange, so the method can change without changing OSCORE.
 - It already works in our SDK.
@@ -202,7 +202,7 @@ Before we decide, we need:
 Before a second type is added, three things need attention:
 
 - **Protection of the choice.** `GetPairingResponse` is not encrypted. An attacker could remove the better kinds from the list. The component must repeat its list in its encrypted record, and the coordinator must compare the two.
-- **More code on the smallest satellites.** A record with such a key may not fit in one packet. They then need [block-wise transfer](TRANSPORT.MD#messages-longer-than-one-packet), which they can leave out now (X42).
+- **More code on the smallest satellites.** A record with such a key may not fit in one packet. They then need [block-wise transfer](../protocol/TRANSPORT.MD#messages-longer-than-one-packet), which they can leave out now (X42).
 - **A way to change the kind of a paired component.** Now a new key needs a new pairing (P24).
 
 ## How the facts were checked

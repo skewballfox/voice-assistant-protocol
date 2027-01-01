@@ -4,7 +4,7 @@ This document covers encryption, identity, pairing, permissions and private data
 
 **Status:** the requirements are firm. The method for pairing and keys is a **proposal**. No security expert has reviewed it, and it has not been measured on the smallest target, an ESP32-C3.
 
-**P-256 is provisional.** NIST deprecated it on 2026-12-30, so every use of it below is for development only, and must be replaced or joined by a newer method before version 1 is final. OSCORE is used for now, and DTLS may replace it. [KEY_OPTIONS.MD](KEY_OPTIONS.MD) compares the options.
+**P-256 is provisional.** NIST deprecated it on 2026-12-30, so every use of it below is for development only, and must be replaced or joined by a newer method before version 1 is final. OSCORE is used for now, and DTLS may replace it. [The research on encryption](../research/encryption-options.md) compares the options.
 
 There are three separate questions:
 
@@ -108,7 +108,7 @@ These bytes are for P-256. Another kind of key needs its own.
 
 | Part | Evidence |
 |---|---|
-| OSCORE | The test code in `bench/core` adds about 18 KB of flash for the ESP32-C3's processor type, and needs 752 bytes of RAM for each connection. It was built, but not run on the chip |
+| OSCORE | The test code in `research/bench/core` adds about 18 KB of flash for the ESP32-C3's processor type, and needs 752 bytes of RAM for each connection. It was built, but not run on the chip |
 | EDHOC and SPAKE2+ | Not measured |
 | Speed while streaming audio, and memory left beside Wi-Fi and keyword detection | Not measured |
 

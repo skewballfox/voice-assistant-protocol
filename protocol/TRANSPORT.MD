@@ -1,6 +1,6 @@
 # Protobuf calls over CoAP
 
-**Status: provisional.** The design has been checked on paper. Only the resending, the reports and the send limit have been built, in `bench/core`. See [What must be measured](#what-must-be-measured).
+**Status: provisional.** The design has been checked on paper. Only the resending, the reports and the send limit have been built, in `research/bench/core`. See [What must be measured](#what-must-be-measured).
 
 This document says how a protobuf service call becomes CoAP messages, and how those travel over UDP or QUIC. **It has no rules about voice.** Anyone with small devices could use it, so it may become its own project.
 
@@ -115,7 +115,7 @@ A lost packet then delays only the call that it belongs to.
 - **X24.** The sender resends a missing message if it still has it. If not, both go on without it. It SHOULD NOT resend the same message within 40 ms.
 - **X25.** If no report arrives for 500 ms, the sender MUST stop sending new messages, except for one that asks for a report (X29).
 
-The times are the ones in `bench/core`. They can change after measurements.
+The times are the ones in `research/bench/core`. They can change after measurements.
 
 ## Slowing down the sender
 
@@ -135,7 +135,7 @@ A receiver with little memory can set a limit in its reports: "you may send up t
 - **X32.** If a side gets a live message for a call that it has ended, it MUST send the status again, at most once every 40 ms. While messages keep arriving, each one is another chance to stop them. This helps the side that **receives** live messages. The side that sends them needs the next rule.
 - **X33.** Over UDP, a single call whose method has protobuf's standard option `idempotency_level = IDEMPOTENT` is sent as a non-confirmable request, at once, and without waiting for other messages. Until a response arrives, the caller sends it again as a new request: four times with 40 ms between them, and then with waits that double, up to 1 second. It stops after 10 seconds, or when the connection is gone. The callee MUST answer each one. The contract MUST use the option only if several calls have the same effect as one, and only for small messages.
 
-X33 goes beyond CoAP's default limits ([RFC 7252, section 4.7][coap]), which allow one open request at a time. It is for a few small packets. On the 48 made-up networks of the benchmark, it was [never clearly worse than QUIC](../bench/sweep/README.md#stops-with-rule-x33). It has not been tried on a real network or a small device.
+X33 goes beyond CoAP's default limits ([RFC 7252, section 4.7][coap]), which allow one open request at a time. It is for a few small packets. On the 48 made-up networks of the benchmark, it was [never clearly worse than QUIC](../research/bench/sweep/README.md#stops-with-rule-x33). It has not been tried on a real network or a small device.
 
 ## Sending other messages again
 
@@ -151,11 +151,11 @@ This is for confirmable messages over UDP, such as starts, ends and transcripts.
 - **X37.** If the callee cannot answer a confirmable request within 100 ms, it MUST confirm it by then with an empty confirmation, and send the answer later. The caller can then send its next message. The description of a method can say how long the caller waits for the answer. Otherwise the caller chooses. If it gives up, the call fails with the status `DEADLINE_EXCEEDED`.
 - **X38.** OSCORE cannot protect resets and empty confirmations, so anyone can forge them. A side MUST ignore a reset. An empty confirmation lets the next message go, but the sender SHOULD go on sending copies, with the times of X34 and X35, until a protected answer arrives.
 
-CoAP's normal wait is 2 to 3 seconds, for networks that are much slower than a home. [RFC 7252, section 4.8.1][coap-timing] allows less only if the sender avoids congestion in another way. Here, that is the measuring, the doubling and one open message at a time. A library that only has CoAP's normal times still works, but one lost packet then delays everything behind it by seconds. [`bench/sweep`](../bench/sweep/README.md#when-to-send-an-ordinary-message-again) has the measurements, and [`bench/core/src/timing.rs`](../bench/core/src/timing.rs) an example without division.
+CoAP's normal wait is 2 to 3 seconds, for networks that are much slower than a home. [RFC 7252, section 4.8.1][coap-timing] allows less only if the sender avoids congestion in another way. Here, that is the measuring, the doubling and one open message at a time. A library that only has CoAP's normal times still works, but one lost packet then delays everything behind it by seconds. [`research/bench/sweep`](../research/bench/sweep/README.md#when-to-send-an-ordinary-message-again) has the measurements, and [`research/bench/core/src/timing.rs`](../research/bench/core/src/timing.rs) an example without division.
 
 ## Size
 
-Measured with the CoAP and OSCORE code in `bench/core`, without UDP and IP headers:
+Measured with the CoAP and OSCORE code in `research/bench/core`, without UDP and IP headers:
 
 | Sent | Total |
 |---|---|
@@ -176,7 +176,7 @@ This is for UDP only. Over QUIC, a message can have any length.
 
 ## What must be measured
 
-The transports were compared on [48 made-up networks](../bench/sweep/README.md), with different delays, losses and queues. Nobody needs to record a real network first.
+The transports were compared on [48 made-up networks](../research/bench/sweep/README.md), with different delays, losses and queues. Nobody needs to record a real network first.
 
 | Question | Answer so far | What is left |
 |---|---|---|
@@ -188,7 +188,7 @@ The transports were compared on [48 made-up networks](../bench/sweep/README.md),
 
 **About the stop:** X33 covers `StopSpeaking` and `CancelTurn`. Other confirmable messages follow X34, which was clearly faster than CoAP's normal timing on 32 networks and never clearly slower. X34 has not been tried on a real network or a small device.
 
-**A recording is a check, and not a requirement.** It saves the timing of a network, and not sound. [`bench/README.md`](../bench/README.md) has the commands. One of 5 minutes with a weak signal is the most useful, because loss made the difference.
+**A recording is a check, and not a requirement.** It saves the timing of a network, and not sound. [`research/bench/README.md`](../research/bench/README.md) has the commands. One of 5 minutes with a weak signal is the most useful, because loss made the difference.
 
 The benchmark's QUIC candidates send their own simple messages, and not CoAP. So the results compare the transports, and leave out the few bytes that CoAP adds.
 
