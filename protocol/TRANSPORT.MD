@@ -22,7 +22,7 @@ There is no gRPC, and no gRPC network stack.
 
 - **X3.** Either side can start a call, whichever side started the connection. The side that starts it is the **caller**, and the other is the **callee**. So every device MUST accept CoAP requests. It can use one socket for both roles.
 - **X4.** A method is a path: `/` then the full service name, `/`, and the method name. For example, `/vap.v1alpha1.HandlerService/Handle`.
-- **X5.** Each side says when it has finished sending. The callee ends the call with a status. Either side can cancel at any time.
+- **X5.** Each side says when it has finished sending, except in a direction that has only one message by the contract. There, a receiver MUST ignore an end. The callee ends the call with a status. Either side can cancel at any time.
 - **X6.** The status codes are the 17 of gRPC ([list][status]). They are only for failed calls. An expected result, such as "no speech heard", belongs in the response message. The text of a status is for logs. A sender MUST NOT make it longer than 128 bytes, and a receiver MAY cut it.
 - **X7.** A side MUST NOT answer a status or an error with another error.
 - **X8.** An unknown method gets the status `UNIMPLEMENTED`.
@@ -68,7 +68,7 @@ The content of a report is 8 or 12 bytes, with the highest byte first:
 | 0 to 7 | Bit `i` is set if message `next - 1 - i` is missing |
 | 8 to 11, optional | The limit: the highest message number that the sender may send |
 
-- **X14.** The caller chooses the call number, and MUST NOT use one that is still in use. If a start message uses the number of an older call, the older call ends. Each side has its own call numbers, so both can use number 1.
+- **X14.** The caller chooses the call number. Within a connection, each new call MUST use the next higher number, so that a late packet of an old call cannot reach a new one. After the highest number, it starts again from 1 and leaves out numbers that are still in use. If a start message uses the number of an older call, the older call ends. Each side has its own call numbers, so both can use number 1.
 - **X15.** Messages in a reliable direction MUST be given to the application in the order of their numbers, and only once.
 
 - **X16.** This is version 1 of the packet format. A later version that is not compatible MUST use other paths than `/u` and `/d`.
@@ -84,7 +84,7 @@ The content of a report is 8 or 12 bytes, with the highest byte first:
 
 - **X17.** The caller cancels by sending a packet of kind 3 with the status `CANCELLED`.
 - **X18.** A successful single call gets the response 2.04 (Changed). So does each packet on `/u` and `/d` that asks for a response. For a packet, it says only that the packet arrived, and it has no payload. A failed single call gets a 4.xx or 5.xx response. Its payload is the status code and text, as in kind 3. `UNIMPLEMENTED` is 5.01, `INVALID_ARGUMENT` 4.00, `UNAUTHENTICATED` 4.01, `PERMISSION_DENIED` 4.03, `NOT_FOUND` 4.04, and any other 5.00.
-- **X19.** A receiver ignores a live message for a call that it does not know yet. Resending recovers it.
+- **X19.** A receiver ignores a live message or a report for a call that it does not know. If the call starts later, resending recovers the message. Over UDP, the receiver MUST answer a reliable message or an end for such a call with `NOT_FOUND`, and the sender then ends the call. It answers a status with 2.04, because of X7.
 
 ### How each message is carried
 
@@ -95,7 +95,7 @@ The content of a report is 8 or 12 bytes, with the highest byte first:
 | Single call | Confirmable request, except in X33 | A two-way stream of its own |
 | Start, and reliable messages, ends and statuses of a streaming call | Confirmable | One two-way stream for the call, opened by the caller. Both sides send their requests on it |
 | Live messages and reports | Non-confirmable, usually with the No-Response option ([RFC 7967][no-response]) | One QUIC datagram each ([RFC 9221][datagram]) |
-| Large reliable messages | Block-wise transfer ([RFC 7959][block]) | No limit is needed |
+| Large reliable messages | Block-wise transfer ([RFC 7959][block]), as in X39 to X42 | No limit is needed |
 | Speed limits | CoAP's own rules, with the times of X34 and X35, and X21 | QUIC's congestion control |
 
 No standard for CoAP over QUIC turned up in a search of the IETF's drafts and RFCs on 2026-12-24, so the right column is our own. It reuses the CoAP format for TCP:
@@ -107,7 +107,7 @@ A lost packet then delays only the call that it belongs to.
 ### Rules for UDP
 
 - **X21.** At least one live message in every 32 MUST ask for a response. CoAP limits how fast a device may send to one that never answers.
-- **X22.** By default, one confirmable message waits for its answer at a time ([RFC 7252, section 4.7][coap]). A cancel, a stop or a status that ends a call early SHOULD go before other waiting messages. The status `OK` MUST NOT go before messages of its own call, because the call ends when it arrives. In a live direction, the callee sends it only when everything has arrived or was given up. A call as in X33 does not wait at all.
+- **X22.** A side MUST NOT have more than one confirmable message at a time that is not confirmed yet ([RFC 7252, section 4.7][coap]). An answer also confirms it. A cancel, a stop or a status that ends a call early SHOULD go before other waiting messages. The status `OK` MUST NOT go before messages of its own call, because the call ends when it arrives. In a live direction, the callee sends it only when everything has arrived or was given up. A call as in X33 does not wait at all.
 
 ## Resending
 
@@ -147,6 +147,9 @@ This is for confirmable messages over UDP, such as starts, ends and transcripts.
     3. Each wait gets a random extra of up to a quarter. Devices MUST NOT share the same random numbers, for example because they all start with the same seed.
     4. A message that was sent more than once MUST NOT be used to measure, because nobody knows which copy was answered. After one, the next message starts with the last wait, until there is a new measurement. Responses to live messages (X21) SHOULD be measured too.
 - **X35.** A sender SHOULD NOT send copies of a confirmable message more than 10 seconds after the first one. During pairing, the key exchange and `Connect`, this is 60 seconds, because many devices may want a busy coordinator at once.
+- **X36.** If a confirmable message is still not confirmed after that, only its call fails, with the status `UNAVAILABLE`. The connection stays until nothing has arrived for the agreed time. In VAP, that is C13.
+- **X37.** If the callee cannot answer a confirmable request within 100 ms, it MUST confirm it by then with an empty confirmation, and send the answer later. The caller can then send its next message. The description of a method can say how long the caller waits for the answer. Otherwise the caller chooses. If it gives up, the call fails with the status `DEADLINE_EXCEEDED`.
+- **X38.** OSCORE cannot protect resets and empty confirmations, so anyone can forge them. A side MUST ignore a reset. An empty confirmation lets the next message go, but the sender SHOULD go on sending copies, with the times of X34 and X35, until a protected answer arrives.
 
 CoAP's normal wait is 2 to 3 seconds, for networks that are much slower than a home. [RFC 7252, section 4.8.1][coap-timing] allows less only if the sender avoids congestion in another way. Here, that is the measuring, the doubling and one open message at a time. A library that only has CoAP's normal times still works, but one lost packet then delays everything behind it by seconds. [`bench/sweep`](../bench/sweep/README.md#when-to-send-an-ordinary-message-again) has the measurements, and [`bench/core/src/timing.rs`](../bench/core/src/timing.rs) an example without division.
 
@@ -161,6 +164,15 @@ Measured with the CoAP and OSCORE code in `bench/core`, without UDP and IP heade
 | 1,024 bytes of audio | 1,057 bytes |
 
 A Thread radio frame has 102 bytes left after its largest header, so Thread is very tight. Version 1 does not support it.
+
+## Messages longer than one packet
+
+This is for UDP only. Over QUIC, a message can have any length.
+
+- **X39.** A CoAP payload of a reliable message or a single call that is longer than 1,100 bytes MUST be sent with block-wise transfer ([RFC 7959][block]), in blocks of 1,024 bytes, or smaller ones if the receiver asks for them. Requests use the option Block1, and responses Block2. Shorter payloads are sent whole. OSCORE protects each block by itself, as an Inner Block ([RFC 8613, section 4.1.3.4][oscore-block]). Outer Block options MUST NOT be used.
+- **X40.** Blocks are sent in order, and each is a confirmable message as in X22. A side MUST NOT have more than one unfinished transfer that it sends. Until it is finished, the sender MUST NOT send later reliable messages of the same call. Cancels, stops, live messages, reports and messages of other calls MAY go between the blocks. If the call ends, the transfer ends too.
+- **X41.** The receiver gives the application a message only when all its blocks have arrived. It MAY refuse a message that is longer than the contract allows, with the response 4.13. The call then fails with the status `RESOURCE_EXHAUSTED`. It MAY forget an unfinished transfer when no block has arrived for 30 seconds, and answers later blocks with 4.08. For a response, the callee MUST carry out the call only once, and keep the response until the caller has the last block, or has asked for no block for 30 seconds.
+- **X42.** An implementation that never sends or receives a payload of more than 1,100 bytes does not need block-wise transfer. In VAP, this is so for a satellite without layers and extensions, as long as it uses only P-256 keys.
 
 ## What must be measured
 
@@ -188,3 +200,4 @@ The benchmark's QUIC candidates send their own simple messages, and not CoAP. So
 [no-response]: https://www.rfc-editor.org/rfc/rfc7967
 [datagram]: https://www.rfc-editor.org/rfc/rfc9221
 [block]: https://www.rfc-editor.org/rfc/rfc7959
+[oscore-block]: https://www.rfc-editor.org/rfc/rfc8613#section-4.1.3.4

@@ -37,7 +37,7 @@ message ConnectRequest {
   }];
   // The longest time that the component may be silent while it is still there.
   uint32 max_silence_s = 2 [(buf.validate.field).uint32 = {
-    gte: 5
+    gte: 20
     lte: 86400
   }];
 }
@@ -66,7 +66,7 @@ message ConnectResponse {
       }
     }
   }];
-  // The agreed time. It is never longer than `max_silence_s`.
+  // If accepted: the agreed time. It is at least 20, and never longer than `max_silence_s`.
   uint32 silence_s = 3 [(buf.validate.field).uint32.lte = 86400];
   // What this coordinator calls the component. Usually the identity made from the component's key, but the coordinator can choose another.
   string identity = 4 [(buf.validate.field).string.max_bytes = 64];
@@ -126,7 +126,11 @@ message GetPairingResponse {
     min_len: 16
     max_len: 32
   }];
-  uint32 iterations = 2 [(buf.validate.field).uint32.gte = 1000];
+  // How often the code is hashed. This arrives unprotected, so the coordinator must check the maximum before it starts.
+  uint32 iterations = 2 [(buf.validate.field).uint32 = {
+    gte: 1000
+    lte: 1000000
+  }];
   // The kinds of key that the component supports, the preferred ones first.
   repeated KeyKind key_kinds = 3 [(buf.validate.field).repeated = {
     min_items: 1

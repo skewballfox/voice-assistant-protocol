@@ -202,7 +202,7 @@ Before we decide, we need:
 Before a second type is added, three things need attention:
 
 - **Protection of the choice.** `GetPairingResponse` is not encrypted. An attacker could remove the better kinds from the list. The component must repeat its list in its encrypted record, and the coordinator must compare the two.
-- **More code on the smallest satellites.** A record with such a key may not fit in one packet. [TRANSPORT.MD](TRANSPORT.MD) does not say yet how to split it.
+- **More code on the smallest satellites.** A record with such a key may not fit in one packet. They then need [block-wise transfer](TRANSPORT.MD#messages-longer-than-one-packet), which they can leave out now (X42).
 - **A way to change the kind of a paired component.** Now a new key needs a new pairing (P24).
 
 ## How the facts were checked

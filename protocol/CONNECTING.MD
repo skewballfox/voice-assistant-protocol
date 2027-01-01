@@ -36,9 +36,9 @@ Every component uses CoAP over UDP to pair and connect. QUIC is optional.
 
 ### Silence
 
-- **C11.** `ConnectRequest.max_silence_s` is the longest time that the component may be silent. The coordinator answers with `ConnectResponse.silence_s`, which MUST NOT be longer.
-- **C12.** Each side MUST send something at least once in every period of that length. An empty confirmable CoAP message, or a QUIC PING frame, is enough.
-- **C13.** If nothing arrives for that time, the other side counts as gone. All its calls end.
+- **C11.** `ConnectRequest.max_silence_s` is the longest time that the component may be silent. The coordinator answers with `ConnectResponse.silence_s`, which MUST NOT be longer. Both are at least 20 seconds, so that a lost message can be sent again in time.
+- **C12.** If a side has sent nothing for half of that time, it MUST send something. Over QUIC, a PING frame is enough. Over UDP, a side with nothing else to send uses a confirmable `POST` without a path and without a payload, protected with OSCORE. Any protected answer to it is enough, also an error. An empty CoAP message is not enough, because OSCORE cannot protect it and anyone could send it.
+- **C13.** Over UDP, only messages that pass the check of OSCORE count as arrived. If nothing arrives for the full time, the other side counts as gone. All its calls end.
 
 Suggested values are 60 seconds for a device with mains power, and up to an hour for a sleeping battery device.
 
@@ -74,3 +74,6 @@ A device does not know what people call it. Two coordinators can have different 
 ## Many at once
 
 - **C25.** After a component starts, or when it loses its connection, it SHOULD wait a random time of up to 2 seconds before it connects. Otherwise, all of them reach the coordinator together after a power cut. A component that a person is waiting for SHOULD NOT wait.
+- **C26.** A coordinator that restarted has lost the keys of its connections. It SHOULD answer a message that it has no key for with an unprotected 4.01 ([RFC 8613, section 8.2][oscore]). Anyone can forge this, so the component MUST NOT end its connection because of it. Instead, it SHOULD start a new key exchange beside the old connection, at most once every 5 seconds. Only when the new `Connect` is accepted does the old connection end (C9).
+
+[oscore]: https://www.rfc-editor.org/rfc/rfc8613#section-8.2

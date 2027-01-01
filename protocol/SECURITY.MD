@@ -52,7 +52,9 @@ Rules:
 
 - **P8.** Pairing runs only over CoAP over UDP. The three pairing calls and `RequestPairing` are the only ones allowed without encryption. A component MUST refuse the pairing calls when it is not waiting to be paired, and a coordinator MUST refuse `RequestPairing` when the user is not adding a component.
 - **P9.** The component lists the kinds of key that it supports in `GetPairingResponse.key_kinds`, the preferred ones first. For each use, the coordinator MUST choose the first kind that it also supports, and send one key of that kind. The component MUST answer with its keys of the same kinds. If they share no kind for EDHOC, the coordinator MUST stop the pairing, and SHOULD tell the user why. Each side MUST refuse a key that does not have the form and length of its kind. For received keys and records, a side MAY reserve only what the kinds that it supports need. Each side MUST check the other's SPAKE2+ confirmation before it sends or accepts a record.
-- **P10.** The code MUST have at least 8 random digits. It MUST NOT be the same for all devices of a model. The component MUST count every `StartPairing` that it answers as an attempt, and not only a wrong `FinishPairing`: its answer already shows the other side whether the code was right, so someone who guesses never makes the next call. After 5 attempts without success, it MUST stop waiting to be paired until a person starts it again.
+- **P10.** The code MUST have at least 8 random digits. It MUST NOT be the same for all devices of a model. The component MUST count every `StartPairing` that it answers as an attempt, and not only a wrong `FinishPairing`: its answer already shows the other side whether the code was right, so someone who guesses never makes the next call. After each attempt without success, it MUST wait before it answers the next one: 1 second, and then twice as long each time, up to 1 minute. Until then, it MUST answer `StartPairing` with the status `RESOURCE_EXHAUSTED`, and MUST go on with an attempt that is already running. The coordinator MAY try again by itself. The wait starts again from 1 second only when a pairing succeeds or a person restarts the pairing on the component.
+
+At one attempt a minute, a stranger has a chance of about 1 in 69,000 to find an 8-digit code in a whole day. A component SHOULD therefore stop waiting to be paired when nobody needs it. A stranger who keeps trying can still delay a pairing, but the component recovers by itself when they stop.
 
 **Advice:** a device with a printed code should store only the SPAKE2+ verifier values, and not the code. Someone who reads its memory then does not learn the code.
 
@@ -62,7 +64,7 @@ Details:
 |---|---|
 | SPAKE2+ | P256-SHA256-HKDF-SHA256-HMAC-SHA256 |
 | Context | The text `vap.connect.v1alpha1 pairing`. Both SPAKE2+ identities are empty, because they would be readable |
-| `w0s` and `w1s` | 40 bytes each, from PBKDF2-HMAC-SHA256 of the code, with `salt` and `iterations` |
+| `w0s` and `w1s` | 40 bytes each, from PBKDF2-HMAC-SHA256 of the code, with `salt` and `iterations`. The coordinator MUST refuse more than 1,000,000 iterations before it calculates, because anyone can send this number and keep it busy |
 | Record keys | HKDF-SHA256 of `K_shared`, 16 bytes, with the info text `coordinator record` or `component record` |
 | Record encryption | AES-128-CCM with a 16-byte tag. The nonce is 13 zero bytes, because each key is used once |
 
@@ -70,9 +72,30 @@ Details:
 
 **CoAP over UDP:**
 
-- **P11.** The component runs EDHOC as the initiator, over CoAP ([RFC 9668][edhoc-oscore]), with method 0 (signatures on both sides) and cipher suite 2 or 3. The result sets up OSCORE ([RFC 8613][oscore]). Every other CoAP message MUST be protected with OSCORE.
+- **P11.** The component runs EDHOC as the initiator, over CoAP ([RFC 9528, appendix A.2.1][edhoc]), with method 0 (signatures on both sides) and cipher suite 2 or 3. The result sets up OSCORE ([RFC 8613][oscore]). Every other CoAP request and response MUST be protected with OSCORE, except the answer in C26. OSCORE cannot protect resets and empty confirmations, so they prove nothing (X38).
 - **P12.** Each side is named only by a key identifier (`kid`): the first 8 bytes of the SHA-256 of its public key, in the form of `PublicKey.key`. This works for every kind of key. The `kid` never changes, also if the coordinator uses another identity (P21). If two known keys have the same `kid`, the receiver MUST try both.
-- **P13.** OSCORE counters MUST NOT be used twice with the same key. A device that has not saved them MUST run EDHOC again after a restart.
+- **P13.** OSCORE counters MUST NOT be used twice with the same key. A device that has not saved them MUST run EDHOC again after a restart. The replay window MUST have room for at least 1,024 messages. OSCORE's default is 32, but a message that is sent again keeps its counter, and up to about 1,000 newer messages can arrive before its last copy.
+
+The details of EDHOC that both sides must share:
+
+| Part | Value |
+|---|---|
+| Credential (CRED_I, CRED_R) | A CWT Claims Set with a COSE key, in exactly these bytes: `a1 08 a1 01 a4 01 02 02 48`, the 8 bytes of the `kid`, `20 01 21 58 20`, and the 32 bytes of x: the public key without its first byte. In CBOR's notation: `{8: {1: {1: 2, 2: kid, -1: 1, -2: x}}}` |
+| How a side names its credential (ID_CRED_I, ID_CRED_R) | Only by the `kid`. The receiver takes the full public key from the pairing |
+| Connection identifiers | The component's has 1 byte, and the coordinator's has 2 to 7, so they always differ. Each side MUST choose one that none of its other connections uses |
+| Message 4 | Not used. The first message with OSCORE shows the component that both sides have the same keys |
+| Combined request of [RFC 9668][edhoc-oscore] | Not used |
+| External authorization data | None is sent |
+
+A test vector, to check an implementation. The private key is the number 1, so never use it for anything else:
+
+| Part | Bytes |
+|---|---|
+| `PublicKey.key` | `036b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296` |
+| `kid` | `5baff89de7de5c1d` |
+| Credential, 54 bytes | `a108a101a4010202485baff89de7de5c1d20012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296` |
+
+These bytes are for P-256. Another kind of key needs its own.
 
 **CoAP over QUIC:**
 
