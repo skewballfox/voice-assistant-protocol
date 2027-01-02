@@ -126,7 +126,10 @@ A receiver with little memory can set a limit in its reports: "you may send up t
 - **X26.** The sender MUST NOT send messages above N, with one exception (X29). A receiver MUST ignore a message above N, and answer it with a report.
 - **X27.** The receiver raises N as it uses the messages. To pause the sender, it stops raising N. N never goes down, so the sender uses the highest one that it has seen.
 - **X28.** When the receiver raises N for a sender that had stopped, it MUST report this at once. It MAY leave 20 ms between two reports.
-- **X29.** Any report can be lost. So while messages wait for a report, a sender that sends nothing else MUST ask for one, at least once a second. It asks by sending the newest message that it still has and that N allows, also if it was sent before. If it has none, it sends the oldest one that it has, although that is above N. This happens if N is 0, or if the first limit arrives late. The receiver answers a message that it already had with a report too.
+- **X29.** Any report can be lost. So while messages wait for a report, a sender that sends nothing else MUST ask for one, at least once a second.
+    - It asks by sending the newest message that it still has and that N allows, also if it was sent before.
+    - If it has none, it sends the oldest one that it has, although that is above N. This happens if N is 0, or if the first limit arrives late.
+    - The receiver answers a message that it already had with a report too.
 - **X30.** With a limit, the sender MUST keep each message until it is confirmed or given up. New messages wait for room.
 - **X31.** A receiver that never sets a limit accepts any speed. A microphone cannot wait, so in `Listen` the coordinator MUST NOT set a limit for the satellite, and the satellite MUST ignore one. This is not about the satellite's memory: it chooses the size of its own microphone buffer, and replaces the oldest audio when that is full. If the coordinator is too slow, it drops audio itself (S12). In `Speak`, the satellite is the receiver, and sets a limit as in X26 if it needs one.
 
@@ -160,8 +163,15 @@ CoAP's normal wait is 2 to 3 seconds. [RFC 7252, section 4.8.1][coap-timing] all
 This is for UDP only. Over QUIC, a message can have any length.
 
 - **X39.** A CoAP payload of a reliable message or a single call that is longer than 1,100 bytes MUST be sent with block-wise transfer ([RFC 7959][block]), in blocks of 1,024 bytes, or smaller ones if the receiver asks for them. Requests use the option Block1, and responses Block2. Shorter payloads are sent whole. OSCORE protects each block by itself, as an Inner Block ([RFC 8613, section 4.1.3.4][oscore-block]). Outer Block options MUST NOT be used.
-- **X40.** Blocks are sent in order, and each is a confirmable message as in X22. A side MUST NOT have more than one unfinished transfer that it sends. Until it is finished, the sender MUST NOT send later reliable messages of the same call. Cancels, stops, live messages, reports and messages of other calls MAY go between the blocks. If the call ends, the transfer ends too.
-- **X41.** The receiver gives the application a message only when all its blocks have arrived. It MAY refuse a message that is longer than the contract allows, with the response 4.13. The call then fails with the status `RESOURCE_EXHAUSTED`. It MAY forget an unfinished transfer when no block has arrived for 30 seconds, and answers later blocks with 4.08. For a response, the callee MUST carry out the call only once, and keep the response until the caller has the last block, or has asked for no block for 30 seconds.
+- **X40.** Blocks are sent in order, and each is a confirmable message as in X22.
+    - A side MUST NOT have more than one unfinished transfer that it sends.
+    - Until it is finished, the sender MUST NOT send later reliable messages of the same call.
+    - Cancels, stops, live messages, reports and messages of other calls MAY go between the blocks.
+    - If the call ends, the transfer ends too.
+- **X41.** The receiver gives the application a message only when all its blocks have arrived.
+    - It MAY refuse a message that is longer than the contract allows, with the response 4.13. The call then fails with the status `RESOURCE_EXHAUSTED`.
+    - It MAY forget an unfinished transfer when no block has arrived for 30 seconds, and answers later blocks with 4.08.
+    - For a response, the callee MUST carry out the call only once, and keep the response until the caller has the last block, or has asked for no block for 30 seconds.
 - **X42.** An implementation that never sends or receives a payload of more than 1,100 bytes does not need block-wise transfer. In VAP, this is so for a satellite without layers and extensions, as long as it uses only P-256 keys.
 
 [status]: https://github.com/grpc/grpc/blob/master/doc/statuscodes.md
