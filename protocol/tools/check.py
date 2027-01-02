@@ -172,6 +172,10 @@ def order(lines):
             lost += [s["turn"]] if x.get("lost") else []
 
     private(lines)
+    described = [x["body"]["satellite"] for x in lines if x["call"] == "DescribeSatellite" and x["way"] == "in"]
+    if described and not any(s.get("plays") or s.get("showsState") for s in described):
+        if any(x["body"].get("assigned", {}).get("part") == "primary" for x in lines):
+            raise Wrong("a satellite that can only listen, with no partner (S48)")
 
 
 def private(lines):
@@ -345,6 +349,9 @@ def examples():
     wrong("listening on speech without permission", "15-no-keyword-detection", lambda t: t[1]["body"].pop("allowed"))
     wrong("a satellite chosen with no keyword", "15-no-keyword-detection", lambda t: t.remove(find(t, "Detect", "startMs")))
     wrong("speech recognized before a keyword was found", "15-no-keyword-detection", lambda t: t.insert(t.index(find(t, "Detect", "startMs")), t.pop(t.index(find(t, "Recognize", "start")))))
+    for ms in (1999, 10001):
+        wrong(f"a wait of {ms} ms for Assigned", "0-connecting", lambda t: find(t, "DescribeSatellite", "maxAssignWaitMs")["body"].update(maxAssignWaitMs=ms))
+    wrong("a satellite that can only listen, with no partner", "16-ceiling-microphone", lambda t: [t.remove(x) for x in [x for x in t if x["call"] == "DescribeSatellite"][2:]])
     balance = lambda what, change: wrong(what, "4f-private-balance", change)
     balance("private text for a synthesizer that was not told", lambda t: next(x for x in t if x["call"] == "Synthesize" and "private" in x["body"].get("start", {}))["body"]["start"].pop("private"))
     balance("a later part that is not treated as private", lambda t: [x for x in t if x["call"] == "Synthesize" and "start" in x["body"]][-1]["body"]["start"].pop("private"))
@@ -421,8 +428,8 @@ CORE_SIZES = {
     "DescribeRequest": 150,
     "DescribeResponse": 96,
     "LeaveRequest": 2,
-    "DescribeSatelliteRequest": 459,
-    "DescribeSatelliteResponse": 26,
+    "DescribeSatelliteRequest": 461,
+    "DescribeSatelliteResponse": 32,
     "ListenUp": 1042,
     "ListenDown": 34,
     "SpeakDown": 1042,

@@ -110,9 +110,9 @@ def connect():
     keywords = [{"id": HEY, "phrase": "hey assistant", "language": "en-US", "behaviours": ["listen"]},
                 {"id": STOP, "phrase": "stop", "language": "en-US", "behaviours": ["stop"]},
                 {"id": NEXT, "phrase": "next song", "language": "en-US", "behaviours": ["report"]}]
-    satellite = {"sends": [OPUS, PCM], "plays": [OPUS, PCM], "playbackBufferBytes": 16384, "stopControls": ["button", "keyword"], "hasKeywords": True, "showsText": True}
+    satellite = {"sends": [OPUS, PCM], "plays": [OPUS, PCM], "playbackBufferBytes": 16384, "stopControls": ["button", "keyword"], "hasKeywords": True, "showsText": True, "showsState": True}
     t.one("Describe", {"product": "example.com/lamp-speaker/2.1", "roles": ["satellite"]})
-    t.one("DescribeSatellite", {"satellite": satellite}, {"listenFormat": OPUS})
+    t.one("DescribeSatellite", {"satellite": satellite}, {"listenFormat": OPUS, "maxAssignWaitMs": 6000})
     t.one("DescribeKeywords", {"keywords": {"keywords": keywords, "maxActive": 3, "duringPlaybackOnly": True, "hearsDuringPlayback": True}})
     t.one("DescribeText", {"text": {"maxTextBytes": 512}})
     t.one("SetKeywords", {"keywords": [{"id": HEY, "behaviour": "listen", "active": "always"},
@@ -537,6 +537,30 @@ def no_keyword_detection():
     return t
 
 
+def ceiling_microphone():
+    t = Talk("9")
+    said, turn, state = "is the back door locked", t.turn(1), lambda s: t.one("ShowState", {"state": s}, note="the partner")
+    t.one("Describe", {"product": "example.com/ceiling-microphone/1.0", "roles": ["satellite"]}, note="the microphone")
+    t.one("DescribeSatellite", {"satellite": {"sends": [OPUS, PCM]}}, {"listenFormat": OPUS}, "it has no speaker and no light, so it can only listen")
+    t.one("Describe", {"product": "example.com/shelf-speaker/1.0", "roles": ["satellite"]}, note="the speaker, which the user chose as the partner")
+    t.one("DescribeSatellite", {"satellite": {"plays": [OPUS, PCM], "playbackBufferBytes": 16384, "stopControls": ["button"], "showsState": True}}, note="it has no microphone, so there is no format for Listen")
+    i, r = t.new(), t.new()
+    t.m("Listen", i, "in", {"start": {"listen": i, "startedBy": "keyword", "format": OPUS, "keywordEndMs": 640}}, "the microphone")
+    t.m("Listen", i, "out", {"assigned": {"part": "primary", "turn": turn}})
+    state("listening")
+    t.m("Recognize", r, "in", {"start": {"format": OPUS, "language": "en-US"}})
+    t.m("Listen", i, "in", {"audio": AUDIO}, times=75)
+    t.m("Recognize", r, "in", {"audio": AUDIO}, times=75)
+    t.m("Recognize", r, "out", {"speech": "ended"})
+    t.m("Recognize", r, "out", {"transcript": {"text": said, "final": True}})
+    t.m("Listen", i, "out", {"stop": {}})
+    h = t.ask(1, said, satellite=B)
+    t.lines[-1]["note"] = "`satellite` is the partner"
+    t.done(h, 1, "Yes, it is locked.", 1.2)
+    t.end()
+    return t
+
+
 CONVERSATIONS = {
     "0-connecting": connect, "1-follow-up": follow_up, "2-interruption": interruption, "2b-interrupted-order": interrupted_order, "2c-cancelled-too-late": cancelled_too_late, "2d-never-mind": never_mind, "2e-cancelled-while-thinking": cancelled_while_thinking, "3-announcement": announcement, "3b-announcement-answered": announcement_answered,
     "4a-coffee-pin": lambda: coffee("pin"), "4b-coffee-approval": lambda: coffee("approval"),
@@ -544,7 +568,7 @@ CONVERSATIONS = {
     "4e-coffee-not-an-answer": lambda: coffee("not-an-answer"),
     "4f-private-balance": private_balance,
     "5-lost-handler": lost_handler, "5b-forgetful-handler": forgetful_handler, "6-report-keyword": report_keyword, "7-not-addressed": not_addressed, "8-own-recognizer": own_recognizer,
-    "9-not-mine": not_mine, "10-broadcast": broadcast, "11-expected-answer": expected_answer, "12-two-meanings": two_meanings, "13-handoff": handoff, "14-supporting-satellite": supporting_satellite, "15-no-keyword-detection": no_keyword_detection,
+    "9-not-mine": not_mine, "10-broadcast": broadcast, "11-expected-answer": expected_answer, "12-two-meanings": two_meanings, "13-handoff": handoff, "14-supporting-satellite": supporting_satellite, "15-no-keyword-detection": no_keyword_detection, "16-ceiling-microphone": ceiling_microphone,
 }
 
 if __name__ == "__main__":

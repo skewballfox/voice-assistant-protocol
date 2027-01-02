@@ -37,7 +37,7 @@ The satellite calls `Listen` when it detects a "listen" keyword, when a button i
 
 | Part | What the satellite does |
 |---|---|
-| `PART_PRIMARY` | Sends audio, shows that it is listening, and plays the reply |
+| `PART_PRIMARY` | Sends audio, shows that it is listening, and plays the reply. If it [can only listen](#satellites-that-can-only-listen), a partner shows and plays |
 | `PART_SUPPORTING` | Sends audio silently |
 | `PART_RELEASED` | Stops. This is a normal result, and not an error |
 
@@ -114,7 +114,7 @@ For other situations, the coordinator changes the active set, for example when m
 
 ## Microphone
 
-- **S32.** While a satellite is listening because the coordinator asked (`StartListening`, or `SpeakStart.then_listen`), it MUST show a light or something on a screen the whole time. If it has neither, it MUST play a sound before it sends audio. The coordinator cannot turn this off. In all other cases, the satellite SHOULD show when it sends audio, within the limits of S6.
+- **S32.** While a satellite is listening because the coordinator asked (`StartListening`, or `SpeakStart.then_listen`), it MUST show a light or something on a screen the whole time. If it has neither, it MUST play a sound before it sends audio. If it cannot do that either, its partner does (S50). The coordinator cannot turn this off. In all other cases, the satellite SHOULD show when it sends audio, within the limits of S6.
 - **S33.** `ListenStart.format` MUST be `DescribeSatelliteResponse.listen_format`. The coordinator MUST choose it from `SatelliteAbilities.sends`. If it is absent, the coordinator cannot use the satellite's audio (G36), and the satellite MUST NOT call `Listen`.
 
 ## Changing your mind
@@ -152,3 +152,34 @@ A device that can only send audio all the time belongs behind an adapter, which 
 This is part of the text layer.
 
 - **S40.** The coordinator MUST set `ShowTextRequest.private` for private text (H43). It MUST replace or clear this text when the conversation ends, or earlier. The satellite MUST NOT keep or log it, and MUST remove it from the screen if the connection is lost.
+
+## When the coordinator cannot be reached
+
+Every turn must end with a sign (G14). If the coordinator is what failed, only the satellite can give it. The sign means "I cannot reach the assistant". It does not say that nothing was done.
+
+- **S41.** A satellite MUST have a sign for this that differs from how it shows `STATE_FAILED`, so that people can tell the two problems apart. It SHOULD be a light or something on a screen, because several satellites may give it at once. If it has neither, it MUST be a short sound. A satellite that can only listen (S48) gives no sign, but still follows S42, S43 and S45 otherwise. Words, such as "I cannot reach the assistant", are optional.
+- **S42.** When a person starts to speak to it, the satellite MUST give the sign if it has no connection, or if nothing arrives from the coordinator for 2 seconds while it listens. It MUST then stop sending audio, and treat this as cancelled (S35).
+- **S43.** If the coordinator answers, but sends no `Assigned` within `DescribeSatelliteResponse.max_assign_wait_ms` after the start of `Listen`, the satellite MUST do the same. So a coordinator that hangs does not keep a person waiting. Without the field, the limit is 10 seconds.
+- **S44.** After listening, the satellite waits until the reply starts, or the coordinator shows `STATE_IDLE`, `STATE_DONE` or `STATE_FAILED`. If nothing arrives for 5 seconds during this time, it MUST send the message of C12, unless one is already open. If nothing arrives for 2 more seconds, it MUST give the sign. The turn does not end because of this: if the coordinator comes back in time, it goes on as usual. A slow handler is not a reason for the sign.
+- **S45.** After S42 or S43, the satellite MUST delete the audio, and MUST NOT send it later. Nobody expects "turn on the oven" to happen ten minutes after they gave up.
+- **S46.** S42 and S43 do not apply to `STARTED_BY_SPEECH`, because the person may not have spoken to the assistant. The satellite then gives no sign.
+- **S47.** While a satellite has no connection, it SHOULD show this all the time, with something quiet such as a dim light. It MUST NOT repeat a sound for this.
+
+| What failed | Who tells the person | How |
+|---|---|---|
+| The coordinator cannot be reached | The satellite | Its own sign (S41) |
+| The coordinator cannot reach something else | The coordinator | It says what is missing (C22) |
+| The coordinator cannot speak either | The coordinator | `STATE_FAILED` |
+
+## Satellites that can only listen
+
+A microphone in the ceiling may have no speaker, no light and no screen: `SatelliteAbilities.plays` is empty, and `shows_state` is not set. It can hear a person, but cannot answer, or show that it is listening. So it needs a **partner**: another satellite nearby that does this for it. VAP does not know where devices are, so the user chooses the partner, once, on the coordinator (G39).
+
+- **S48.** The coordinator MUST use a satellite that can only listen together with a connected partner that can show its state or play sound. If there is none, it MUST release the satellite, and MUST NOT use its audio. As `PART_SUPPORTING` it needs no partner, because the primary satellite shows and plays.
+- **S49.** The satellite that listens is `PART_PRIMARY`, and the partner does everything that a person sees or hears. The coordinator sends `ShowState` and `Speak` for the turn to the partner. So the partner also follows S44, from `STATE_THINKING` on, and the satellite that listens does not. To listen again after speech, it waits until the partner has played it, and then uses `StartListening`, and not `SpeakStart.then_listen`.
+- **S50.** Before the coordinator calls `StartListening` on a satellite that can only listen, it MUST send the partner `STATE_LISTENING`, and wait for the answer. The partner MUST then follow S32, as if its own microphone were on. If the partner is lost meanwhile, the coordinator MUST stop the listening.
+- **S51.** For a turn with a partner, `HandleStart.satellite` is the identity of the partner. A later announcement then goes to a device that can play it.
+
+If the coordinator cannot be reached, the partner does not know that a person spoke. It can only show that it has no connection (S47).
+
+A satellite with a light and no speaker can show what it is doing, so these rules do not apply. The coordinator MAY still play its replies on another satellite that the user chose.
