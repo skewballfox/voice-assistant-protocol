@@ -62,7 +62,7 @@ A handler can take plain text. If it prefers a structured meaning, it can regist
 ## Leaving
 
 - **C21.** A component that stops SHOULD send `Leave`. The coordinator MUST then send it no new work.
-- **C22.** Paired and connected are different. If a paired component is needed but not connected, the coordinator SHOULD say so, for example "your phone is not here".
+- **C22.** Paired and connected are different. If a paired component is needed but not connected, the coordinator SHOULD say so, and name it, for example "your phone is not here" or "I cannot reach the calendar". If it cannot speak, for example because the synthesizer is missing, it MUST show `STATE_FAILED`. A satellite that cannot reach the coordinator has a different sign (S41).
 
 ## Names
 

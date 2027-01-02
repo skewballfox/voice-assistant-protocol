@@ -28,7 +28,7 @@ Each rule has a letter and a number. The letter shows the document.
 
 | Example | Shows | Rules |
 |---|---|---|
-| `0-connecting` | Versions, an extension that only one side has, a description, formats, keywords, leaving | C6, C8, C14, C17, C21, G36, P21, S24, S30, S33, E2 |
+| `0-connecting` | Versions, an extension that only one side has, a description, formats, a setting, keywords, leaving | C6, C8, C14, C17, C21, G36, G39, P21, S24, S30, S33, S43, E2 |
 | `1-follow-up` | Two satellites hear one request. Then a second turn in the same conversation | S7, S8, G13, G18, H11 |
 | `2-interruption` | The person interrupts a reply that was already complete | G13, S17, V10, H11 |
 | `2b-interrupted-order` | The person interrupts while the handler is acting. The action goes on | H12, H39, S18, X33 |
@@ -55,6 +55,7 @@ Each rule has a letter and a number. The letter shows the document.
 | `13-handoff` | A cinema handler gives a task to a taxi handler, and goes on afterwards | T1, T2, T3 |
 | `14-supporting-satellite` | Two satellites send audio. The person walks away from the first, and the second takes over | S7, S8, S9 |
 | `15-no-keyword-detection` | A satellite starts when it hears speech, and the coordinator finds the keyword. The first time, there is none | S6, S37, S38, S39 |
+| `16-ceiling-microphone` | A satellite that can only listen, and a partner that shows and speaks for it | S33, S48, S49, S51 |
 
 ## Checks
 
@@ -86,6 +87,9 @@ Examples cannot show these. A tester needs to act as the other side, and cause t
 - a stop that arrives before its `Speak`, and one that arrives twice (S18, X33)
 - a `CancelTurn` that arrives before `Assigned`, or just after the handler's ending (S36, H42)
 - a "stop" while the network is down (S1, S3, S26)
+- a coordinator that is gone when a person speaks, while they speak, and while the satellite waits for the reply, and one that answers but never sends `Assigned` (S41 to S46)
+- a satellite that can only listen, whose partner is lost before and while it listens (S48, S50)
+- a slow handler, which must not cause the sign (S44)
 - two simulated satellites that both hear a keyword, one of which is released, and then a change of parts (S7, S8)
 - a request that comes back to the same coordinator (G24)
 - a private turn while logs are on (H44), and one with no allowed synthesizer (H45)

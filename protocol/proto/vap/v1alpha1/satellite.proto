@@ -63,6 +63,8 @@ message SatelliteAbilities {
   bool shows_text = 8;
   // It can send text, because it has its own recognizer.
   bool sends_transcripts = 9;
+  // It has a light or a screen that can show what it is doing. If this is false and `plays` is empty, it can only listen, and needs a partner.
+  bool shows_state = 10;
 }
 
 message DescribeSatelliteRequest {
@@ -72,6 +74,11 @@ message DescribeSatelliteRequest {
 message DescribeSatelliteResponse {
   // The format to use in Listen. One of `sends`. Absent if there are none, or if the coordinator can use none of them.
   AudioFormat listen_format = 1;
+  // The longest wait for Assigned, from the start of Listen. Then the satellite gives up, and tells the person. Absent means 10 seconds.
+  optional uint32 max_assign_wait_ms = 2 [(buf.validate.field).uint32 = {
+    gte: 2000
+    lte: 10000
+  }];
 }
 
 // Unknown: treat as OTHER.

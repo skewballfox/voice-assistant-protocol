@@ -33,4 +33,4 @@ Too many extensions would split the ecosystem, because two devices could then sh
 
 - **Stored sounds:** a device plays an alarm at a set time, also if the network fails
 - **Combined listening:** the coordinator combines the audio of several satellites
-- **Coordinator cooperation:** coordinators agree which one answers, and perhaps move a conversation
+- **Coordinator cooperation:** coordinators agree which one answers, share pairings and settings so that a fallback needs no setup of its own, and perhaps move a conversation

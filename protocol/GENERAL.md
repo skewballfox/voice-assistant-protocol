@@ -23,7 +23,7 @@ VAP assumes nothing about the systems around it. It does not depend on any produ
 
 | Role | What it does |
 |---|---|
-| **Satellite** | Captures speech and plays replies. It can lack a microphone or a speaker |
+| **Satellite** | Captures speech and plays replies. It can lack a microphone or a speaker. One that can only listen needs a partner (S48) |
 | **Coordinator** | Runs conversations. It chooses which satellites and services to use |
 
 **Four services** each do one job when the coordinator asks:
@@ -156,6 +156,8 @@ One coordinator is the recommended setup, but VAP does not require it.
 
 Version 1 does not solve one case: two satellites with different coordinators hear the same person, and both answer.
 
+So if several smart speakers each contain a coordinator, they should all use one of them, or another shared one. The one inside can be a fallback (G26). It should then offer only what the device can do alone, such as timers, because version 1 has no way to share pairings and settings between coordinators. Inside one device, the roles can talk to each other in any way.
+
 ## Adapters
 
 An adapter connects VAP to another system. It is an ordinary component. It can act as satellites, as a speech service, or as a handler. Nothing in VAP depends on an adapter.
@@ -186,3 +188,11 @@ A layer belongs to this specification, and each one adds a combination to test. 
 - **G36.** Every component that sends or takes audio, and every coordinator, MUST support 16 kHz mono `CODEC_PCM_S16LE`. A component MUST list it for each direction that it uses. All other formats are optional. So any two parts can always work together. There is one exception: a component whose only formats come from an extension (E8), such as a device that sends features and never sound. A coordinator without that extension cannot use its audio.
 - **G37.** The coordinator chooses the format of each stream, from those that the component listed. If two components use different formats, the coordinator converts, or uses 16 kHz mono PCM for both. A component does not need to know what another one uses.
 - **G38.** An Opus packet MUST NOT hold more than 60 ms, and SHOULD hold 20 ms. A receiver that lists Opus MUST accept every length up to 60 ms.
+
+## Settings
+
+People should not notice that VAP has many parts. The coordinator already keeps the names, the permissions and the active keywords.
+
+- **G39.** A user MUST NOT have to make the same VAP setting on each device. The coordinator sends it, and the device uses the last value that it got while the coordinator cannot be reached. A new value replaces it. Where the coordinator keeps its settings is its own choice, for example in a file or a central service.
+
+A device can still have settings that VAP does not cover, such as its Wi-Fi network.

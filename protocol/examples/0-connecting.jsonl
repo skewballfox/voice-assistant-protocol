@@ -4,8 +4,8 @@
 {"call": "AgreeExtensions", "id": 2, "way": "out", "body": {}}
 {"call": "Describe", "id": 3, "way": "in", "body": {"product": "example.com/lamp-speaker/2.1", "roles": ["satellite"]}}
 {"call": "Describe", "id": 3, "way": "out", "body": {}}
-{"call": "DescribeSatellite", "id": 4, "way": "in", "body": {"satellite": {"sends": [{"codec": "opus", "sampleRate": 16000}, {"codec": "pcm_s16le", "sampleRate": 16000}], "plays": [{"codec": "opus", "sampleRate": 16000}, {"codec": "pcm_s16le", "sampleRate": 16000}], "playbackBufferBytes": 16384, "stopControls": ["button", "keyword"], "hasKeywords": true, "showsText": true}}}
-{"call": "DescribeSatellite", "id": 4, "way": "out", "body": {"listenFormat": {"codec": "opus", "sampleRate": 16000}}}
+{"call": "DescribeSatellite", "id": 4, "way": "in", "body": {"satellite": {"sends": [{"codec": "opus", "sampleRate": 16000}, {"codec": "pcm_s16le", "sampleRate": 16000}], "plays": [{"codec": "opus", "sampleRate": 16000}, {"codec": "pcm_s16le", "sampleRate": 16000}], "playbackBufferBytes": 16384, "stopControls": ["button", "keyword"], "hasKeywords": true, "showsText": true, "showsState": true}}}
+{"call": "DescribeSatellite", "id": 4, "way": "out", "body": {"listenFormat": {"codec": "opus", "sampleRate": 16000}, "maxAssignWaitMs": 6000}}
 {"call": "DescribeKeywords", "id": 5, "way": "in", "body": {"keywords": {"keywords": [{"id": 1, "phrase": "hey assistant", "language": "en-US", "behaviours": ["listen"]}, {"id": 2, "phrase": "stop", "language": "en-US", "behaviours": ["stop"]}, {"id": 3, "phrase": "next song", "language": "en-US", "behaviours": ["report"]}], "maxActive": 3, "duringPlaybackOnly": true, "hearsDuringPlayback": true}}}
 {"call": "DescribeKeywords", "id": 5, "way": "out", "body": {}}
 {"call": "DescribeText", "id": 6, "way": "in", "body": {"text": {"maxTextBytes": 512}}}
