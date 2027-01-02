@@ -154,7 +154,7 @@ The C library wolfSSL has ML-KEM and ML-DSA, and supports ML-KEM in DTLS 1.3 ([1
 This choice is older than the news about P-256. We decided on 2026-12-28 to build with OSCORE, and to allow a change to DTLS before version 1 is final.
 
 **For OSCORE**
-- It is small. Our test code adds about 18 KB of flash, and needs 752 bytes of RAM for each connection. It was built for the ESP32-C3's processor type, but not run there. See [SECURITY.MD](../protocol/SECURITY.MD#what-is-known-about-small-devices).
+- It is small. Our test code adds about 18 KB of flash, and needs 752 bytes of RAM for each connection. It was built for the ESP32-C3's processor type, but not run there. See [small devices](#what-is-known-about-small-devices).
 - It can protect a message through a CoAP proxy, from end to end ([19]).
 - It works with any key exchange, so the method can change without changing OSCORE.
 - It already works in our SDK.
@@ -166,6 +166,14 @@ This choice is older than the news about P-256. We decided on 2026-12-28 to buil
 - No expert has reviewed the OSCORE code in our SDK.
 
 **For and against DTLS:** see option E.
+
+### What is known about small devices
+
+| Part | Evidence |
+|---|---|
+| OSCORE | The test code in `research/bench/core` adds about 18 KB of flash for the ESP32-C3's processor type, and needs 752 bytes of RAM for each connection. It was built, but not run on the chip |
+| EDHOC and SPAKE2+ | Not measured |
+| Speed while streaming audio, and memory left beside Wi-Fi and keyword detection | Not measured |
 
 ## Options for pairing
 

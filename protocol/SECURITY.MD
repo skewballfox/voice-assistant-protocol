@@ -58,15 +58,7 @@ At one attempt a minute, a stranger has a chance of about 1 in 69,000 to find an
 
 **Advice:** a device with a printed code should store only the SPAKE2+ verifier values, and not the code. Someone who reads its memory then does not learn the code.
 
-Details:
-
-| Part | Value |
-|---|---|
-| SPAKE2+ | P256-SHA256-HKDF-SHA256-HMAC-SHA256 |
-| Context | The text `vap.connect.v1alpha1 pairing`. Both SPAKE2+ identities are empty, because they would be readable |
-| `w0s` and `w1s` | 40 bytes each, from PBKDF2-HMAC-SHA256 of the code, with `salt` and `iterations`. The coordinator MUST refuse more than 1,000,000 iterations before it calculates, because anyone can send this number and keep it busy |
-| Record keys | HKDF-SHA256 of `K_shared`, 16 bytes, with the info text `coordinator record` or `component record` |
-| Record encryption | AES-128-CCM with a 16-byte tag. The nonce is 13 zero bytes, because each key is used once |
+[The exact values](#values-for-pairing) are at the end.
 
 ### Each connection
 
@@ -76,26 +68,7 @@ Details:
 - **P12.** Each side is named only by a key identifier (`kid`): the first 8 bytes of the SHA-256 of its public key, in the form of `PublicKey.key`. This works for every kind of key. The `kid` never changes, also if the coordinator uses another identity (P21). If two known keys have the same `kid`, the receiver MUST try both.
 - **P13.** OSCORE counters MUST NOT be used twice with the same key. A device that has not saved them MUST run EDHOC again after a restart. The replay window MUST have room for at least 1,024 messages. OSCORE's default is 32, but a message that is sent again keeps its counter, and up to about 1,000 newer messages can arrive before its last copy.
 
-The details of EDHOC that both sides must share:
-
-| Part | Value |
-|---|---|
-| Credential (CRED_I, CRED_R) | A CWT Claims Set with a COSE key, in exactly these bytes: `a1 08 a1 01 a4 01 02 02 48`, the 8 bytes of the `kid`, `20 01 21 58 20`, and the 32 bytes of x: the public key without its first byte. In CBOR's notation: `{8: {1: {1: 2, 2: kid, -1: 1, -2: x}}}` |
-| How a side names its credential (ID_CRED_I, ID_CRED_R) | Only by the `kid`. The receiver takes the full public key from the pairing |
-| Connection identifiers | The component's has 1 byte, and the coordinator's has 2 to 7, so they always differ. Each side MUST choose one that none of its other connections uses |
-| Message 4 | Not used. The first message with OSCORE shows the component that both sides have the same keys |
-| Combined request of [RFC 9668][edhoc-oscore] | Not used |
-| External authorization data | None is sent |
-
-A test vector, to check an implementation. The private key is the number 1, so never use it for anything else:
-
-| Part | Bytes |
-|---|---|
-| `PublicKey.key` | `036b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296` |
-| `kid` | `5baff89de7de5c1d` |
-| Credential, 54 bytes | `a108a101a4010202485baff89de7de5c1d20012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296` |
-
-These bytes are for P-256. Another kind of key needs its own.
+Both sides must also share [the exact bytes](#values-for-edhoc), which are at the end.
 
 **CoAP over QUIC:**
 
@@ -103,14 +76,6 @@ These bytes are for P-256. Another kind of key needs its own.
 - **P15.** Neither side may use 0-RTT data, because an attacker can replay it. Unencrypted parts of the TLS handshake MUST NOT contain the component's identity.
 
 **Does this hide the component from unknown networks?** Yes, according to the standards. EDHOC protects the identity of the initiator against active attackers ([RFC 9528, section 9.1][edhoc]), and TLS 1.3 does the same for the client ([RFC 8446, appendix E.1][tls]). Both protect the coordinator only against passive ones. So someone on the home network can learn that a certain coordinator is there.
-
-### What is known about small devices
-
-| Part | Evidence |
-|---|---|
-| OSCORE | The test code in `research/bench/core` adds about 18 KB of flash for the ESP32-C3's processor type, and needs 752 bytes of RAM for each connection. It was built, but not run on the chip |
-| EDHOC and SPAKE2+ | Not measured |
-| Speed while streaming audio, and memory left beside Wi-Fi and keyword detection | Not measured |
 
 ## Permissions
 
@@ -156,6 +121,43 @@ A component SHOULD keep its key when it only forgets its pairings. A factory res
 - **A handler that hides a sensitive action.** The handler does the action, so it can simply not ask. The user can set stricter rules for a handler, and SHOULD give each handler only the access that it needs.
 - **A copied voice.** A guess at who is speaking is not proof.
 - **A dishonest component with permission.** For example, a recognizer hears everything that it is sent.
+
+## Appendix: exact values
+
+These belong to the rules. Two implementations work together only if they use the same values.
+
+### Values for pairing
+
+| Part | Value |
+|---|---|
+| SPAKE2+ | P256-SHA256-HKDF-SHA256-HMAC-SHA256 |
+| Context | The text `vap.connect.v1alpha1 pairing`. Both SPAKE2+ identities are empty, because they would be readable |
+| `w0s` and `w1s` | 40 bytes each, from PBKDF2-HMAC-SHA256 of the code, with `salt` and `iterations`. The coordinator MUST refuse more than 1,000,000 iterations before it calculates, because anyone can send this number and keep it busy |
+| Record keys | HKDF-SHA256 of `K_shared`, 16 bytes, with the info text `coordinator record` or `component record` |
+| Record encryption | AES-128-CCM with a 16-byte tag. The nonce is 13 zero bytes, because each key is used once |
+
+### Values for EDHOC
+
+| Part | Value |
+|---|---|
+| Credential (CRED_I, CRED_R) | A CWT Claims Set with a COSE key, in exactly these bytes: `a1 08 a1 01 a4 01 02 02 48`, the 8 bytes of the `kid`, `20 01 21 58 20`, and the 32 bytes of x: the public key without its first byte. In CBOR's notation: `{8: {1: {1: 2, 2: kid, -1: 1, -2: x}}}` |
+| How a side names its credential (ID_CRED_I, ID_CRED_R) | Only by the `kid`. The receiver takes the full public key from the pairing |
+| Connection identifiers | The component's has 1 byte, and the coordinator's has 2 to 7, so they always differ. Each side MUST choose one that none of its other connections uses |
+| Message 4 | Not used. The first message with OSCORE shows the component that both sides have the same keys |
+| Combined request of [RFC 9668][edhoc-oscore] | Not used |
+| External authorization data | None is sent |
+
+The bytes of the credential are for P-256. Another kind of key needs its own.
+
+### Test vector
+
+This is for P-256. Use it to check an implementation. The private key is the number 1, so never use it for anything else.
+
+| Part | Bytes |
+|---|---|
+| `PublicKey.key` | `036b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296` |
+| `kid` | `5baff89de7de5c1d` |
+| Credential, 54 bytes | `a108a101a4010202485baff89de7de5c1d20012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296` |
 
 [edhoc]: https://www.rfc-editor.org/rfc/rfc9528
 [tls]: https://www.rfc-editor.org/rfc/rfc8446
