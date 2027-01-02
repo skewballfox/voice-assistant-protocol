@@ -2,6 +2,22 @@
 
 A protocol that connects the parts of a voice assistant: devices that listen and speak, speech services, and programs that answer.
 
+```mermaid
+flowchart LR
+    S["Satellites<br>listen and speak"] <--> C["Coordinator<br>runs the conversation"]
+    C <--> V["Speech services<br>speech to text and back"]
+    C <--> H["Handlers<br>answer requests"]
+```
+
+For example, someone says "Hey assistant, turn off the lights":
+
+1. A **satellite** hears the keyword, and sends the audio to the **coordinator**.
+2. A **speech service** turns the audio into text.
+3. A **handler** gets the text, turns off the lights, and answers "The lights are off".
+4. A speech service turns the answer into audio, and the satellite plays it.
+
+Each part can come from a different maker. VAP defines what they say to each other, and not what a handler does. [The same example with its messages](protocol/GENERAL.MD#one-conversation) is in the specification.
+
 **Version 1 is a draft.** Start with [`protocol/README.MD`](protocol/README.MD).
 
 | Directory | What it has |

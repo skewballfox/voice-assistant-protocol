@@ -45,6 +45,44 @@ Rules:
 - **G1.** Services MUST talk only to the coordinator, and never through VAP to each other or to a satellite. The coordinator MUST NOT tell one service which others exist.
 - **G2.** The coordinator chooses the satellite, the services and the handler. VAP does not say how.
 
+## One conversation
+
+Someone in the kitchen says "Hey assistant, turn off the lights". The satellite detects the keyword by itself. Everything is already [paired and connected](CONNECTING.MD).
+
+```mermaid
+sequenceDiagram
+    actor P as Person
+    participant S as Satellite
+    participant C as Coordinator
+    participant R as Recognizer
+    participant H as Handler
+    participant Y as Synthesizer
+    P->>S: "Hey assistant, turn off the lights"
+    S->>C: Listen: start, then audio
+    C->>S: You are the primary satellite
+    C->>R: Recognize: audio
+    R->>C: "turn off the lights"
+    C->>S: Stop listening
+    C->>H: Handle: "turn off the lights"
+    H->>C: "The lights are off", done
+    C->>Y: Synthesize: "The lights are off"
+    Y->>C: Audio
+    C->>S: Speak: audio
+    S->>P: "The lights are off"
+    S->>C: Played to the end
+    C->>H: Played to the end
+```
+
+1. **Listen.** The satellite sends audio at once. The coordinator gives it a part, because other satellites may have heard the same person. Only one of them answers. See [SATELLITES.MD](SATELLITES.MD#listen).
+2. **Recognize.** The coordinator gives the audio to a recognizer, and gets text. See [SPEECH_SERVICES.MD](SPEECH_SERVICES.MD#recognizer).
+3. **Handle.** A handler gets the text, and decides what it means. VAP does not know that there are lights. See [HANDLERS.MD](HANDLERS.MD#a-request).
+4. **Speak.** The handler answers with text. A synthesizer turns it into audio, and the satellite plays it. A handler can also answer with nothing to say, and the satellite then shows a light or plays a short sound.
+5. **Played.** The handler learns what the person really heard. Only then is the turn over (G13).
+
+The recognizer, the synthesizer and the handler can be parts of the same program as the coordinator. Then these messages are not needed.
+
+[`1-follow-up`](examples/1-follow-up.jsonl) has the real messages of a similar conversation, where a second satellite hears the person too, and the reply has no speech. [All examples](CONFORMANCE.MD#examples) cover interruptions, questions, failures and more.
+
 ## Shared ideas and terms
 
 | Idea | Meaning |
