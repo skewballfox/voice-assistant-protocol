@@ -132,9 +132,11 @@ These belong to the rules. Two implementations work together only if they use th
 |---|---|
 | SPAKE2+ | P256-SHA256-HKDF-SHA256-HMAC-SHA256 |
 | Context | The text `vap.connect.v1alpha1 pairing`. Both SPAKE2+ identities are empty, because they would be readable |
-| `w0s` and `w1s` | 40 bytes each, from PBKDF2-HMAC-SHA256 of the code, with `salt` and `iterations`. The coordinator MUST refuse more than 1,000,000 iterations before it calculates, because anyone can send this number and keep it busy |
+| `w0s` and `w1s` | 40 bytes each, from PBKDF2-HMAC-SHA256 of the code, with `salt` and `iterations` |
 | Record keys | HKDF-SHA256 of `K_shared`, 16 bytes, with the info text `coordinator record` or `component record` |
 | Record encryption | AES-128-CCM with a 16-byte tag. The nonce is 13 zero bytes, because each key is used once |
+
+- **P26.** The coordinator MUST refuse more than 1,000,000 `iterations` before it calculates, because anyone can send this number and keep it busy.
 
 ### Values for EDHOC
 
@@ -142,10 +144,12 @@ These belong to the rules. Two implementations work together only if they use th
 |---|---|
 | Credential (CRED_I, CRED_R) | A CWT Claims Set with a COSE key, in exactly these bytes: `a1 08 a1 01 a4 01 02 02 48`, the 8 bytes of the `kid`, `20 01 21 58 20`, and the 32 bytes of x: the public key without its first byte. In CBOR's notation: `{8: {1: {1: 2, 2: kid, -1: 1, -2: x}}}` |
 | How a side names its credential (ID_CRED_I, ID_CRED_R) | Only by the `kid`. The receiver takes the full public key from the pairing |
-| Connection identifiers | The component's has 1 byte, and the coordinator's has 2 to 7, so they always differ. Each side MUST choose one that none of its other connections uses |
+| Connection identifiers | The component's has 1 byte, and the coordinator's has 2 to 7, so they always differ |
 | Message 4 | Not used. The first message with OSCORE shows the component that both sides have the same keys |
 | Combined request of [RFC 9668][edhoc-oscore] | Not used |
 | External authorization data | None is sent |
+
+- **P27.** Each side MUST choose a connection identifier that none of its other connections uses.
 
 The bytes of the credential are for P-256. Another kind of key needs its own.
 
