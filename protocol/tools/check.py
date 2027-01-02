@@ -440,7 +440,7 @@ CORE_SIZES = {
     "StartListeningResponse": 2,
     "ShowStateRequest": 6,
     "ConnectRequest": 150,
-    "ConnectResponse": 228,
+    "ConnectResponse": 222,
     "RequestPairingRequest": 66,
     "RequestPairingResponse": 2,
     "GetPairingResponse": 88,
@@ -506,7 +506,7 @@ def sizes():
 
 
 # Words in code marks that are not names from the contract.
-OTHER = {"UNIMPLEMENTED", "CANCELLED", "INVALID_ARGUMENT", "UNAUTHENTICATED", "PERMISSION_DENIED", "NOT_FOUND", "UNAVAILABLE", "DEADLINE_EXCEEDED", "RESOURCE_EXHAUSTED"}
+OTHER = {"UNIMPLEMENTED", "CANCELLED", "INVALID_ARGUMENT", "UNAUTHENTICATED", "PERMISSION_DENIED", "NOT_FOUND", "UNAVAILABLE", "DEADLINE_EXCEEDED", "RESOURCE_EXHAUSTED", "SOCK_SEQPACKET"}
 
 
 def documents():

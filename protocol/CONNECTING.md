@@ -28,17 +28,13 @@ The messages are in [`connect.proto`](proto/vap/connect/v1alpha1/connect.proto) 
 - **C8.** A component with extensions calls `AgreeExtensions` right after `Connect`. An extension MUST be used only if it is in the answer. Without this call, no extension is used.
 - **C9.** After a new `Connect`, all calls from an earlier connection of the same component end.
 
-### Changing to QUIC
-
-Every component uses CoAP over UDP to pair and connect. QUIC is optional.
-
-- **C10.** If `ConnectResponse.quic_port` is present, a component that supports QUIC MAY open a QUIC connection to that port and make `Connect` there. It then uses only that connection. If QUIC fails, it MUST be able to go on over UDP.
+- **C10.** Not used any more. It was for CoAP over QUIC, which is [not part of version 1](EXTENSIONS.md#the-list).
 
 ### Silence
 
 - **C11.** `ConnectRequest.max_silence_s` is the longest time that the component may be silent. The coordinator answers with `ConnectResponse.silence_s`, which MUST NOT be longer. Both are at least 20 seconds, so that a lost message can be sent again in time.
-- **C12.** If a side has sent nothing for half of that time, it MUST send something. Over QUIC, a PING frame is enough. Over UDP, a side with nothing else to send uses a confirmable `POST` without a path and without a payload, protected with OSCORE. Any protected answer to it is enough, also an error. An empty CoAP message is not enough, because OSCORE cannot protect it and anyone could send it.
-- **C13.** Over UDP, only messages that pass the check of OSCORE count as arrived. If nothing arrives for the full time, the other side counts as gone. All its calls end.
+- **C12.** If a side has sent nothing for half of that time, it MUST send something. A side with nothing else to send uses a confirmable `POST` without a path and without a payload, protected with OSCORE. Any protected answer to it is enough, also an error. An empty CoAP message is not enough, because OSCORE cannot protect it and anyone could send it.
+- **C13.** Only messages that pass the check of OSCORE count as arrived. If nothing arrives for the full time, the other side counts as gone. All its calls end. On a Unix socket, this happens at once when the socket closes (X44).
 
 Suggested values are 60 seconds for a device with mains power, and up to an hour for a sleeping battery device.
 
@@ -75,5 +71,12 @@ A device does not know what people call it. Two coordinators can have different 
 
 - **C25.** After a component starts, or when it loses its connection, it SHOULD wait a random time of up to 2 seconds before it connects. Otherwise, all of them reach the coordinator together after a power cut. A component that a person is waiting for SHOULD NOT wait.
 - **C26.** A coordinator that restarted has lost the keys of its connections. It SHOULD answer a message that it has no key for with an unprotected 4.01 ([RFC 8613, section 8.2][oscore]). Anyone can forge this, so the component MUST NOT end its connection because of it. Instead, it SHOULD start a new key exchange beside the old connection, at most once every 5 seconds. Only when the new `Connect` is accepted does the old connection end (C9).
+
+## On the same device
+
+- **C27.** A coordinator MAY offer a Unix socket (X43). It SHOULD be at `/run/vap/coordinator.sock`, unless the user chose another place, so that handlers of different authors find it. A component MAY try it first. It MUST go on over UDP if the socket is not there or does not work, unless the user gave it only a socket.
+- **C28.** A component uses the socket or UDP, and not both at once (C9). It is paired once, and the pairing counts for both.
+
+The user does not have to type a code for each local handler. The program that installs a handler can give the coordinator its pairing code.
 
 [oscore]: https://www.rfc-editor.org/rfc/rfc8613#section-8.2

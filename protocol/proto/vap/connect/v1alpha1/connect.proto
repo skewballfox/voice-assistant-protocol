@@ -70,8 +70,6 @@ message ConnectResponse {
   uint32 silence_s = 3 [(buf.validate.field).uint32.lte = 86400];
   // What this coordinator calls the component. Usually the identity made from the component's key, but the coordinator can choose another.
   string identity = 4 [(buf.validate.field).string.max_bytes = 64];
-  // The UDP port for CoAP over QUIC. Absent if the coordinator does not offer it.
-  uint32 quic_port = 5 [(buf.validate.field).uint32.lte = 65535];
 }
 
 // What a key is used for, and its type. A new type of key gets a new value. Unknown: ignore this key.
@@ -79,8 +77,6 @@ enum KeyKind {
   KEY_KIND_UNSPECIFIED = 0;
   // For EDHOC: a P-256 public key in compressed form, 33 bytes. Provisional, because P-256 is deprecated.
   KEY_KIND_EDHOC_P256 = 1;
-  // For TLS, only if the component supports QUIC: the same form. Provisional too.
-  KEY_KIND_TLS_P256 = 2;
 }
 
 message PublicKey {

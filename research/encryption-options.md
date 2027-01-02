@@ -47,9 +47,8 @@ Source: [1]. Five US agencies also name P-256 and Ed25519 among the algorithms t
 |---|---|
 | Pairing: SPAKE2+ | Yes |
 | Each connection: EDHOC key exchange and signatures (P11) | Yes |
-| TLS keys for QUIC (P14) | Yes |
 | Identity (P12, P20) | Made from the P-256 key |
-| The contract | Only in its two kinds of key so far. [Other kinds have room](#what-is-ready-in-the-contract) |
+| The contract | Only in its one kind of key so far. [Other kinds have room](#what-is-ready-in-the-contract) |
 | The pairing calls | Yes. The sizes in `StartPairing` are those of P-256 |
 | OSCORE: AES-CCM and SHA-256 | No. Both stay acceptable ([4]) |
 

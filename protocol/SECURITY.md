@@ -30,27 +30,22 @@ A device that cannot do this can connect through an adapter. The link behind the
 
 ### Keys
 
-| Key | Who has it | Used for |
-|---|---|---|
-| EDHOC key | Every component and coordinator | Setting up OSCORE, for CoAP over UDP |
-| TLS key | Only those that support QUIC | TLS 1.3, inside QUIC |
+Every component and coordinator has an **EDHOC key**. It sets up OSCORE, which protects CoAP.
 
-`KeyKind` names the use and the type of each key, so that new types can be added. The only type so far is P-256, for ES256 signatures. The EDHOC standard requires its implementations to support cipher suites with this ([RFC 9528, section 8][edhoc]), and TLS 1.3 requires it too ([RFC 8446, section 9.1][tls]).
-
-**The two keys are separate** because neither standard says that sharing one key between them is safe. The second key makes the pairing larger, but only for a component that supports QUIC.
+`KeyKind` names the use and the type of a key, so that new types can be added. The only type so far is P-256, for ES256 signatures. The EDHOC standard requires its implementations to support cipher suites with this ([RFC 9528, section 8][edhoc]).
 
 ### Pairing
 
 The component has a **pairing code**, for example printed on the device or shown by the program. The coordinator gets it from the user.
 
 1. The user tells the coordinator to add a component. The component sends `RequestPairing`.
-2. The coordinator calls `GetPairing`, at the address that the request came from.
+2. The coordinator calls `GetPairing`, at the address that the request came from, or on the same Unix socket.
 3. Both run SPAKE2+ ([RFC 9383][spake]) with `StartPairing` and `FinishPairing`. This turns the short code into a strong key, without revealing the code. The coordinator is the prover, and the component is the verifier.
 4. In `FinishPairing`, each side sends its `PairingRecord`, encrypted with that key: its name and its public keys. The identity follows from the key (P20).
 
 Rules:
 
-- **P8.** Pairing runs only over CoAP over UDP. The three pairing calls and `RequestPairing` are the only ones allowed without encryption. A component MUST refuse the pairing calls when it is not waiting to be paired, and a coordinator MUST refuse `RequestPairing` when the user is not adding a component.
+- **P8.** Pairing runs over the same CoAP as everything else, over UDP or a Unix socket. The three pairing calls and `RequestPairing` are the only ones allowed without encryption. A component MUST refuse the pairing calls when it is not waiting to be paired, and a coordinator MUST refuse `RequestPairing` when the user is not adding a component.
 - **P9.** The component lists the kinds of key that it supports in `GetPairingResponse.key_kinds`, the preferred ones first. For each use, the coordinator MUST choose the first kind that it also supports, and send one key of that kind. The component MUST answer with its keys of the same kinds. If they share no kind for EDHOC, the coordinator MUST stop the pairing, and SHOULD tell the user why. Each side MUST refuse a key that does not have the form and length of its kind. For received keys and records, a side MAY reserve only what the kinds that it supports need. Each side MUST check the other's SPAKE2+ confirmation before it sends or accepts a record.
 - **P10.** The code MUST have at least 8 random digits. It MUST NOT be the same for all devices of a model. The component MUST count every `StartPairing` that it answers as an attempt, and not only a wrong `FinishPairing`: its answer already shows the other side whether the code was right, so someone who guesses never makes the next call. After each attempt without success, it MUST wait before it answers the next one: 1 second, and then twice as long each time, up to 1 minute. Until then, it MUST answer `StartPairing` with the status `RESOURCE_EXHAUSTED`, and MUST go on with an attempt that is already running. The coordinator MAY try again by itself. The wait starts again from 1 second only when a pairing succeeds or a person restarts the pairing on the component.
 
@@ -62,20 +57,16 @@ At one attempt a minute, a stranger has a chance of about 1 in 69,000 to find an
 
 ### Each connection
 
-**CoAP over UDP:**
-
 - **P11.** The component runs EDHOC as the initiator, over CoAP ([RFC 9528, appendix A.2.1][edhoc]), with method 0 (signatures on both sides) and cipher suite 2 or 3. The result sets up OSCORE ([RFC 8613][oscore]). Every other CoAP request and response MUST be protected with OSCORE, except the answer in C26. OSCORE cannot protect resets and empty confirmations, so they prove nothing (X38).
 - **P12.** Each side is named only by a key identifier (`kid`): the first 8 bytes of the SHA-256 of its public key, in the form of `PublicKey.key`. This works for every kind of key. The `kid` never changes, also if the coordinator uses another identity (P21). If two known keys have the same `kid`, the receiver MUST try both.
 - **P13.** OSCORE counters MUST NOT be used twice with the same key. A device that has not saved them MUST run EDHOC again after a restart. The replay window MUST have room for at least 1,024 messages. OSCORE's default is 32, but a message that is sent again keeps its counter, and up to about 1,000 newer messages can arrive before its last copy.
 
 Both sides must also share [the exact bytes](#values-for-edhoc), which are at the end.
 
-**CoAP over QUIC:**
+- **P14.** Not used any more. It was for CoAP over QUIC, which is [not part of version 1](EXTENSIONS.md#the-list).
+- **P15.** Not used any more. It was for CoAP over QUIC, which is [not part of version 1](EXTENSIONS.md#the-list).
 
-- **P14.** The component is the TLS client. Both sides MUST use raw public keys ([RFC 7250][rpk]) and check them against the pairing. The coordinator MUST require a key from the component. OSCORE is not used.
-- **P15.** Neither side may use 0-RTT data, because an attacker can replay it. Unencrypted parts of the TLS handshake MUST NOT contain the component's identity.
-
-**Does this hide the component from unknown networks?** Yes, according to the standards. EDHOC protects the identity of the initiator against active attackers ([RFC 9528, section 9.1][edhoc]), and TLS 1.3 does the same for the client ([RFC 8446, appendix E.1][tls]). Both protect the coordinator only against passive ones. So someone on the home network can learn that a certain coordinator is there.
+**Does this hide the component from unknown networks?** Yes, according to the standard. EDHOC protects the identity of the initiator against active attackers ([RFC 9528, section 9.1][edhoc]). It protects the coordinator only against passive ones. So someone on the home network can learn that a certain coordinator is there.
 
 ## Permissions
 
@@ -166,8 +157,6 @@ This is for P-256. Use it to check an implementation. The private key is the num
 | Credential, 54 bytes | `a108a101a4010202485baff89de7de5c1d20012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296` |
 
 [edhoc]: https://www.rfc-editor.org/rfc/rfc9528
-[tls]: https://www.rfc-editor.org/rfc/rfc8446
 [spake]: https://www.rfc-editor.org/rfc/rfc9383
 [edhoc-oscore]: https://www.rfc-editor.org/rfc/rfc9668
 [oscore]: https://www.rfc-editor.org/rfc/rfc8613
-[rpk]: https://www.rfc-editor.org/rfc/rfc7250
