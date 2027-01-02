@@ -1,0 +1,23 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  specification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv==0.11.29
+      - run: pipx install rust-just==1.60.0
+      - name: Check the contract, the examples and the documents
+        run: just check
+        working-directory: protocol
+      - name: The examples are the ones that examples/make.py writes
+        run: git diff --exit-code
