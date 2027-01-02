@@ -1,0 +1,7 @@
+{
+  "name": "vap-spec-tools",
+  "private": true,
+  "dependencies": {
+    "@bufbuild/buf": "1.76.0"
+  }
+}

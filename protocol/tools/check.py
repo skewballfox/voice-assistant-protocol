@@ -460,14 +460,15 @@ OTHER = {"UNIMPLEMENTED", "CANCELLED", "INVALID_ARGUMENT", "UNAUTHENTICATED", "P
 
 
 def documents():
-    docs = [p for p in ROOT.rglob("*.MD") if "gen" not in p.parts]
+    docs = [*(ROOT.parent / "research").glob("*.md")] + [p for p in ROOT.rglob("*.md") if not {"gen", "tools"} & set(p.relative_to(ROOT).parts)]
     fields = {f.name for d in MESSAGES.values() for f in d.fields}
     known = {*MESSAGES, *ENUMS, *METHODS, *fields, *OTHER}
     known |= {v.name for e in ENUMS.values() for v in e.values} | {s for f in FILES for s in f.services_by_name}
     names = 0
     for p in docs:
         text = p.read_text()
-        for x in re.findall(r"(?<!`)`([^`\n]+)`(?!`)", text):
+        # The research also names things from other projects.
+        for x in re.findall(r"(?<!`)`([^`\n]+)`(?!`)", text) if ROOT in p.parents else ():
             if m := re.fullmatch(r"([A-Z][A-Za-z]+)\.([A-Za-z_]+)", x):
                 names += 1
                 owner = MESSAGES.get(m[1])
@@ -501,10 +502,10 @@ def documents():
         for r in re.findall(r"\b([ACEGHLPSTVX]\d{1,2})\b", re.sub(r"`[^`]*`|https?://\S+", "", p.read_text())):
             if r not in rules:
                 PROBLEMS.append(f"{p.name}: there is no rule {r}")
-    listed = (ROOT / "CONFORMANCE.MD").read_text()
+    listed = (ROOT / "CONFORMANCE.md").read_text()
     for name in (p.stem for p in (ROOT / "examples").glob("*.jsonl")):
         if name not in listed:
-            PROBLEMS.append(f"CONFORMANCE.MD does not name the example {name}")
+            PROBLEMS.append(f"CONFORMANCE.md does not name the example {name}")
     print(f"documents: {len(docs)} files, {names} names from the contract, {len(rules)} rules")
 
 

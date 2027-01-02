@@ -1,7 +1,0 @@
-# Separate from the root workspace, so that the old crates do not affect it.
-[workspace]
-resolver = "2"
-members = ["core", "harness", "messages"]
-
-[profile.release]
-debug = 1

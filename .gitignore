@@ -1,8 +1,4 @@
 /target
 *.code-workspace
 __pycache__
-*.egg-info
-*.egg
 *.key
-
-**/paho.mqtt-sn.embedded-c
