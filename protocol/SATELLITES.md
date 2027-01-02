@@ -146,3 +146,9 @@ Such a satellite does not have to send audio all the time. If it has a button, t
 - **S39.** The coordinator SHOULD wait until the speech has ended before it releases the satellite, because the keyword can come later in the same speech. After it is released, the satellite MUST wait for new speech.
 
 A device that can only send audio all the time belongs behind an adapter, which finds the keywords itself. A satellite with a small and less accurate detector does not need any of this: it uses `STARTED_BY_KEYWORD`, and the coordinator can check the audio and release it.
+
+## Private text on a screen
+
+This is part of the text layer.
+
+- **S40.** The coordinator MUST set `ShowTextRequest.private` for private text (H43). It MUST replace or clear this text when the conversation ends, or earlier. The satellite MUST NOT keep or log it, and MUST remove it from the screen if the connection is lost.

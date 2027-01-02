@@ -34,6 +34,8 @@ message Task {
   bytes input = 3 [(buf.validate.field).bytes.max_len = 640];
   // The first handler does not go on afterwards. It gets its answer when the task has been given to another handler.
   bool no_return = 4;
+  // The first turn is private, so the new one is private from the start. The coordinator sets this.
+  bool private = 5;
 }
 
 // How the task ended. Unknown: treat as FAILED.
@@ -48,10 +50,12 @@ enum TaskEnd {
   TASK_END_GIVEN = 4;
 }
 
-// In the ItemResult, for the first handler. The second handler can send one with its output, as a context item. The coordinator then sets `end`.
+// In the ItemResult, for the first handler. The second handler can send one with its output, as a context item. The coordinator then sets `end` and `private`.
 message TaskResult {
   TaskEnd end = 1 [(buf.validate.field).enum = {
     not_in: [0]
   }];
   bytes output = 2 [(buf.validate.field).bytes.max_len = 640];
+  // The second turn was private, so the first one is private from now on.
+  bool private = 3;
 }

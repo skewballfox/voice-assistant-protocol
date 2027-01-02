@@ -227,6 +227,8 @@ message ReplyPart {
   // In the format of `HandleStart.reply_format`, or that of the start of the announcement.
   Audio audio = 3;
   Presentation presentation = 4;
+  // Do not keep or log it. This part and the rest of the turn or announcement are private, also if later parts do not set this.
+  bool private = 5;
 }
 
 // Something that the person may answer. One message for each sentence, before the question. It helps the recognizer.
@@ -354,7 +356,7 @@ message AnnounceStart {
   ];
   // Listen after it. What the person says is a new turn, for this handler. Needs PERMISSION_START_LISTENING.
   bool then_listen = 10;
-  // What the person says will be private.
+  // What the person says will be private. The parts have a mark of their own.
   bool private = 11;
 }
 

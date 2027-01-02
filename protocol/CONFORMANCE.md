@@ -42,6 +42,7 @@ Each rule has a letter and a number. The letter shows the document.
 | `4c-coffee-checks-off` | The user turned approval off | A14, H16 |
 | `4d-coffee-no-extension` | Nothing can provide the approval | G12, H17 |
 | `4e-coffee-not-an-answer` | The person says something else | H9 |
+| `4f-private-balance` | A private reply on a screen and aloud. The question after it is private too | H43, H45, S40, V15 |
 | `5-lost-handler` | The handler disappears after it got the request, and returns | G3, G15, G21, H22 |
 | `5b-forgetful-handler` | The handler restarts, and does not know what it did | G21, H22 |
 | `6-report-keyword` | A keyword without audio | S25 |
@@ -87,5 +88,6 @@ Examples cannot show these. A tester needs to act as the other side, and cause t
 - a "stop" while the network is down (S1, S3, S26)
 - two simulated satellites that both hear a keyword, one of which is released, and then a change of parts (S7, S8)
 - a request that comes back to the same coordinator (G24)
+- a private turn while logs are on (H44), and one with no allowed synthesizer (H45)
 
 One client should be written by hand, from this specification alone. An error in a generator would otherwise reach every language unnoticed.

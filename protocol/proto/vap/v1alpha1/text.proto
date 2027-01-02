@@ -44,6 +44,8 @@ message ShowTextRequest {
   // Replaces the text that is shown now. Empty clears it. Never longer than `max_text_bytes`.
   string text = 2 [(buf.validate.field).string.max_bytes = 4096];
   TextSource source = 3;
+  // Do not keep or log it. Remove it from the screen if the connection is lost.
+  bool private = 4;
 }
 
 message ShowTextResponse {}
