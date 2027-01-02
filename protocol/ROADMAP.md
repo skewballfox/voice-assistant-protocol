@@ -10,7 +10,7 @@ The first three can change messages or keys, which is hard after version 1. None
 |---|---|
 | **How can a reply be private?** | Only what the person says can be marked as private (P18). What the assistant says cannot, so the coordinator may log it, and a synthesizer may keep it |
 | **What does a satellite do with no coordinator?** | There is no rule. If the coordinator is down, a person who speaks may see and hear nothing, although G14 says that every turn has a sign at the end |
-| **Which encryption and pairing method?** | The method in [SECURITY.MD](SECURITY.MD) uses P-256, which must be replaced. [The options are compared](../research/encryption-options.md). The choice needs a security review, and tests on an ESP32-C3 |
+| **Which encryption and pairing method?** | The method in [SECURITY.md](SECURITY.md) uses P-256, which must be replaced. [The options are compared](../research/encryption-options.md). The choice needs a security review, and tests on an ESP32-C3 |
 | **Does version 1 need QUIC?** | It is optional in the draft. With rule X33, a stop over UDP is as quick, so the reason for QUIC must come from elsewhere, such as links over the internet. [What was measured](../research/transport.md) |
 
 ## Questions with a default

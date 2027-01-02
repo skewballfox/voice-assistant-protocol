@@ -12,7 +12,7 @@ There are no classes of satellite. Every satellite uses the **core**: connecting
 | Text | Showing captions and the transcript | [`text.proto`](proto/vap/v1alpha1/text.proto) | `shows_text` |
 | Own recognizer | Sending text instead of audio, or next to it | [`listen_text.proto`](proto/vap/v1alpha1/listen_text.proto) | `sends_transcripts` |
 
-Layers do not depend on each other. A small device with a display can have the text layer, and a large speaker can go without it. A simple audio streamer with one built-in keyword needs no layer at all. [GENERAL.MD](GENERAL.MD#small-and-large-devices) has the rules for layers.
+Layers do not depend on each other. A small device with a display can have the text layer, and a large speaker can go without it. A simple audio streamer with one built-in keyword needs no layer at all. [GENERAL.md](GENERAL.md#small-and-large-devices) has the rules for layers.
 
 - **S1.** A satellite MUST stop playing when the stream ends or the connection is lost. It MAY first play the audio that it already holds if the stream ended normally.
 - **S2.** A satellite MUST be able to stop, by itself, anything that it can start by itself.
@@ -59,7 +59,7 @@ The end of one stream does not end the conversation.
 
 A satellite does not send its room, its name for people, or the address of a screen. The coordinator and the handlers know its identity, and can keep these themselves.
 
-It sends nothing else about a request either. If a device knows something that changes with each request, such as the direction of a voice, an [extension](EXTENSIONS.MD) can carry it, with the same `listen` number.
+It sends nothing else about a request either. If a device knows something that changes with each request, such as the direction of a voice, an [extension](EXTENSIONS.md) can carry it, with the same `listen` number.
 
 ## Speak
 
@@ -73,7 +73,7 @@ The coordinator calls `Speak` to play audio. It can do this at any time, also wi
 ### Speed
 
 - **S20.** The coordinator MUST send audio at the speed at which it is played, plus a small lead. The lead MUST NOT be larger than `playback_buffer_bytes`.
-- **S21.** The satellite SHOULD also limit the sender in its reports, as [TRANSPORT.MD](TRANSPORT.MD) describes. The limit then decides the speed. It also pauses the sender when playback pauses.
+- **S21.** The satellite SHOULD also limit the sender in its reports, as [TRANSPORT.md](TRANSPORT.md) describes. The limit then decides the speed. It also pauses the sender when playback pauses.
 
 The best lead depends on the network and on the device. 16 KB holds about half a second of 16 kHz PCM, or about 5 seconds of Opus at 24 kbit/s, before overhead.
 

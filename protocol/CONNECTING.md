@@ -1,6 +1,6 @@
 # Connecting
 
-This document says how components find a coordinator, agree a version, and say what they can do. [SECURITY.MD](SECURITY.MD) covers pairing, which happens once before all of this.
+This document says how components find a coordinator, agree a version, and say what they can do. [SECURITY.md](SECURITY.md) covers pairing, which happens once before all of this.
 
 The messages are in [`connect.proto`](proto/vap/connect/v1alpha1/connect.proto) and [`registry.proto`](proto/vap/v1alpha1/registry.proto).
 

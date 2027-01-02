@@ -1,6 +1,6 @@
 # Transport measurements
 
-What was measured for [the transport rules](../protocol/TRANSPORT.MD), and what is still open. The rules themselves are there.
+What was measured for [the transport rules](../protocol/TRANSPORT.md), and what is still open. The rules themselves are there.
 
 The transports were compared on [48 made-up networks](bench/sweep/README.md), with different delays, losses and queues. **Nothing has been measured on a real network or a small device yet.**
 

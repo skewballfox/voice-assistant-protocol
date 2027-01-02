@@ -1,6 +1,6 @@
 # General rules
 
-This document says what VAP covers, which roles exist, and the rules that apply to all of them. [README.MD](README.MD#how-to-read-the-rules) explains how to read the rules.
+This document says what VAP covers, which roles exist, and the rules that apply to all of them. [README.md](README.md#how-to-read-the-rules) explains how to read the rules.
 
 ## What VAP covers
 
@@ -47,7 +47,7 @@ Rules:
 
 ## One conversation
 
-Someone in the kitchen says "Hey assistant, turn off the lights". The satellite detects the keyword by itself. Everything is already [paired and connected](CONNECTING.MD).
+Someone in the kitchen says "Hey assistant, turn off the lights". The satellite detects the keyword by itself. Everything is already [paired and connected](CONNECTING.md).
 
 ```mermaid
 sequenceDiagram
@@ -73,15 +73,15 @@ sequenceDiagram
     C->>H: Played to the end
 ```
 
-1. **Listen.** The satellite sends audio at once. The coordinator gives it a part, because other satellites may have heard the same person. Only one of them answers. See [SATELLITES.MD](SATELLITES.MD#listen).
-2. **Recognize.** The coordinator gives the audio to a recognizer, and gets text. See [SPEECH_SERVICES.MD](SPEECH_SERVICES.MD#recognizer).
-3. **Handle.** A handler gets the text, and decides what it means. VAP does not know that there are lights. See [HANDLERS.MD](HANDLERS.MD#a-request).
+1. **Listen.** The satellite sends audio at once. The coordinator gives it a part, because other satellites may have heard the same person. Only one of them answers. See [SATELLITES.md](SATELLITES.md#listen).
+2. **Recognize.** The coordinator gives the audio to a recognizer, and gets text. See [SPEECH_SERVICES.md](SPEECH_SERVICES.md#recognizer).
+3. **Handle.** A handler gets the text, and decides what it means. VAP does not know that there are lights. See [HANDLERS.md](HANDLERS.md#a-request).
 4. **Speak.** The handler answers with text. A synthesizer turns it into audio, and the satellite plays it. A handler can also answer with nothing to say, and the satellite then shows a light or plays a short sound.
 5. **Played.** The handler learns what the person really heard. Only then is the turn over (G13).
 
 The recognizer, the synthesizer and the handler can be parts of the same program as the coordinator. Then these messages are not needed.
 
-[`1-follow-up`](examples/1-follow-up.jsonl) has the real messages of a similar conversation, where a second satellite hears the person too, and the reply has no speech. [All examples](CONFORMANCE.MD#examples) cover interruptions, questions, failures and more.
+[`1-follow-up`](examples/1-follow-up.jsonl) has the real messages of a similar conversation, where a second satellite hears the person too, and the reply has no speech. [All examples](CONFORMANCE.md#examples) cover interruptions, questions, failures and more.
 
 ## Shared ideas and terms
 
@@ -142,7 +142,7 @@ VAP does not set how long a silence ends the speech, how long a conversation sta
 | The same handler returns within the time limit | It sends the same turn again, with `HandleStart.sent_before` |
 | It does not return in time | The turn fails, and the coordinator tells the person that the result is not known |
 
-[HANDLERS.MD](HANDLERS.MD) says what the handler must remember.
+[HANDLERS.md](HANDLERS.md) says what the handler must remember.
 
 ## Several coordinators
 
@@ -179,7 +179,7 @@ Code without a heap often reserves the largest size of every field, also for fie
 - **G34.** Without a layer, everything else MUST still work, perhaps less well.
 - **G35.** A component MAY reserve less than the limits for what it sends, and leave out calls for roles and layers that it does not have. For what it receives, it MUST accept the limits in the contract, unless a rule lets it state a smaller one (S30, P9).
 
-A layer belongs to this specification, and each one adds a combination to test. So there should be few. Anyone can make an [extension](EXTENSIONS.MD).
+A layer belongs to this specification, and each one adds a combination to test. So there should be few. Anyone can make an [extension](EXTENSIONS.md).
 
 ## Audio formats
 

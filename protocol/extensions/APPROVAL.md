@@ -80,4 +80,4 @@ Another component cannot see whether you follow these, so they are not rules. Th
 
 An ordinary `Question` such as "are you sure?" is not approval in this sense, because the coordinator did not check it.
 
-**A limit:** the coordinator cannot detect a handler that hides a sensitive action. See [SECURITY.MD](../SECURITY.MD).
+**A limit:** the coordinator cannot detect a handler that hides a sensitive action. See [SECURITY.md](../SECURITY.md).

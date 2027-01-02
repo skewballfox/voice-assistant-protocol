@@ -16,13 +16,13 @@ For example, someone says "Hey assistant, turn off the lights":
 3. A **handler** gets the text, turns off the lights, and answers "The lights are off".
 4. A speech service turns the answer into audio, and the satellite plays it.
 
-Each part can come from a different maker. VAP defines what they say to each other, and not what a handler does. [The same example with its messages](protocol/GENERAL.MD#one-conversation) is in the specification.
+Each part can come from a different maker. VAP defines what they say to each other, and not what a handler does. [The same example with its messages](protocol/GENERAL.md#one-conversation) is in the specification.
 
-**Version 1 is a draft.** Start with [`protocol/README.MD`](protocol/README.MD).
+**Version 1 is a draft.** Start with [`protocol/README.md`](protocol/README.md).
 
 | Directory | What it has |
 |---|---|
-| [`protocol`](protocol/README.MD) | The draft specification, its protobuf contract, and example conversations |
+| [`protocol`](protocol/README.md) | The draft specification, its protobuf contract, and example conversations |
 | [`research`](research/README.md) | Why the design looks like this: benchmarks, existing smart home systems, current research, and the open choice of encryption |
 
 The Rust SDK, in [`vap-sdks`](https://github.com/skewballfox/vap-sdks), is being built against the draft. You do not need it to use VAP.

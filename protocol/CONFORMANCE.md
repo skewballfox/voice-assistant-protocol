@@ -10,17 +10,17 @@ Each rule has a letter and a number. The letter shows the document.
 
 | Rules | Document | Who must follow them |
 |---|---|---|
-| G | [GENERAL.MD](GENERAL.MD) | Everyone. The rules for several coordinators and for adapters apply only to those |
-| C | [CONNECTING.MD](CONNECTING.MD) | Everyone |
-| P | [SECURITY.MD](SECURITY.MD) | Everyone |
-| X | [TRANSPORT.MD](TRANSPORT.MD) | Everyone, but the parts about QUIC only if it is supported |
-| S | [SATELLITES.MD](SATELLITES.MD) | Satellites and coordinators |
-| V | [SPEECH_SERVICES.MD](SPEECH_SERVICES.MD) | Speech services and coordinators |
-| H | [HANDLERS.MD](HANDLERS.MD) | Handlers and coordinators |
-| E | [EXTENSIONS.MD](EXTENSIONS.MD) | Everyone who uses or writes an extension |
-| A | [APPROVAL.MD](extensions/APPROVAL.MD) | Only with that extension |
-| T | [HANDOFF.MD](extensions/HANDOFF.MD) | Only with that extension |
-| L | [LIVE_CONVERSATION.MD](extensions/LIVE_CONVERSATION.MD) | Only with that extension |
+| G | [GENERAL.md](GENERAL.md) | Everyone. The rules for several coordinators and for adapters apply only to those |
+| C | [CONNECTING.md](CONNECTING.md) | Everyone |
+| P | [SECURITY.md](SECURITY.md) | Everyone |
+| X | [TRANSPORT.md](TRANSPORT.md) | Everyone, but the parts about QUIC only if it is supported |
+| S | [SATELLITES.md](SATELLITES.md) | Satellites and coordinators |
+| V | [SPEECH_SERVICES.md](SPEECH_SERVICES.md) | Speech services and coordinators |
+| H | [HANDLERS.md](HANDLERS.md) | Handlers and coordinators |
+| E | [EXTENSIONS.md](EXTENSIONS.md) | Everyone who uses or writes an extension |
+| A | [APPROVAL.md](extensions/APPROVAL.md) | Only with that extension |
+| T | [HANDOFF.md](extensions/HANDOFF.md) | Only with that extension |
+| L | [LIVE_CONVERSATION.md](extensions/LIVE_CONVERSATION.md) | Only with that extension |
 
 ## Examples
 

@@ -74,7 +74,7 @@ A handler can need something that VAP does not know, such as the result of a voi
 - **H17.** If the coordinator does not know the name, or does not understand the request, it MUST answer `SUPPLY_NOT_AVAILABLE`. It MUST NOT report "turned off" as "provided".
 - **H18.** A handler SHOULD list the names that it uses in `HandlerAbilities.item_names`. The coordinator SHOULD let the user allow or block each one. The result for a blocked item is `SUPPLY_TURNED_OFF_BY_USER`.
 
-The coordinator can answer from context items that other components attached. An [extension](EXTENSIONS.MD) can define a name and how to provide it.
+The coordinator can answer from context items that other components attached. An [extension](EXTENSIONS.md) can define a name and how to provide it.
 
 ### Approval
 
@@ -84,7 +84,7 @@ The handler decides which actions need approval, how to get it, and whether it i
 - read an item that another component attached, or ask for one
 - contact a phone or another system itself, while the turn waits
 
-The optional [approval extension](extensions/APPROVAL.MD) lets the coordinator do this for all handlers.
+The optional [approval extension](extensions/APPROVAL.md) lets the coordinator do this for all handlers.
 
 ### Taking time
 

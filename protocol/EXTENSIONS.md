@@ -25,9 +25,9 @@ Too many extensions would split the ecosystem, because two devices could then sh
 
 | Extension | Name | Status |
 |---|---|---|
-| [Approval](extensions/APPROVAL.MD) | `vap/approval` | Draft. The aim is to include it in version 1 |
-| [Handoff](extensions/HANDOFF.MD) | `vap/handoff` | Draft |
-| [Live conversation](extensions/LIVE_CONVERSATION.MD) | `vap/live` | Experimental |
+| [Approval](extensions/APPROVAL.md) | `vap/approval` | Draft. The aim is to include it in version 1 |
+| [Handoff](extensions/HANDOFF.md) | `vap/handoff` | Draft |
+| [Live conversation](extensions/LIVE_CONVERSATION.md) | `vap/live` | Experimental |
 
 **Planned after version 1,** and not defined yet:
 

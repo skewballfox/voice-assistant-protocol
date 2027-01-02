@@ -12,7 +12,7 @@ There are three separate questions:
 |---|---|---|
 | Is this component genuine? | When it is paired, and at each connection | No |
 | What may it do? | When it is added, and for each message | No, but the user chooses the answer |
-| Did a person approve this action? | Only when an action needs it | Yes. See [HANDLERS.MD](HANDLERS.MD#approval) |
+| Did a person approve this action? | Only when an action needs it | Yes. See [HANDLERS.md](HANDLERS.md#approval) |
 
 ## Requirements
 

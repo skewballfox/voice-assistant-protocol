@@ -4,25 +4,25 @@
 
 VAP, the Voice Assistant Protocol, connects the parts of a voice assistant. **Satellites** listen and speak, **speech services** turn speech into text and back, and **handlers** answer. A **coordinator** runs the conversation between them. The parts can come from different makers, and be written in any language.
 
-Start with [GENERAL.MD](GENERAL.MD), which explains the roles and the terms.
+Start with [GENERAL.md](GENERAL.md), which explains the roles and the terms.
 
 ## Documents
 
 | Read this | For | Status |
 |---|---|---|
-| [GENERAL.MD](GENERAL.MD) | What VAP covers, the roles, and the rules for turns | Draft |
-| [CONNECTING.MD](CONNECTING.MD) | Finding a coordinator, versions, abilities, leaving | Draft |
-| [SECURITY.MD](SECURITY.MD) | Encryption, pairing, permissions, private data | Requirements: draft. Method: proposal, not reviewed |
-| [SATELLITES.MD](SATELLITES.MD) | Listening and speaking, and the optional layers: keywords, text, own recognizer | Draft |
-| [SPEECH_SERVICES.MD](SPEECH_SERVICES.MD) | Keyword detector, recognizer, synthesizer | Draft |
-| [HANDLERS.MD](HANDLERS.MD) | Requests, replies, questions, announcements | Draft |
-| [TRANSPORT.MD](TRANSPORT.MD) | How protobuf calls travel over CoAP | Provisional, until it is measured |
-| [EXTENSIONS.MD](EXTENSIONS.MD) | How extensions work | Draft |
-| [Approval](extensions/APPROVAL.MD) | Optional: the coordinator gets approval for handlers | Draft |
-| [Handoff](extensions/HANDOFF.MD) | Optional: one handler gives a task to another | Draft |
-| [Live conversation](extensions/LIVE_CONVERSATION.MD) | Optional: models that listen while they talk | Experimental |
-| [CONFORMANCE.MD](CONFORMANCE.MD) | Examples and checks | Draft |
-| [ROADMAP.MD](ROADMAP.MD) | Open questions, and the steps to version 1 | |
+| [GENERAL.md](GENERAL.md) | What VAP covers, the roles, and the rules for turns | Draft |
+| [CONNECTING.md](CONNECTING.md) | Finding a coordinator, versions, abilities, leaving | Draft |
+| [SECURITY.md](SECURITY.md) | Encryption, pairing, permissions, private data | Requirements: draft. Method: proposal, not reviewed |
+| [SATELLITES.md](SATELLITES.md) | Listening and speaking, and the optional layers: keywords, text, own recognizer | Draft |
+| [SPEECH_SERVICES.md](SPEECH_SERVICES.md) | Keyword detector, recognizer, synthesizer | Draft |
+| [HANDLERS.md](HANDLERS.md) | Requests, replies, questions, announcements | Draft |
+| [TRANSPORT.md](TRANSPORT.md) | How protobuf calls travel over CoAP | Provisional, until it is measured |
+| [EXTENSIONS.md](EXTENSIONS.md) | How extensions work | Draft |
+| [Approval](extensions/APPROVAL.md) | Optional: the coordinator gets approval for handlers | Draft |
+| [Handoff](extensions/HANDOFF.md) | Optional: one handler gives a task to another | Draft |
+| [Live conversation](extensions/LIVE_CONVERSATION.md) | Optional: models that listen while they talk | Experimental |
+| [CONFORMANCE.md](CONFORMANCE.md) | Examples and checks | Draft |
+| [ROADMAP.md](ROADMAP.md) | Open questions, and the steps to version 1 | |
 
 **The reasons and measurements behind the design are in [`research/`](../research/README.md).** They contain no rules.
 

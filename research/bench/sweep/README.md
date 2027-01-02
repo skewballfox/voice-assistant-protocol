@@ -37,7 +37,7 @@ The five had 3.9% to 17% loss. So the choice matters only in homes that still lo
 
 Run on 2026-12-24, after the first results. The numbers are in [`stop.md`](stop.md).
 
-Rule X33 of [`TRANSPORT.MD`](../../../protocol/TRANSPORT.MD) sends a stop as an unacknowledged request, and sends it again after 40 ms, until a response arrives. This test uses the same networks and the same rule for "clearly better". It also adds stops **in the same direction as the audio**, as when the coordinator stops a reply. The first sweep had only the other direction.
+Rule X33 of [`TRANSPORT.md`](../../../protocol/TRANSPORT.md) sends a stop as an unacknowledged request, and sends it again after 40 ms, until a response arrives. This test uses the same networks and the same rule for "clearly better". It also adds stops **in the same direction as the audio**, as when the coordinator stops a reply. The first sweep had only the other direction.
 
 | X33 compared with | Direction of the stop | Stop clearly faster | Stop clearly slower | Audio and stop together: clearly better | Clearly worse |
 |---|---|---|---|---|---|
@@ -139,7 +139,7 @@ None of the data found had what a replay needs: the delay and the loss of each p
 - **The share of networks is not a share of homes.**
 - **Loss does not depend on the size of a packet.** In reality, long packets are hit more often by pulses such as those of a microwave oven.
 - **The downloads never lose packets at random,** only when the queue is full. Real Wi-Fi resends most lost frames, and without this the queue stayed almost empty.
-- **The CoAP candidates do not have rule X32** of [`TRANSPORT.MD`](../../../protocol/TRANSPORT.MD), which repeats a stop while audio keeps arriving.
+- **The CoAP candidates do not have rule X32** of [`TRANSPORT.md`](../../../protocol/TRANSPORT.md), which repeats a stop while audio keeps arriving.
 - **The QUIC candidate sends its own simple messages,** and not CoAP.
 - **The test's own relay was up to 10 ms late,** and under 6 ms in 95% of the runs. The smallest difference that counts for a stop is 50 ms.
 - **Two repeats are few.** Networks near the limits of the rule can change sides if the test runs again.
