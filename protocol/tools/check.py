@@ -171,6 +171,41 @@ def order(lines):
                 raise Wrong("sent_before is only for a turn that had no ending (H22)")
             lost += [s["turn"]] if x.get("lost") else []
 
+    private(lines)
+
+
+def private(lines):
+    """After a private mark, the rest of the turn is private for everyone who gets it (H43, H45, S40)."""
+    marked, secrets, spoken, shown, asking = set(), [], set(), None, False
+    for x in lines:
+        call, body = x["call"], x["body"]
+        if call in ("Handle", "Announce", "AnnounceToAll"):
+            part = body.get("part", {})
+            if part.get("private"):
+                marked.add((call, x["id"]))
+            if (call, x["id"]) in marked:
+                secrets += [v["text"] for v in (part, body.get("question", {})) if v.get("text")]
+                asking = asking or "question" in body
+                if "answer" in body:
+                    if not body["answer"].get("private"):
+                        raise Wrong("an answer in a private turn with no mark (H43)")
+                    asking = False
+        secret = lambda text: any(s in text for s in secrets)
+        if call == "Synthesize" and body.get("start", {}).get("private"):
+            spoken.add(x["id"])
+        if call == "Synthesize" and x["way"] == "in" and secret(body.get("part", {}).get("text", "")) and x["id"] not in spoken:
+            raise Wrong("private text for a synthesizer that was not told (H45)")
+        if call == "Speak" and asking and "thenListen" in body.get("start", {}) and not body["start"]["thenListen"].get("private"):
+            raise Wrong("a satellite that was not told that the answer is private (H43)")
+        if call == "Recognize" and asking and "start" in body and not body["start"].get("private"):
+            raise Wrong("a recognizer that was not told that the answer is private (H43)")
+        if call == "ShowText" and x["way"] == "in":
+            if secret(body.get("text", "")) and not body.get("private"):
+                raise Wrong("private text on a screen that was not told (S40)")
+            shown = body.get("private", False)
+        if call == "EndConversation" and shown:
+            raise Wrong("private text stays on the screen (S40)")
+
 
 def handle(xs):
     if xs[0].get("lost"):
@@ -310,6 +345,14 @@ def examples():
     wrong("listening on speech without permission", "15-no-keyword-detection", lambda t: t[1]["body"].pop("allowed"))
     wrong("a satellite chosen with no keyword", "15-no-keyword-detection", lambda t: t.remove(find(t, "Detect", "startMs")))
     wrong("speech recognized before a keyword was found", "15-no-keyword-detection", lambda t: t.insert(t.index(find(t, "Detect", "startMs")), t.pop(t.index(find(t, "Recognize", "start")))))
+    balance = lambda what, change: wrong(what, "4f-private-balance", change)
+    balance("private text for a synthesizer that was not told", lambda t: next(x for x in t if x["call"] == "Synthesize" and "private" in x["body"].get("start", {}))["body"]["start"].pop("private"))
+    balance("a later part that is not treated as private", lambda t: [x for x in t if x["call"] == "Synthesize" and "start" in x["body"]][-1]["body"]["start"].pop("private"))
+    balance("private text on a screen that was not told", lambda t: next(x for x in t if x["call"] == "ShowText" and "private" in x["body"])["body"].pop("private"))
+    balance("private text that stays on the screen", lambda t: t.remove([x for x in t if x["call"] == "ShowText" and x["way"] == "in"][-1]))
+    balance("a satellite that does not know that the answer is private", lambda t: find(t, "Speak", "start")["body"]["start"]["thenListen"].pop("private"))
+    balance("a recognizer that does not know that the answer is private", lambda t: next(x for x in t if x["call"] == "Recognize" and "private" in x["body"].get("start", {}))["body"]["start"].pop("private"))
+    balance("an answer in a private turn with no mark", lambda t: find(t, "Handle", "answer")["body"]["answer"].pop("private"))
     print(f"examples: {len(talks)} conversations, and {count} wrong versions refused")
 
 

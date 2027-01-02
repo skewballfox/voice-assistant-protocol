@@ -198,6 +198,8 @@ message SynthesizeStart {
   }];
   // Empty means that the synthesizer chooses.
   string voice = 3 [(buf.validate.field).string.max_bytes = 64];
+  // Do not keep or log the text or the audio.
+  bool private = 4;
 }
 
 message SynthesizeIn {

@@ -77,9 +77,9 @@ class Talk:
         self.m("Handle", h, "in", {"start": start | more})
         return h
 
-    def say(self, n, texts, seconds, end="complete", played=None, then=None, keyword=None):
+    def say(self, n, texts, seconds, end="complete", played=None, then=None, keyword=None, private=False):
         s, p = self.new(), self.new()
-        self.m("Synthesize", s, "in", {"start": {"format": OPUS, "language": "en-US", "voice": "amy"}})
+        self.m("Synthesize", s, "in", {"start": {"format": OPUS, "language": "en-US", "voice": "amy"} | ({"private": True} if private else {})})
         for k, t in enumerate(texts, 1):
             self.m("Synthesize", s, "in", {"part": {"number": k, "text": t}})
         self.m("Speak", p, "in", {"start": {"turn": self.turn(n), "format": OPUS, "speak": p} | ({"thenListen": then} if then else {})})
@@ -232,6 +232,39 @@ def coffee(kind):
             t.done(h, 1, "I cannot buy that, because nobody can approve it here.", 2.6)
             return t
     t.done(h, 1, "Your coffee is ordered.", 1.4)
+    return t
+
+
+def private_balance():
+    t = Talk("8")
+    said, turn = "what is my bank balance", t.turn(1)
+    look, secret = "Let me look.", "You have 1,240 euros. A bill of 35 euros is due today. Shall I pay it?"
+    t.listen(1, said, 1.5)
+    h = t.ask(1, said)
+    t.m("Handle", h, "out", {"part": {"number": 1, "text": look}})
+    a, b, p = t.new(), t.new(), t.new()
+    voice = {"format": OPUS, "language": "en-US", "voice": "amy"}
+    t.m("Synthesize", a, "in", {"start": voice})
+    t.m("Synthesize", a, "in", {"part": {"number": 1, "text": look}})
+    t.m("Handle", h, "out", {"part": {"number": 2, "text": secret, "private": True}}, "from here on, the whole turn is private")
+    t.m("Handle", h, "out", {"question": {}}, "the part before it is the question, and the answer is private too")
+    t.m("Synthesize", b, "in", {"start": voice | {"private": True}}, "a new call, because the first one has no mark")
+    t.m("Synthesize", b, "in", {"part": {"number": 2, "text": secret}})
+    t.one("ShowText", {"turn": turn, "text": secret, "source": "reply", "private": True})
+    t.m("Speak", p, "in", {"start": {"turn": turn, "format": OPUS, "speak": p, "thenListen": {"turn": turn, "private": True}}})
+    t.m("Synthesize", a, "out", {"part": 1, "audio": AUDIO}, times=40)
+    t.m("Synthesize", b, "out", {"part": 2, "audio": AUDIO}, times=260)
+    t.m("Speak", p, "in", {"audio": AUDIO}, times=300)
+    t.m("Speak", p, "out", {"playedMs": 6000, "end": "complete"})
+    t.listen(1, "yes", 0.6, by="coordinator", private=True)
+    t.m("Handle", h, "in", {"answer": {"result": "provided", "text": "yes", "private": True}})
+    t.m("Handle", h, "out", {"part": {"number": 3, "text": "The bill is paid."}}, "still private, with no mark of its own")
+    t.m("Handle", h, "out", {"end": "done"})
+    ms = t.say(1, ["The bill is paid."], 1.2, private=True)
+    t.m("Handle", h, "in", {"played": {"end": "complete", "completeParts": 3, "playedMs": 6000 + ms}})
+    t.state("done")
+    t.one("ShowText", {"turn": turn}, note="clears the private text")
+    t.end()
     return t
 
 
@@ -509,6 +542,7 @@ CONVERSATIONS = {
     "4a-coffee-pin": lambda: coffee("pin"), "4b-coffee-approval": lambda: coffee("approval"),
     "4c-coffee-checks-off": lambda: coffee("turned_off_by_user"), "4d-coffee-no-extension": lambda: coffee("not_available"),
     "4e-coffee-not-an-answer": lambda: coffee("not-an-answer"),
+    "4f-private-balance": private_balance,
     "5-lost-handler": lost_handler, "5b-forgetful-handler": forgetful_handler, "6-report-keyword": report_keyword, "7-not-addressed": not_addressed, "8-own-recognizer": own_recognizer,
     "9-not-mine": not_mine, "10-broadcast": broadcast, "11-expected-answer": expected_answer, "12-two-meanings": two_meanings, "13-handoff": handoff, "14-supporting-satellite": supporting_satellite, "15-no-keyword-detection": no_keyword_detection,
 }

@@ -24,5 +24,5 @@ They are separate because lost audio is acceptable, but a lost mark is not. The 
 - **L5.** The handler SHOULD send the text of both sides, so that the coordinator can show captions.
 - **L6.** The handler needs `PERMISSION_RECEIVE_AUDIO`.
 - **L7.** The person can always stop the conversation on the satellite, as with any other sound.
-- **L8.** Private answers and the approval extension are not possible in a live conversation yet. The handler MUST NOT ask for a PIN there. It MUST refuse an action that needs them, or get approval outside VAP.
+- **L8.** Private answers, private replies and the approval extension are not possible in a live conversation yet. The handler MUST NOT ask for a PIN there. It MUST refuse an action that needs them, or get approval outside VAP.
 - **L9.** If one of the two calls ends, the other MUST end too.

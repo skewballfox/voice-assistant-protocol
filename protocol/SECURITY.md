@@ -94,8 +94,10 @@ A role also needs permission: a component can say that it is a recognizer, but t
 
 ## Private data
 
-- **P18.** If an answer is private, every component that hears, reads or shows it MUST be told before the person speaks. None of them may keep, log or show it.
-- **P19.** Logs SHOULD NOT contain audio or transcripts unless the user turned this on.
+- **P18.** If an answer is private, every component that hears, reads or shows it MUST be told before the person speaks. None of them may keep, log or show it. If a reply is private, every component that speaks or shows it MUST be told with the text or before it. None of them may keep or log it (H43 to H45, V15, S40).
+- **P19.** A component MUST NOT log audio, transcripts or the text of replies, or store them after the conversation, unless the user turned this on. What the person asked to store, such as a dictated note, is not affected. A component MUST NOT send usage or diagnostic data to its maker or anyone else unless the user turned that on too, as a separate choice. Nothing private (P18) may be stored for logs or diagnostics, also not if the user turned them on.
+
+A user may want to store only mistakes, for example to train a wake word. A coordinator can offer this as one setting. While it is on, the coordinator can hold the last few turns in memory for a short time. If the person says "I did not call you" or "I meant the kitchen", it stores the turn that was corrected, and the others are deleted. VAP has no messages for this.
 
 ## Identity, and pairing again
 

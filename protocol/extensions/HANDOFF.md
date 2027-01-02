@@ -24,3 +24,4 @@ The core needs no change for this. Without the extension, the answer is `SUPPLY_
 - **T6.** The coordinator MUST refuse a task that is inside more than three others. This stops handlers that give a task to each other without end.
 - **T7.** An approval is not passed on. The second handler MUST get its own.
 - **T8.** Cancelling the first turn also cancels the task. The `TaskResult` then says what really happened, as in H40.
+- **T9.** If the first turn is private when the task is given, the coordinator MUST set `Task.private`, and the new turn is private from the start. If the second turn was private, it MUST set `TaskResult.private`, and the first turn is private from then on (H43).

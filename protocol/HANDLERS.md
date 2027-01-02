@@ -26,7 +26,7 @@ The handler sends any number of `ReplyPart` messages, and then exactly one endin
 
 - **H5.** Parts are numbered from 1. Several messages can continue the same part. The handler SHOULD send text as soon as it has it.
 - **H6.** A part has text, audio, or both. Audio is allowed only if `HandleStart.reply_format` is present. If a part has both, the text says what the audio says.
-- **H7.** `ReplyPart.presentation` says whether to speak the part, show it, or both. If the satellite cannot show text, the coordinator MUST speak a part that is only to be shown, unless the handler's reply also has a spoken part. With `PRESENTATION_SHOW_OR_SOUND`, it MUST NOT speak the part, and plays a short sound or shows `STATE_DONE`.
+- **H7.** `ReplyPart.presentation` says whether to speak the part, show it, or both. If the satellite cannot show text, the coordinator MUST speak a part that is only to be shown, unless the handler's reply also has a spoken part. With `PRESENTATION_SHOW_OR_SOUND`, it MUST NOT speak the part, and plays a short sound or shows `STATE_DONE`. So `PRESENTATION_SHOW` does not keep text from being spoken, and neither does a private mark (H43). It also means only the satellite that answers, and not another display.
 
 | Ending | Meaning | What the coordinator does |
 |---|---|---|
@@ -143,3 +143,18 @@ Trying handlers in order, or using one handler for everything, works too.
 - **H40.** After `Cancel`, the ending MUST say what really happened: `OUTCOME_CANCELLED` only if nothing was done or everything was undone, `OUTCOME_DONE` if it was all done, and `OUTCOME_FAILED` if it was partly done or the handler cannot tell.
 - **H41.** If a turn was cancelled and the ending is not `OUTCOME_CANCELLED`, the coordinator MUST tell the person, because they may think that nothing happened. If no ending arrives, this counts as `OUTCOME_FAILED`.
 - **H42.** When a satellite calls `CancelTurn` and a handler has the request, the coordinator MUST send `Cancel`, and MUST NOT play parts of the reply. If a question is open, it first answers with `SUPPLY_REFUSED`. If the handler has already sent its ending, it is too late to cancel. The coordinator then plays the reply as usual, so that the person knows what happened.
+
+## Private replies
+
+Some replies should not be kept, such as a bank balance. The handler knows which of its actions are private, and marks the reply with `ReplyPart.private`. Here, private means that nobody keeps or logs it. It does not mean that nobody else in the room hears it, because VAP does not know who is there. A handler can ask first, or use a phone.
+
+- **H43.** A handler MUST set `ReplyPart.private` no later than in the first message with private content. From then on, the rest of the turn is private, also if later parts do not set it: parts, questions and answers. H15 and H37 apply to every later question, as if `Question.private` were set. In an announcement, the rest of the announcement is private.
+- **H44.** The coordinator MUST NOT log a private turn, or store any of it after the conversation, also not the request and the parts before the mark. The mark can come late, so the coordinator MUST wait with logs until the turn ends, or delete what it wrote. This also applies if the user turned logs on. A coordinator that passes on a request (G23) MUST pass on the mark too.
+- **H45.** The coordinator MUST give private text only to a `Synthesize` call with `SynthesizeStart.private`. If one is already open without it, the coordinator starts another. The user can choose which synthesizers may get private text. If none of them is available, the coordinator MUST NOT use a different one. It shows the text, if the satellite can, or tells the person that it cannot read the reply aloud.
+
+`Question.private` alone makes only the answer private, and not the turn. So a PIN is never kept, but "unlock the door" can be.
+
+| The person asks | Private reply? | Why |
+|---|---|---|
+| "What is my bank balance?" | Yes | The reply holds private data |
+| "Unlock the door" | Usually not | It may need approval, but "The door is unlocked" is not private |

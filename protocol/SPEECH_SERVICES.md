@@ -41,3 +41,7 @@ Some recognizers know only certain sentences, or work better if they know what t
 - **V12.** `SetPhrases` replaces one numbered set. The recognizer MUST answer `SET_PHRASES_RESULT_READY` only when it can use the set. This can take time, so the coordinator SHOULD send sets before they are needed.
 - **V13.** Phrases are only a help, unless the recognizer has `only_phrases`. A recognizer with `only_phrases` MUST give an empty final text if nothing fits, and not the nearest phrase.
 - **V14.** The coordinator MUST send the sets again after every `Connect`.
+
+## Private text
+
+- **V15.** If `SynthesizeStart.private` is set, the synthesizer MUST NOT keep or log the text or the audio, also not to answer faster the next time. The coordinator follows H45.
