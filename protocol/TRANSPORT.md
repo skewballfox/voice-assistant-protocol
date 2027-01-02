@@ -1,8 +1,8 @@
 # Protobuf calls over CoAP
 
-**Status: provisional.** The [Rust SDK](https://github.com/skewballfox/vap-sdks) has built the part over UDP, and tested it without a real device. Nobody has built the part over QUIC. [Transport measurements](../research/transport.md) has the results so far, and what is still to be measured.
+**Status: provisional.** The [Rust SDK](https://github.com/skewballfox/vap-sdks) has built the part over UDP, and tested it without a real device. Nobody has built the part over Unix sockets. [Transport measurements](../research/transport.md) has the results so far, and what is still to be measured.
 
-This document says how a protobuf service call becomes CoAP messages, and how those travel over UDP or QUIC. **It is general.** Only a few rules mention VAP's own calls, such as X31. Anyone with small devices could use the rest, so it may become its own project.
+This document says how a protobuf service call becomes CoAP messages, and how those travel. **It is general.** Only a few rules mention VAP's own calls, such as X31. Anyone with small devices could use the rest, so it may become its own project.
 
 ## Layers
 
@@ -11,10 +11,10 @@ This document says how a protobuf service call becomes CoAP messages, and how th
 | Protobuf services | What is said. VAP's contract is in [`proto/`](proto) |
 | **Calls** | This document: how a call starts, streams and ends |
 | **CoAP** | The application protocol for everything |
-| **UDP or QUIC** | What carries CoAP. UDP is required. QUIC is optional |
+| **UDP** | What carries CoAP. Between two programs on one device, a Unix socket can carry it instead |
 
 - **X1.** Every implementation MUST support CoAP over UDP, protected with OSCORE.
-- **X2.** An implementation MAY also support CoAP over QUIC. The calls, paths and packets are the same.
+- **X2.** An implementation MAY also carry the same CoAP messages over a Unix socket, [on the same device](#on-the-same-device). Everything else is the same, also OSCORE.
 
 There is no gRPC, and no gRPC network stack.
 
@@ -86,25 +86,21 @@ The content of a report is 8 or 12 bytes, with the highest byte first:
 
 - **X17.** The caller cancels by sending a packet of kind 3 with the status `CANCELLED`.
 - **X18.** A successful single call gets the response 2.04 (Changed). So does each packet on `/u` and `/d` that asks for a response. For a packet, it says only that the packet arrived, and it has no payload. A failed single call gets a 4.xx or 5.xx response. Its payload is the status code and text, as in kind 3. `UNIMPLEMENTED` is 5.01, `INVALID_ARGUMENT` 4.00, `UNAUTHENTICATED` 4.01, `PERMISSION_DENIED` 4.03, `NOT_FOUND` 4.04, and any other 5.00.
-- **X19.** A receiver ignores a live message or a report for a call that it does not know. If the call starts later, resending recovers the message. Over UDP, the receiver MUST answer a reliable message or an end for such a call with `NOT_FOUND`, and the sender then ends the call. It answers a status with 2.04, because of X7.
+- **X19.** A receiver ignores a live message or a report for a call that it does not know. If the call starts later, resending recovers the message. The receiver MUST answer a reliable message or an end for such a call with `NOT_FOUND`, and the sender then ends the call. It answers a status with 2.04, because of X7.
 
 ### How each message is carried
 
-| | Over UDP | Over QUIC |
-|---|---|---|
-| Format | [RFC 7252][coap], section 3 | [RFC 8323][coap-tcp], section 3.2: a length, and no message type or ID |
-| Encryption | OSCORE | TLS 1.3, inside QUIC. No OSCORE |
-| Single call | Confirmable request, except in X33 | A two-way stream of its own |
-| Start, and reliable messages, ends and statuses of a streaming call | Confirmable | One two-way stream for the call, opened by the caller. Both sides send their requests on it |
-| Live messages and reports | Non-confirmable, usually with the No-Response option ([RFC 7967][no-response]) | One QUIC datagram each ([RFC 9221][datagram]) |
-| Large reliable messages | Block-wise transfer ([RFC 7959][block]), as in X39 to X42 | No limit is needed |
-| Speed limits | CoAP's own rules, with the times of X34 and X35, and X21 | QUIC's congestion control |
+| What | How |
+|---|---|
+| Format | [RFC 7252][coap], section 3 |
+| Encryption | OSCORE |
+| Single call | Confirmable request, except in X33 |
+| Start, and reliable messages, ends and statuses of a streaming call | Confirmable |
+| Live messages and reports | Non-confirmable, usually with the No-Response option ([RFC 7967][no-response]) |
+| Large reliable messages | Block-wise transfer ([RFC 7959][block]), as in X39 to X42 |
+| Speed limits | CoAP's own rules, with the times of X34 and X35, and X21 |
 
-No standard for CoAP over QUIC turned up in a search of the IETF's drafts and RFCs on 2026-12-24, so the right column is our own. It reuses the CoAP format for TCP:
-
-- **X20.** Over QUIC, requests in a streaming call MUST have the No-Response option, because QUIC already confirms them. The signalling messages of RFC 8323 (codes 7.xx) are not used. Both sides MUST support datagrams. Cancelling also resets the stream. The connection uses the ALPN name `coap-quic-draft`, until one is registered.
-
-A lost packet then delays only the call that it belongs to.
+- **X20.** Not used any more. It was for CoAP over QUIC, which is [not part of version 1](EXTENSIONS.md#the-list).
 
 ### Rules for UDP
 
@@ -160,8 +156,6 @@ CoAP's normal wait is 2 to 3 seconds. [RFC 7252, section 4.8.1][coap-timing] all
 
 ## Messages longer than one packet
 
-This is for UDP only. Over QUIC, a message can have any length.
-
 - **X39.** A CoAP payload of a reliable message or a single call that is longer than 1,100 bytes MUST be sent with block-wise transfer ([RFC 7959][block]), in blocks of 1,024 bytes, or smaller ones if the receiver asks for them. Requests use the option Block1, and responses Block2. Shorter payloads are sent whole. OSCORE protects each block by itself, as an Inner Block ([RFC 8613, section 4.1.3.4][oscore-block]). Outer Block options MUST NOT be used.
 - **X40.** Blocks are sent in order, and each is a confirmable message as in X22.
     - A side MUST NOT have more than one unfinished transfer that it sends.
@@ -174,12 +168,20 @@ This is for UDP only. Over QUIC, a message can have any length.
     - For a response, the callee MUST carry out the call only once, and keep the response until the caller has the last block, or has asked for no block for 30 seconds.
 - **X42.** An implementation that never sends or receives a payload of more than 1,100 bytes does not need block-wise transfer. In VAP, this is so for a satellite without layers and extensions, as long as it uses only P-256 keys.
 
+## On the same device
+
+A handler and its coordinator can be two programs on one device. A Unix socket then needs no network, file permissions decide who can reach it, and a container needs only the socket's file.
+
+- **X43.** The socket has the type `SOCK_SEQPACKET`. Each packet is one CoAP message, in the same form as over UDP, and protected with OSCORE. The rules for UDP apply, also to resending, which is then hardly ever needed. If the socket is full, a sender MUST NOT wait to send a live message. It counts as lost.
+- **X44.** A side that closes the socket, or whose program ends, is gone at once. The other side does not wait for the agreed time.
+- **X45.** The side that offers the socket SHOULD let only the users or containers that need it open the file. This is an extra protection, and proves nothing about who connects: all rules for keys and pairing still apply.
+
+Not every system has this type of socket, and UDP always works (X1).
+
 [status]: https://github.com/grpc/grpc/blob/master/doc/statuscodes.md
 [coap]: https://www.rfc-editor.org/rfc/rfc7252
 [coap-timing]: https://www.rfc-editor.org/rfc/rfc7252#section-4.8.1
 [rto]: https://www.rfc-editor.org/rfc/rfc6298#section-2
-[coap-tcp]: https://www.rfc-editor.org/rfc/rfc8323
 [no-response]: https://www.rfc-editor.org/rfc/rfc7967
-[datagram]: https://www.rfc-editor.org/rfc/rfc9221
 [block]: https://www.rfc-editor.org/rfc/rfc7959
 [oscore-block]: https://www.rfc-editor.org/rfc/rfc8613#section-4.1.3.4

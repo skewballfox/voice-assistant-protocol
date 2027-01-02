@@ -13,7 +13,7 @@ Each rule has a letter and a number. The letter shows the document.
 | G | [GENERAL.md](GENERAL.md) | Everyone. The rules for several coordinators and for adapters apply only to those |
 | C | [CONNECTING.md](CONNECTING.md) | Everyone |
 | P | [SECURITY.md](SECURITY.md) | Everyone |
-| X | [TRANSPORT.md](TRANSPORT.md) | Everyone, but the parts about QUIC only if it is supported |
+| X | [TRANSPORT.md](TRANSPORT.md) | Everyone, but the part about Unix sockets only if they are supported |
 | S | [SATELLITES.md](SATELLITES.md) | Satellites and coordinators |
 | V | [SPEECH_SERVICES.md](SPEECH_SERVICES.md) | Speech services and coordinators |
 | H | [HANDLERS.md](HANDLERS.md) | Handlers and coordinators |
@@ -91,6 +91,7 @@ Examples cannot show these. A tester needs to act as the other side, and cause t
 - a satellite that can only listen, whose partner is lost before and while it listens (S48, S50)
 - a slow handler, which must not cause the sign (S44)
 - two simulated satellites that both hear a keyword, one of which is released, and then a change of parts (S7, S8)
+- a Unix socket that is full, closes during a call, or is missing (X43, X44, C27)
 - a request that comes back to the same coordinator (G24)
 - a private turn while logs are on (H44), and one with no allowed synthesizer (H45)
 

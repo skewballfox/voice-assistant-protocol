@@ -105,7 +105,7 @@ class Talk:
 def connect():
     t = Talk(0)
     t.one("Connect", {"versions": ["v2", "v1alpha1"], "maxSilenceS": 60},
-          {"result": "accepted", "versions": ["v1alpha1"], "silenceS": 60, "identity": A, "quicPort": 7443})
+          {"result": "accepted", "versions": ["v1alpha1"], "silenceS": 60, "identity": A})
     t.one("AgreeExtensions", {"extensions": [{"name": "example.com/lip-sync", "versions": ["v3"]}]}, note="the coordinator does not have it, so it is not used")
     keywords = [{"id": HEY, "phrase": "hey assistant", "language": "en-US", "behaviours": ["listen"]},
                 {"id": STOP, "phrase": "stop", "language": "en-US", "behaviours": ["stop"]},

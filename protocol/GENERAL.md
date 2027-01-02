@@ -99,7 +99,7 @@ Other terms in this specification:
 | **Layer** | An optional part of this specification for satellites, with calls of its own |
 | **Call** | One use of a protobuf service method, from start to end |
 | **CoAP** | A small request and response protocol. All VAP messages use it |
-| **QUIC** | An encrypted transport. It can carry CoAP instead of UDP |
+| **Unix socket** | A connection between two programs on one device. It can carry CoAP instead of UDP |
 | **OSCORE** | Encryption for CoAP messages |
 
 - **G3.** The identity of a turn MUST NOT change, also when a request is sent again. `Turn.conversation` is a UUID, as 16 bytes. It MUST be unique everywhere, and not only within one coordinator.
@@ -156,7 +156,7 @@ One coordinator is the recommended setup, but VAP does not require it.
 
 Version 1 does not solve one case: two satellites with different coordinators hear the same person, and both answer.
 
-So if several smart speakers each contain a coordinator, they should all use one of them, or another shared one. The one inside can be a fallback (G26). It should then offer only what the device can do alone, such as timers, because version 1 has no way to share pairings and settings between coordinators. Inside one device, the roles can talk to each other in any way.
+So if several smart speakers each contain a coordinator, they should all use one of them, or another shared one. The one inside can be a fallback (G26). It should then offer only what the device can do alone, such as timers, because version 1 has no way to share pairings and settings between coordinators. Roles inside one program can talk to each other in any way. Two programs on one device can use [a Unix socket](TRANSPORT.md#on-the-same-device).
 
 ## Adapters
 

@@ -1,5 +1,5 @@
 {"call": "Connect", "id": 1, "way": "in", "body": {"versions": ["v2", "v1alpha1"], "maxSilenceS": 60}}
-{"call": "Connect", "id": 1, "way": "out", "body": {"result": "accepted", "versions": ["v1alpha1"], "silenceS": 60, "identity": "5c1e9a0b7d3f2846", "quicPort": 7443}}
+{"call": "Connect", "id": 1, "way": "out", "body": {"result": "accepted", "versions": ["v1alpha1"], "silenceS": 60, "identity": "5c1e9a0b7d3f2846"}}
 {"call": "AgreeExtensions", "id": 2, "way": "in", "body": {"extensions": [{"name": "example.com/lip-sync", "versions": ["v3"]}]}, "note": "the coordinator does not have it, so it is not used"}
 {"call": "AgreeExtensions", "id": 2, "way": "out", "body": {}}
 {"call": "Describe", "id": 3, "way": "in", "body": {"product": "example.com/lamp-speaker/2.1", "roles": ["satellite"]}}

@@ -34,3 +34,7 @@ Too many extensions would split the ecosystem, because two devices could then sh
 - **Stored sounds:** a device plays an alarm at a set time, also if the network fails
 - **Combined listening:** the coordinator combines the audio of several satellites
 - **Coordinator cooperation:** coordinators agree which one answers, share pairings and settings so that a fallback needs no setup of its own, and perhaps move a conversation
+
+**Possible after version 1,** if someone needs it. Nobody is working on this:
+
+- **CoAP over QUIC:** for links over the internet, or very large messages. Both sides would agree on it and exchange its keys over their existing connection, so nobody has to pair again. Over UDP, nothing that was measured was clearly worse. [Why it was left out](../research/transport.md#why-quic-is-not-in-version-1)
